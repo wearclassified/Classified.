@@ -291,6 +291,7 @@ function SearchHeaderAction({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [suppressHover, setSuppressHover] = useState(false);
   const isExpanded = phase !== "closed";
 
   useEffect(() => {
@@ -330,7 +331,12 @@ function SearchHeaderAction({
   }
 
   return (
-    <div className="store-search-trigger" data-open={isExpanded ? "true" : "false"}>
+    <div
+      className="store-search-trigger"
+      data-open={isExpanded ? "true" : "false"}
+      data-suppress-hover={suppressHover ? "true" : "false"}
+      onMouseLeave={() => setSuppressHover(false)}
+    >
       <div className="store-search-pill">
         {isExpanded ? (
           <div
@@ -378,7 +384,11 @@ function SearchHeaderAction({
             ) : null}
             <button
               type="button"
-              onClick={onClose}
+              onClick={(event) => {
+                event.currentTarget.blur();
+                setSuppressHover(true);
+                onClose();
+              }}
               aria-label="Close search"
               className="store-glass-option inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-200"
             >
@@ -386,7 +396,16 @@ function SearchHeaderAction({
             </button>
           </div>
         ) : (
-          <button type="button" aria-label="Search" onClick={onOpen} className="store-search-pill-btn">
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={(event) => {
+              event.currentTarget.blur();
+              setSuppressHover(false);
+              onOpen();
+            }}
+            className="store-search-pill-btn"
+          >
             <span aria-hidden="true" className="store-search-pill-label">
               Search...
             </span>

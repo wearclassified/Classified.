@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { formatBDT, storeCategories, storeProducts, type StoreProduct } from "../data/catalog";
+import { EditorialShowcaseCard, EditorialShowcaseGrid } from "./category-section";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
 
@@ -80,56 +81,173 @@ export function ShopPage() {
   );
 }
 
+/**
+ * Compact open-canvas editorial header displayed at the top of collection pages.
+ */
+function CollectionGraphicBanner({
+  title,
+  stylesCount,
+  itemsCount,
+}: {
+  title: string;
+  stylesCount: number;
+  itemsCount: number;
+}) {
+  return (
+    <header className="relative -mt-14 w-full overflow-hidden pt-[70px] lg:-mt-[72px] lg:pt-[90px]">
+      {/* Subtle open-canvas emerald mist starting from top of navbar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_95%_at_72%_42%,rgba(3,191,147,0.075)_0%,rgba(3,191,147,0.025)_48%,transparent_78%)]"
+      />
+
+      {/* Whisper-quiet architectural grid starting under navbar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_80%_90%_at_58%_46%,black_18%,transparent_86%)]"
+      />
+
+      {/* Soft bottom dissolve into page background (#080808) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#080808]"
+      />
+
+      <div className="store-container relative">
+        {/* Subtle streetwear wireframe globe & target reticle */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 180 120"
+          fill="none"
+          className="pointer-events-none absolute right-[30%] top-[46%] hidden h-24 w-40 -translate-y-1/2 text-white/[0.08] sm:block lg:right-[28%]"
+        >
+          <circle cx="90" cy="60" r="38" stroke="currentColor" strokeWidth="1" />
+          <ellipse cx="90" cy="60" rx="18" ry="38" stroke="currentColor" strokeWidth="1" />
+          <line x1="52" y1="60" x2="128" y2="60" stroke="currentColor" strokeWidth="1" />
+          <line x1="56" y1="42" x2="124" y2="42" stroke="currentColor" strokeWidth="0.75" />
+          <line x1="56" y1="78" x2="124" y2="78" stroke="currentColor" strokeWidth="0.75" />
+          <path d="M90 12V24M90 96V108M42 60H54M126 60H138" stroke="#03bf93" strokeOpacity="0.38" strokeWidth="1.2" />
+          <circle cx="90" cy="60" r="2.2" fill="#03bf93" fillOpacity="0.5" />
+        </svg>
+
+        {/* Clean Foreground Collection Heading + Inline Styles/Items Counts */}
+        <div className="relative z-10 flex items-center justify-between gap-3 pb-2.5 pt-1 sm:pb-3 sm:pt-2">
+          <h1 className="text-[1.18rem] font-extrabold uppercase leading-[0.95] tracking-[-0.045em] text-white sm:text-4xl lg:text-[2.65rem]">
+            {title}
+          </h1>
+
+          <div className="flex shrink-0 items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-zinc-300 sm:gap-4 sm:text-xs sm:tracking-[0.14em]">
+            {stylesCount > 0 ? (
+              <>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                  <StoreIcon name="grid" size={12} className="shrink-0 text-[#03bf93] sm:h-3.5 sm:w-3.5" />
+                  <span>
+                    {stylesCount} {stylesCount === 1 ? "Style" : "Styles"}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="h-3 w-px bg-white/15 sm:h-3.5" />
+              </>
+            ) : null}
+
+            <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+              <StoreIcon name="tag" size={12} className="shrink-0 text-[#03bf93] sm:h-3.5 sm:w-3.5" />
+              <span>
+                {itemsCount} {itemsCount === 1 ? "Item" : "Items"}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="relative z-10 mt-1 h-px w-full bg-gradient-to-r from-[#03bf93]/20 via-white/10 to-transparent sm:mt-1.5"
+        />
+      </div>
+    </header>
+  );
+}
+
 export function CollectionPage({ categoryId }: { categoryId: string }) {
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const category = storeCategories.find((item) => item.id === categoryId);
-  const products = storeProducts.filter((product) => product.category === categoryId);
+  const categoryProducts = storeProducts.filter((product) => product.category === categoryId);
   if (!category) return null;
 
+  const subcategories = category.subcategories ?? [];
+  const activeSubcategory = subcategories.find((sub) => sub.id === selectedSubcategory) ?? null;
+  const products = activeSubcategory
+    ? categoryProducts.filter((product) => product.subcategories?.includes(activeSubcategory.id))
+    : categoryProducts;
+
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-14">
-      {/* Category Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl border border-[#262626] bg-[#0d0d0d] p-6 sm:p-10 lg:p-14">
-        <div className="relative z-10 max-w-xl">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[#0B6B57]">Collection</p>
-          <h1 className="mt-3 text-3xl font-bold uppercase tracking-[-0.04em] text-white sm:text-5xl">
-            {category.name}
-          </h1>
-          <p className="mt-3 text-xs leading-6 text-[#aaa] sm:text-sm sm:leading-7">
-            {category.description}
-          </p>
-          <div className="mt-6 flex items-center gap-3 text-[10px] uppercase tracking-wider text-[#777]">
-            <span>{products.length} {products.length === 1 ? "Piece" : "Pieces"}</span>
-            <span>·</span>
-            <span>100% Cotton &amp; Bespoke Finishing</span>
-            <span>·</span>
-            <span>Dhaka, Bangladesh</span>
-          </div>
-        </div>
+    <div className="pb-20 sm:pb-28">
+      <CollectionGraphicBanner
+        title={category.name}
+        stylesCount={subcategories.length}
+        itemsCount={products.length}
+      />
 
-        {/* Ambient Category Background */}
-        <div className="pointer-events-none absolute right-0 top-0 h-full w-1/2 opacity-25">
-          <Image
-            src={category.image}
-            alt=""
-            fill
-            unoptimized
-            sizes="50vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d0d0d] via-[#0d0d0d]/80 to-transparent" />
-        </div>
-      </div>
+      {/* Subcategories Full Cards (matching Homepage CategorySection margins) or Filtered Catalog */}
+      {subcategories.length && !activeSubcategory ? (
+        <EditorialShowcaseGrid
+          ariaLabel={`${category.name} styles`}
+          className="pt-2.5 sm:pt-3.5 lg:pt-4"
+        >
+          {subcategories.map((subcategory, index) => (
+            <EditorialShowcaseCard
+              key={subcategory.id}
+              onClick={() => setSelectedSubcategory(subcategory.id)}
+              title={subcategory.name}
+              image={subcategory.image}
+              imageAlt={subcategory.imageAlt}
+              imageClassName={subcategory.imageClassName}
+              promoLabel="Flat 50% Off"
+              allowTitleWrap
+              loading={index < 4 ? "eager" : "lazy"}
+              sizes="(max-width: 1023px) 49vw, 24vw"
+            />
+          ))}
+        </EditorialShowcaseGrid>
+      ) : (
+        <div className="store-container pt-5 sm:pt-6">
+          {activeSubcategory ? (
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedSubcategory(null)}
+                className="store-glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:text-white"
+              >
+                <span aria-hidden="true">←</span>
+                <span>{category.name}</span>
+              </button>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-white">
+                {activeSubcategory.name}
+              </span>
+            </div>
+          ) : null}
 
-      {/* Products Grid */}
-      <div className="pt-10">
-        {products.length ? (
-          <CatalogGrid products={products} />
-        ) : (
-          <div className="rounded-lg border border-[#292929] px-5 py-16 text-center text-sm text-[#aaa]">
-            <p>This collection is currently being prepared for the next drop.</p>
-          </div>
-        )}
-      </div>
+          {products.length ? (
+            <CatalogGrid products={products} />
+          ) : (
+            <div className="rounded-xl border border-[#262626] bg-[#0c0c0c] px-5 py-14 text-center text-sm text-[#aaa]">
+              <p>
+                {activeSubcategory
+                  ? `No pieces released under ${activeSubcategory.name} yet — next drop in preparation.`
+                  : "This collection is currently being prepared for the next drop."}
+              </p>
+              {activeSubcategory ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubcategory(null)}
+                  className="store-glass-chip mt-4 rounded-full px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200"
+                >
+                  Back to {category.name}
+                </button>
+              ) : null}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -456,10 +574,10 @@ function CategoryFilter({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`min-h-10 rounded-md border px-3 text-[9px] uppercase tracking-[0.12em] transition-colors ${
+      className={`min-h-10 cursor-pointer rounded-full px-4 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors ${
         active
-          ? "border-white bg-white text-black font-semibold"
-          : "border-[#333] text-[#ccc] hover:border-white hover:text-white"
+          ? "bg-[#f5f5f5] font-semibold text-[#080808]"
+          : "store-glass-chip text-zinc-300"
       }`}
     >
       {children}

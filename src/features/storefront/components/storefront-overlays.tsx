@@ -33,14 +33,15 @@ export function SearchResultsDropdown({
   const isClosing = phase === "closing";
   const trimmed = query.trim();
   const cols = products.length === 0 ? 0 : Math.min(products.length, 4);
+  const isDenseMobileRow = cols >= 3;
   const gridClass =
     cols === 1
       ? "mx-auto grid max-w-[164px] grid-cols-1 gap-2"
       : cols === 2
         ? "grid grid-cols-2 gap-2"
         : cols === 3
-          ? "grid grid-cols-2 gap-2 sm:grid-cols-3"
-          : "grid grid-cols-2 gap-2 sm:grid-cols-4";
+          ? "grid grid-cols-3 gap-1.5 sm:gap-2"
+          : "grid grid-cols-4 gap-1.5 sm:gap-2";
 
   return (
     <div
@@ -50,7 +51,7 @@ export function SearchResultsDropdown({
       }`}
     >
       <div className="store-search-dropdown-panel overflow-hidden">
-        <div className="scrollbar-hide max-h-[min(74dvh,540px)] overflow-y-auto p-2.5 sm:p-3">
+        <div className="scrollbar-hide max-h-[min(74dvh,540px)] overflow-y-auto p-2 sm:p-3">
           {products.length ? (
             <>
               <div className="flex items-center justify-between px-1 pb-2">
@@ -97,7 +98,11 @@ export function SearchResultsDropdown({
                               className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-t from-black/25 via-transparent to-black/10"
                             />
                             {badgeLabel ? (
-                              <span className="pointer-events-none absolute left-1.5 top-1.5 rounded border border-white/15 bg-[#080808]/85 px-1.5 py-0.5 text-[6.5px] font-bold uppercase tracking-[0.08em] text-[#f5f5f5] backdrop-blur-sm">
+                              <span
+                                className={`pointer-events-none absolute left-1.5 top-1.5 rounded border border-white/15 bg-[#080808]/85 px-1.5 py-0.5 text-[6.5px] font-bold uppercase tracking-[0.08em] text-[#f5f5f5] backdrop-blur-sm ${
+                                  isDenseMobileRow ? "hidden sm:inline-block" : ""
+                                }`}
+                              >
                                 {badgeLabel}
                               </span>
                             ) : null}
@@ -106,34 +111,64 @@ export function SearchResultsDropdown({
 
                         {/* Product Details (without Add to Cart bar) */}
                         <div className="flex flex-1 flex-col px-1.5 pb-2 pt-1.5">
-                          <h3 className="truncate text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-[#f5f5f5]">
+                          <h3
+                            className={
+                              isDenseMobileRow
+                                ? "line-clamp-2 text-[7.5px] font-extrabold uppercase leading-[1.2] tracking-[0.01em] text-[#f5f5f5] sm:truncate sm:text-[9.5px] sm:leading-normal sm:tracking-[0.03em]"
+                                : "truncate text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-[#f5f5f5]"
+                            }
+                          >
                             {product.name}
                           </h3>
-                          <p className="mt-0.5 truncate text-[9px] text-[#8f8f8f]">
+                          <p
+                            className={`mt-0.5 truncate text-[9px] text-[#8f8f8f] ${
+                              isDenseMobileRow ? "hidden sm:block" : ""
+                            }`}
+                          >
                             {product.categoryLabel ?? product.tagline ?? "Streetwear Essential"}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
                             {product.comingSoon ? (
                               <>
-                                <span className="text-[10px] font-bold text-[#d4d4d4]">
+                                <span
+                                  className={`font-bold text-[#d4d4d4] ${
+                                    isDenseMobileRow ? "text-[8.5px] sm:text-[10px]" : "text-[10px]"
+                                  }`}
+                                >
                                   Coming Soon
                                 </span>
-                                <span className="rounded border border-[#333] bg-[#161616] px-1 py-0.5 text-[6.5px] font-bold uppercase tracking-wider text-[#9a9a9a]">
+                                <span
+                                  className={`rounded border border-[#333] bg-[#161616] px-1 py-0.5 text-[6.5px] font-bold uppercase tracking-wider text-[#9a9a9a] ${
+                                    isDenseMobileRow ? "hidden sm:inline-block" : ""
+                                  }`}
+                                >
                                   Drop 01
                                 </span>
                               </>
                             ) : (
                               <>
-                                <span className="text-[10px] font-bold tracking-tight text-white">
+                                <span
+                                  className={`font-bold tracking-tight text-white ${
+                                    isDenseMobileRow ? "text-[9px] sm:text-[10px]" : "text-[10px]"
+                                  }`}
+                                >
                                   {formatBDT(product.price ?? 0)}
                                 </span>
                                 {product.originalPrice ? (
-                                  <span className="text-[9px] text-[#737373] line-through">
+                                  <span
+                                    className={`text-[9px] text-[#737373] line-through ${
+                                      isDenseMobileRow ? "hidden sm:inline-block" : ""
+                                    }`}
+                                  >
                                     {formatBDT(product.originalPrice)}
                                   </span>
                                 ) : null}
                                 {discountPercent ? (
-                                  <span className="rounded bg-[#03bf93] px-1 py-0.5 text-[6.5px] font-extrabold uppercase tracking-wide text-[#080808]">
+                                  <span
+                                    className={`rounded bg-[#03bf93] px-1 py-0.5 text-[6.5px] font-extrabold uppercase tracking-wide text-[#080808] ${
+                                      isDenseMobileRow ? "hidden sm:inline-block" : ""
+                                    }`}
+                                  >
                                     {discountPercent}% OFF
                                   </span>
                                 ) : null}

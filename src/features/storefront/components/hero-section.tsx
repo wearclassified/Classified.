@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Image from "next/image";
 import { StoreIcon } from "./store-icon";
 import {
   defaultHeroCampaign,
@@ -99,26 +98,16 @@ export function HeroSection() {
           transform: `translate3d(${mouseOffset.x * 8}px, ${mouseOffset.y * 5 + scrollY * 0.12}px, 0) scale(1.06)`,
         }}
       >
-        {/* Mobile Background (< 640px) */}
-        <Image
-          src={heroBgMobile}
-          alt="Concrete architectural backdrop"
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="hero-animate-bg object-cover object-[center_18%] sm:hidden"
-        />
-        {/* Desktop Background (>= 640px) */}
-        <Image
-          src={heroBgDesktop}
-          alt="Concrete architectural backdrop"
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="hero-animate-bg hidden object-cover object-right-bottom sm:block"
-        />
+        <picture className="block h-full w-full">
+          <source media="(min-width: 640px)" srcSet={heroBgDesktop} />
+          <img
+            src={heroBgMobile}
+            alt="Concrete architectural backdrop"
+            fetchPriority="high"
+            decoding="sync"
+            className="hero-animate-bg absolute inset-0 h-full w-full object-cover object-[center_18%] sm:object-right-bottom"
+          />
+        </picture>
       </div>
 
       {/* 2. Middle Layer: Ghosted Giant C Brand Mark (strictly BEHIND subject) */}
@@ -144,26 +133,16 @@ export function HeroSection() {
           transform: `translate3d(${mouseOffset.x * 8}px, ${mouseOffset.y * 5 + scrollY * 0.12}px, 0) scale(1.06)`,
         }}
       >
-        {/* Mobile Subject (< 640px) */}
-        <Image
-          src={heroSubjectMobile}
-          alt="Classified. campaign featuring signature hoodie and sunglasses"
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="hero-animate-subject object-cover object-[center_18%] sm:hidden"
-        />
-        {/* Desktop Subject (>= 640px) */}
-        <Image
-          src={heroSubjectDesktop}
-          alt="Classified. campaign featuring signature hoodie and sunglasses"
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="hero-animate-subject hidden object-cover object-right-bottom sm:block"
-        />
+        <picture className="block h-full w-full">
+          <source media="(min-width: 640px)" srcSet={heroSubjectDesktop} />
+          <img
+            src={heroSubjectMobile}
+            alt="Classified. campaign featuring signature hoodie and sunglasses"
+            fetchPriority="high"
+            decoding="sync"
+            className="hero-animate-subject absolute inset-0 h-full w-full object-cover object-[center_18%] sm:object-right-bottom"
+          />
+        </picture>
       </div>
 
       {/* 4. Atmospheric Contrast Gradient (anchors left readability) */}

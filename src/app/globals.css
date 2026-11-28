@@ -227,12 +227,10 @@ nextjs-portal {
     background-color 180ms ease;
 }
 
-.store-nav-link:hover,
 .store-nav-link:focus-visible {
   color: #fff;
 }
 
-.store-nav-link:hover::before,
 .store-nav-link:focus-visible::before {
   opacity: 1;
   transform: scale(1);
@@ -273,12 +271,10 @@ nextjs-portal {
     background-color 180ms ease;
 }
 
-.store-header-action:hover,
 .store-header-action:focus-visible {
   color: #fff;
 }
 
-.store-header-action:hover::before,
 .store-header-action:focus-visible::before {
   opacity: 1;
   transform: scale(1);
@@ -287,6 +283,26 @@ nextjs-portal {
 .store-header-action:active::before {
   background-color: var(--store-glass-active);
   transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-nav-link:hover {
+    color: #fff;
+  }
+
+  .store-nav-link:hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .store-header-action:hover {
+    color: #fff;
+  }
+
+  .store-header-action:hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .store-header-bar,
@@ -376,7 +392,6 @@ nextjs-portal {
   cursor: pointer;
 }
 
-.store-search-trigger:hover,
 .store-search-trigger:focus-visible,
 .store-search-trigger[data-open="true"] {
   color: #fff;
@@ -387,7 +402,6 @@ nextjs-portal {
 }
 
 .store-header-bar:has(
-    .store-search-trigger:hover,
     .store-search-trigger:focus-visible,
     .store-search-trigger[data-open="true"]
   )
@@ -395,7 +409,6 @@ nextjs-portal {
   opacity: 0;
 }
 
-.store-search-trigger:hover .store-search-pill,
 .store-search-trigger:focus-visible .store-search-pill,
 .store-search-trigger[data-open="true"] .store-search-pill {
   width: 100cqi;
@@ -412,14 +425,12 @@ nextjs-portal {
 }
 
 @media (min-width: 1024px) {
-  .store-search-trigger:hover .store-search-pill,
   .store-search-trigger:focus-visible .store-search-pill,
   .store-search-trigger[data-open="true"] .store-search-pill {
     width: calc(100cqi - 96px - clamp(16px, 14cqi - 20px, 56px));
   }
 
   .store-search-dropdown-wrap {
-    width: max(356px, calc(100cqi - 96px - clamp(16px, 14cqi - 20px, 56px)));
     width: 324px;
   }
 
@@ -432,7 +443,6 @@ nextjs-portal {
   }
 }
 
-.store-search-trigger:hover .store-search-pill-label,
 .store-search-trigger:focus-visible .store-search-pill-label {
   opacity: 1;
   transform: translateX(0);
@@ -440,6 +450,34 @@ nextjs-portal {
 
 .store-search-trigger:active .store-search-pill {
   background-color: var(--store-glass-active);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-search-trigger:not([data-suppress-hover="true"]):hover {
+    color: #fff;
+  }
+
+  .store-header-bar:has(.store-search-trigger:not([data-suppress-hover="true"]):hover)
+    .store-mobile-logo {
+    opacity: 0;
+  }
+
+  .store-search-trigger:not([data-suppress-hover="true"]):hover .store-search-pill {
+    width: 100cqi;
+    background-color: var(--store-glass-bg);
+    backdrop-filter: var(--store-glass-blur);
+  }
+
+  @media (min-width: 1024px) {
+    .store-search-trigger:not([data-suppress-hover="true"]):hover .store-search-pill {
+      width: calc(100cqi - 96px - clamp(16px, 14cqi - 20px, 56px));
+    }
+  }
+
+  .store-search-trigger:not([data-suppress-hover="true"]):hover .store-search-pill-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .store-search-input {
@@ -518,7 +556,6 @@ nextjs-portal {
   transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.store-glass-option:hover,
 .store-glass-option:focus-visible {
   background-color: var(--store-glass-bg);
   backdrop-filter: var(--store-glass-blur);
@@ -536,7 +573,6 @@ nextjs-portal {
   transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.store-glass-chip:hover,
 .store-glass-chip:focus-visible {
   background-color: var(--store-glass-bg);
   color: #fff;
@@ -545,6 +581,19 @@ nextjs-portal {
 .store-glass-chip:active {
   background-color: var(--store-glass-active);
   transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-glass-option:hover {
+    background-color: var(--store-glass-bg);
+    backdrop-filter: var(--store-glass-blur);
+    color: #fff;
+  }
+
+  .store-glass-chip:hover {
+    background-color: var(--store-glass-bg);
+    color: #fff;
+  }
 }
 
 .store-button-primary,
@@ -704,12 +753,10 @@ nextjs-portal {
     background-color 180ms ease;
 }
 
-.store-bottom-nav-item:hover,
 .store-bottom-nav-item:focus-visible {
   color: #fff;
 }
 
-.store-bottom-nav-item:hover::before,
 .store-bottom-nav-item:focus-visible::before {
   opacity: 1;
   transform: scale(1);
@@ -718,6 +765,17 @@ nextjs-portal {
 .store-bottom-nav-item:active::before {
   background-color: var(--store-glass-active);
   transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store-bottom-nav-item:hover {
+    color: #fff;
+  }
+
+  .store-bottom-nav-item:hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .store-quantity-action {

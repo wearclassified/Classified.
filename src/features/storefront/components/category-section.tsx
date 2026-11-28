@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Unbounded } from "next/font/google";
 import { storeCategories } from "../data/catalog";
 
@@ -9,54 +10,144 @@ const categoryDisplayFont = Unbounded({
   display: "swap",
 });
 
+type ShowcaseCardProps = {
+  title: string;
+  image: string;
+  imageAlt: string;
+  imageClassName?: string;
+  promoLabel?: string;
+  allowTitleWrap?: boolean;
+  loading?: "eager" | "lazy";
+  sizes?: string;
+  priority?: boolean;
+  href?: string;
+  onClick?: () => void;
+};
+
+const SHOWCASE_CARD_CLASSNAME =
+  "group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 hover:border-[#404040] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
+
+/**
+ * Full-bleed 4:5 portrait editorial card shared across category and
+ * subcategory grids.
+ */
+export function EditorialShowcaseCard({
+  title,
+  image,
+  imageAlt,
+  imageClassName = "object-center group-hover:scale-[1.045]",
+  promoLabel,
+  allowTitleWrap = false,
+  loading = "eager",
+  sizes = "(max-width: 1023px) 49vw, 24vw",
+  href,
+  onClick,
+}: ShowcaseCardProps) {
+  const content = (
+    <>
+      <Image
+        src={image}
+        alt={imageAlt}
+        fill
+        loading={loading}
+        decoding="async"
+        unoptimized
+        sizes={sizes}
+        className={`rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`}
+      />
+
+      {/* Top & bottom readability scrims */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-lg ${
+          promoLabel
+            ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.06)_32%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
+            : "bg-[linear-gradient(180deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0.04)_70%,rgba(0,0,0,0.45)_100%)]"
+        }`}
+      />
+
+      {/* Top Centered Extended Display Title */}
+      <span
+        className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 text-center font-extrabold uppercase tracking-[0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:inset-x-2 sm:top-4 ${
+          allowTitleWrap
+            ? "text-balance leading-[1.15] text-[clamp(0.68rem,2.85vw,1.02rem)] sm:text-[clamp(0.88rem,2.1vw,1.1rem)] lg:text-[clamp(0.78rem,1.02vw,1.06rem)]"
+            : "whitespace-nowrap text-[clamp(0.7rem,3.05vw,1.08rem)] sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]"
+        }`}
+      >
+        {title}
+      </span>
+
+      {/* Optional Bottom Promo Banner */}
+      {promoLabel ? (
+        <span className="pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)]">
+          {promoLabel}
+        </span>
+      ) : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={SHOWCASE_CARD_CLASSNAME}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={SHOWCASE_CARD_CLASSNAME}>
+      {content}
+    </button>
+  );
+}
+
+/**
+ * Responsive 2-col / 4-col edge-aligned showcase grid shared with homepage categories.
+ */
+export function EditorialShowcaseGrid({
+  id,
+  ariaLabel,
+  className = "pt-2.5 sm:pt-5 lg:pt-7",
+  children,
+}: {
+  id?: string;
+  ariaLabel: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-label={ariaLabel}
+      className={`mx-auto w-full max-w-[1600px] px-2 sm:px-6 lg:px-16 ${className}`}
+    >
+      <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>
+    </section>
+  );
+}
+
 /**
  * Four-tile editorial category grid rendered directly after the hero
  * and above Latest Drops.
  */
 export function CategorySection() {
   return (
-    <section
-      id="categories"
-      aria-label="Shop by category"
-      className="mx-auto w-full max-w-[1600px] px-2 pt-2.5 sm:px-6 sm:pt-5 lg:px-16 lg:pt-7"
-    >
-      <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">
-        {storeCategories.map((category) => (
-          <Link
-            key={category.id}
-            href={`/collections/${category.id}/`}
-            className="group relative block aspect-[4/5] overflow-hidden rounded-lg border border-[#262626] bg-[#101010] transition-colors duration-300 hover:border-[#404040]"
-          >
-            <Image
-              src={category.image}
-              alt={category.imageAlt}
-              fill
-              loading="eager"
-              unoptimized
-              sizes="(max-width: 1023px) 49vw, 24vw"
-              className="rounded-lg object-cover object-center transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.045]"
-            />
-
-            {/* Top & bottom readability scrims */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-lg bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.06)_32%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
-            />
-
-            {/* Top Centered Extended Display Category Title */}
-            <span
-              className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 whitespace-nowrap text-center text-[clamp(0.7rem,3.05vw,1.08rem)] font-extrabold uppercase tracking-[0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:inset-x-2 sm:top-4 sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]`}
-            >
-              {category.name}
-            </span>
-
-            {/* Bottom Bold Display Banner */}
-            <span className="pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)]">
-              Flat 50% Off
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <EditorialShowcaseGrid id="categories" ariaLabel="Shop by category">
+      {storeCategories.map((category) => (
+        <EditorialShowcaseCard
+          key={category.id}
+          href={`/collections/${category.id}/`}
+          title={category.name}
+          image={category.image}
+          imageAlt={category.imageAlt}
+          promoLabel="Flat 50% Off"
+          imageClassName={
+            category.id === "tees"
+              ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"
+              : "object-center group-hover:scale-[1.045]"
+          }
+        />
+      ))}
+    </EditorialShowcaseGrid>
   );
 }

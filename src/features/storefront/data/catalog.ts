@@ -1,10 +1,19 @@
 export type StoreCategoryId = "tees" | "hoodies" | "cargo" | "accessories";
 
+export type StoreSubcategory = {
+  id: string;
+  name: string;
+  image: string;
+  imageAlt: string;
+  imageClassName?: string;
+};
+
 export type StoreProduct = {
   id: string;
   name: string;
   category: StoreCategoryId;
   categoryLabel?: string;
+  subcategories?: string[];
   price?: number;
   originalPrice?: number;
   image: string;
@@ -28,20 +37,109 @@ export const storeCategories: {
   image: string;
   imageAlt: string;
   description: string;
+  subcategories?: StoreSubcategory[];
 }[] = [
   {
     id: "tees",
     name: "Oversized Tees",
-    image: "/images/category-tees.webp",
-    imageAlt: "Classified oversized graphic tee editorial look",
+    image: "/images/category-tees-lossless.webp",
+    imageAlt: "Classified oversized black tiger graphic tee studio portrait",
     description: "Heavyweight 280 GSM combed cotton tees engineered with relaxed boxy proportions, drop shoulders, and durable thick collars.",
+    subcategories: [
+      {
+        id: "acid-wash",
+        name: "Acid Wash",
+        image: "/images/subcategory-acid-wash.jpg",
+        imageAlt: "Classified faded charcoal acid wash oversized tee studio portrait",
+        imageClassName: "origin-[50%_24%] scale-[1.06] object-top group-hover:scale-[1.11]",
+      },
+      {
+        id: "boxy-crop",
+        name: "Boxy Crop",
+        image: "/images/subcategory-boxy-crop.jpg",
+        imageAlt: "Classified jet black boxy cropped heavyweight tee studio portrait",
+        imageClassName: "origin-[50%_24%] scale-[1.06] object-top group-hover:scale-[1.11]",
+      },
+      {
+        id: "heavyweight",
+        name: "Heavyweight",
+        image: "/images/subcategory-heavyweight.jpg",
+        imageAlt: "Classified 280 GSM heavyweight mustard gold ram graphic oversized tee studio portrait",
+        imageClassName: "origin-[50%_18%] scale-[1.04] object-top group-hover:scale-[1.09]",
+      },
+      {
+        id: "nsfw-graphic",
+        name: "NSFW Graphic",
+        image: "/images/subcategory-nsfw-graphic.jpg",
+        imageAlt: "Classified Romance crimson blindfolded statue graphic oversized cream tee studio portrait",
+        imageClassName: "origin-[50%_24%] scale-[1.06] object-top group-hover:scale-[1.11]",
+      },
+    ],
   },
   {
     id: "hoodies",
     name: "Hoodies",
-    image: "/images/category-hoodies.webp",
-    imageAlt: "Classified signature hoodie streetwear editorial look",
+    image: "/images/category-hoodies-lossless.webp",
+    imageAlt: "Classified black heavyweight back print hoodie editorial portrait",
     description: "Substantial 460 GSM French terry fleece hoodies with double-layered structured hoods and sculptural drape.",
+    subcategories: [
+      {
+        id: "oversized-hoodie",
+        name: "Oversized Hoodie",
+        image: "/images/product-signature-hoodie.webp",
+        imageAlt: "Classified Signature oversized black fleece hoodie",
+        imageClassName: "object-[58%_18%] group-hover:scale-[1.045]",
+      },
+      {
+        id: "boxy-fit-hoodie",
+        name: "Boxy Fit Hoodie",
+        image: "/images/category-hoodies-lossless.webp",
+        imageAlt: "Classified boxy fit black graphic hoodie",
+        imageClassName: "origin-[50%_46%] scale-[1.12] object-center group-hover:scale-[1.17]",
+      },
+      {
+        id: "drop-shoulder-hoodie",
+        name: "Drop Shoulder Hoodie",
+        image: "/images/category-hoodies.webp",
+        imageAlt: "Classified drop shoulder black hoodie with laurel sleeve detail",
+        imageClassName: "object-[72%_25%] group-hover:scale-[1.045]",
+      },
+      {
+        id: "heavyweight-hoodie",
+        name: "Heavyweight Hoodie",
+        image: "/images/hero-campaign.webp",
+        imageAlt: "Classified 460 GSM heavyweight fleece hoodie campaign portrait",
+        imageClassName: "origin-[92%_22%] scale-[1.08] object-[96%_22%] group-hover:scale-[1.13]",
+      },
+      {
+        id: "zip-up-hoodie",
+        name: "Zip-Up Hoodie",
+        image: "/images/hero-subject.webp",
+        imageAlt: "Classified black zip-up hoodie streetwear silhouette",
+        imageClassName: "object-[70%_20%] scale-[1.08] group-hover:scale-[1.13]",
+      },
+      {
+        id: "acid-wash-hoodie",
+        name: "Acid Wash Hoodie",
+        image: "/images/hero-subject.webp",
+        imageAlt: "Classified washed charcoal acid wash hoodie detail",
+        imageClassName: "origin-[60%_42%] scale-[1.24] object-[65%_38%] group-hover:scale-[1.29]",
+      },
+      {
+        id: "cropped-hoodie",
+        name: "Cropped Hoodie",
+        image: "/images/campaign-dhaka.webp",
+        imageAlt: "Classified cropped proportion black hoodie editorial shot",
+        imageClassName: "object-[24%_28%] group-hover:scale-[1.045]",
+      },
+      {
+        id: "fleece-hoodie",
+        name: "Fleece Hoodie",
+        image: "/images/product-signature-hoodie.webp",
+        imageAlt: "Classified brushed French terry fleece hoodie graphic close-up",
+        imageClassName: "origin-[66%_44%] scale-[1.3] object-[65%_42%] group-hover:scale-[1.35]",
+      },
+    ],
   },
   {
     id: "cargo",
@@ -65,6 +163,7 @@ export const storeProducts: StoreProduct[] = [
     name: "Core Oversized Tee",
     category: "tees",
     categoryLabel: "Oversized T-Shirt",
+    subcategories: ["heavyweight"],
     price: 2490,
     originalPrice: 4980,
     image: "/images/product-core-oversized-tee.webp",
@@ -99,6 +198,7 @@ export const storeProducts: StoreProduct[] = [
     name: "Signature Hoodie",
     category: "hoodies",
     categoryLabel: "Oversized Hoodie",
+    subcategories: ["oversized-hoodie", "drop-shoulder-hoodie", "heavyweight-hoodie", "fleece-hoodie"],
     price: 4490,
     originalPrice: 8980,
     image: "/images/product-signature-hoodie.webp",
@@ -190,7 +290,14 @@ export function filterStoreProducts(query: string): StoreProduct[] {
   const normalized = query.trim().toLocaleLowerCase();
   if (!normalized) return storeProducts;
   return storeProducts.filter((product) =>
-    [product.name, product.categoryLabel, product.category, product.tagline, product.dropBadge]
+    [
+      product.name,
+      product.categoryLabel,
+      product.category,
+      product.tagline,
+      product.dropBadge,
+      ...(product.subcategories ?? []),
+    ]
       .filter(Boolean)
       .some((field) => field!.toLocaleLowerCase().includes(normalized)),
   );
