@@ -2,176 +2,179 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatBDT, type StoreProduct } from "../data/catalog";
+import { formatBDT, getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 
-type NavbarSearchBarProps = {
-  open: boolean;
+const EMPTY_SUGGESTIONS = ["Tee", "Hoodie", "Cargo", "Accessories"];
+
+type SearchResultsDropdownProps = {
+  phase: "open" | "closing";
   query: string;
   products: StoreProduct[];
-  onQueryChange: (query: string) => void;
-  onClose: () => void;
+  activeIndex: number;
+  onActiveIndexChange: (index: number) => void;
   onQuickView: (product: StoreProduct) => void;
+  onSelectSuggestion: (term: string) => void;
 };
 
 /**
- * Full-width search bar that slides left across the top navbar to cover it,
- * paired with a live product results dropdown directly beneath.
+ * Borderless frosted glass search results dropdown anchored directly underneath
+ * the expanded header search bar, with keyboard navigation and zero-dead-end empty state.
  */
-export function NavbarSearchBar({
-  open,
+export function SearchResultsDropdown({
+  phase,
   query,
   products,
-  onQueryChange,
-  onClose,
+  activeIndex,
+  onActiveIndexChange,
   onQuickView,
-}: NavbarSearchBarProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [phase, setPhase] = useState<"closed" | "open" | "closing">(open ? "open" : "closed");
-  const onCloseRef = useRef(onClose);
-
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    if (open) {
-      setPhase("open");
-      return;
-    }
-    setPhase((prev) => (prev === "open" ? "closing" : prev));
-  }, [open]);
-
-  useEffect(() => {
-    if (phase !== "closing") return;
-    const timer = setTimeout(() => {
-      setPhase("closed");
-    }, 260);
-    return () => clearTimeout(timer);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== "open") return;
-    const focusTimer = setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 40);
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onCloseRef.current();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      clearTimeout(focusTimer);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [phase]);
-
-  if (phase === "closed") return null;
-
+  onSelectSuggestion,
+}: SearchResultsDropdownProps) {
   const isClosing = phase === "closing";
+  const trimmed = query.trim();
+  const cols = products.length === 0 ? 0 : Math.min(products.length, 4);
+  const gridClass =
+    cols === 1
+      ? "mx-auto grid max-w-[164px] grid-cols-1 gap-2"
+      : cols === 2
+        ? "grid grid-cols-2 gap-2"
+        : cols === 3
+          ? "grid grid-cols-2 gap-2 sm:grid-cols-3"
+          : "grid grid-cols-2 gap-2 sm:grid-cols-4";
 
   return (
-    <>
-      <button
-        type="button"
-        aria-label="Close search"
-        onClick={onClose}
-        className={`fixed inset-0 z-20 bg-black/70 backdrop-blur-sm transition-opacity duration-[250ms] ${
-          isClosing ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
-      />
-
-      <div
-        role="search"
-        aria-label="Search store products"
-        className="absolute inset-0 z-30 overflow-hidden"
-      >
-        <div
-          className={`flex h-full w-full items-center border-0 bg-[#0a0a0a]/95 backdrop-blur-md ${
-            isClosing ? "search-bar-slide-right pointer-events-none" : "search-bar-slide-left"
-          }`}
-        >
-          <div className="mx-auto flex h-full w-full max-w-[1600px] items-center gap-2.5 px-3.5 lg:gap-4 lg:px-8 xl:px-16">
-            <StoreIcon name="search" size={19} className="shrink-0 text-[#03bf93]" />
-            <label htmlFor="store-search" className="sr-only">
-              Search products
-            </label>
-            <input
-              ref={inputRef}
-              id="store-search"
-              type="search"
-              value={query}
-              onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Search the collection..."
-              className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white shadow-none ring-0 placeholder:text-[#777] focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none sm:text-base"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onQueryChange("");
-                  inputRef.current?.focus();
-                }}
-                className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                Clear
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close search"
-              className="store-header-action"
-            >
-              <StoreIcon name="close" size={19} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Live Matching Results Panel attached directly below covered navbar */}
-      <div
-        className={`absolute left-0 right-0 top-full z-30 border-0 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl transition-all duration-200 ${
-          isClosing ? "pointer-events-none -translate-y-2 opacity-0" : "search-results-in"
-        }`}
-      >
-        <div className="mx-auto max-h-[min(68dvh,480px)] max-w-[1600px] overflow-y-auto px-3.5 py-4 sm:px-6 lg:px-8 xl:px-16">
-          <p className="text-[9px] uppercase tracking-[0.2em] text-[#858585]">
-            {query ? `${products.length} matching pieces` : "Preview collection"}
-          </p>
+    <div
+      data-cols={cols}
+      className={`store-search-dropdown-wrap ${
+        isClosing ? "search-dropdown-out pointer-events-none" : "search-dropdown-in"
+      }`}
+    >
+      <div className="store-search-dropdown-panel overflow-hidden">
+        <div className="scrollbar-hide max-h-[min(74dvh,540px)] overflow-y-auto p-2.5 sm:p-3">
           {products.length ? (
-            <ul className="mt-3 divide-y divide-[#222222] sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0 lg:grid-cols-4">
-              {products.map((product) => (
-                <li key={product.id}>
-                  <button
-                    type="button"
-                    onClick={() => onQuickView(product)}
-                    className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/5"
-                  >
-                    <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md bg-[#1a1a1a]">
-                      <Image src={product.image} alt="" fill unoptimized sizes="44px" className="object-cover" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-medium text-white">{product.name}</span>
-                      <span className="mt-1 block text-[10px] text-[#999]">
-                        {product.comingSoon ? "Coming soon" : formatBDT(product.price ?? 0)}
-                      </span>
-                    </span>
-                    <StoreIcon name="arrow-right" size={15} className="shrink-0 text-[#aaa]" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="flex items-center justify-between px-1 pb-2">
+                <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-zinc-400">
+                  {trimmed
+                    ? `${products.length} ${products.length === 1 ? "piece" : "pieces"} found`
+                    : "Featured pieces"}
+                </p>
+                {products.length === 1 || activeIndex >= 0 ? (
+                  <span className="hidden text-[9px] uppercase tracking-[0.16em] text-zinc-400 sm:inline">
+                    Enter to view
+                  </span>
+                ) : null}
+              </div>
+              <ul className={gridClass}>
+                {products.map((product, index) => {
+                  const isActive = index === activeIndex;
+                  const discountPercent = getDiscountPercent(product.price, product.originalPrice);
+                  const badgeLabel = product.dropBadge ?? (product.comingSoon ? "Coming Soon" : product.label);
+
+                  return (
+                    <li key={product.id} className="min-w-0">
+                      <button
+                        type="button"
+                        onMouseEnter={() => onActiveIndexChange(index)}
+                        onClick={() => onQuickView(product)}
+                        className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-[#0e0e0e]/90 text-left transition-all duration-200 hover:border-[#3d3d3d] ${
+                          isActive ? "border-white/50 ring-1 ring-white/25" : "border-[#262626]"
+                        }`}
+                      >
+                        {/* Compact Portrait Media matching Latest Drops */}
+                        <div className="p-1 pb-0">
+                          <div className="relative aspect-[7/8] w-full overflow-hidden rounded-lg bg-[#161616]">
+                            <Image
+                              src={product.image}
+                              alt=""
+                              fill
+                              unoptimized
+                              sizes="160px"
+                              className="rounded-lg object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-t from-black/25 via-transparent to-black/10"
+                            />
+                            {badgeLabel ? (
+                              <span className="pointer-events-none absolute left-1.5 top-1.5 rounded border border-white/15 bg-[#080808]/85 px-1.5 py-0.5 text-[6.5px] font-bold uppercase tracking-[0.08em] text-[#f5f5f5] backdrop-blur-sm">
+                                {badgeLabel}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        {/* Product Details (without Add to Cart bar) */}
+                        <div className="flex flex-1 flex-col px-1.5 pb-2 pt-1.5">
+                          <h3 className="truncate text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-[#f5f5f5]">
+                            {product.name}
+                          </h3>
+                          <p className="mt-0.5 truncate text-[9px] text-[#8f8f8f]">
+                            {product.categoryLabel ?? product.tagline ?? "Streetwear Essential"}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                            {product.comingSoon ? (
+                              <>
+                                <span className="text-[10px] font-bold text-[#d4d4d4]">
+                                  Coming Soon
+                                </span>
+                                <span className="rounded border border-[#333] bg-[#161616] px-1 py-0.5 text-[6.5px] font-bold uppercase tracking-wider text-[#9a9a9a]">
+                                  Drop 01
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="text-[10px] font-bold tracking-tight text-white">
+                                  {formatBDT(product.price ?? 0)}
+                                </span>
+                                {product.originalPrice ? (
+                                  <span className="text-[9px] text-[#737373] line-through">
+                                    {formatBDT(product.originalPrice)}
+                                  </span>
+                                ) : null}
+                                {discountPercent ? (
+                                  <span className="rounded bg-[#03bf93] px-1 py-0.5 text-[6.5px] font-extrabold uppercase tracking-wide text-[#080808]">
+                                    {discountPercent}% OFF
+                                  </span>
+                                ) : null}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           ) : (
-            <p className="py-6 text-sm text-[#aaa]">No pieces found. Try another search.</p>
+            <div className="flex flex-col items-center px-3 py-5 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                <StoreIcon name="search" size={16} />
+              </span>
+              <p className="mt-3 text-xs font-medium text-white">
+                No pieces matching &ldquo;{trimmed}&rdquo;
+              </p>
+              <p className="mt-1 text-[11px] text-zinc-400">
+                Try another keyword or explore a category
+              </p>
+              <div className="mt-3.5 flex flex-wrap justify-center gap-1.5">
+                {EMPTY_SUGGESTIONS.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => onSelectSuggestion(term)}
+                    className="store-glass-chip rounded-full px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-200"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
-          <p className="mt-3 text-[10px] text-[#777]">Preview catalogue only; availability is not live.</p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

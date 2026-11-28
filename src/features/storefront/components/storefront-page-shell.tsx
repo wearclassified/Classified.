@@ -15,7 +15,7 @@ import {
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-import { storeProducts, type StoreProduct } from "../data/catalog";
+import { filterStoreProducts, type StoreProduct } from "../data/catalog";
 
 type StorefrontActions = {
   addToCart: (product: StoreProduct, size: string) => void;
@@ -39,12 +39,7 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const [announcement, setAnnouncement] = useState("");
 
-  const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase();
-    return query
-      ? storeProducts.filter((product) => product.name.toLocaleLowerCase().includes(query))
-      : storeProducts;
-  }, [searchQuery]);
+  const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
   const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
 
   function addToCart(product: StoreProduct, size: string) {

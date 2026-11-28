@@ -186,6 +186,21 @@ export const storeProducts: StoreProduct[] = [
   },
 ];
 
+export function filterStoreProducts(query: string): StoreProduct[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return storeProducts;
+  return storeProducts.filter((product) =>
+    [product.name, product.categoryLabel, product.category, product.tagline, product.dropBadge]
+      .filter(Boolean)
+      .some((field) => field!.toLocaleLowerCase().includes(normalized)),
+  );
+}
+
+export function getDiscountPercent(price?: number, originalPrice?: number): number | null {
+  if (!price || !originalPrice || originalPrice <= price) return null;
+  return Math.round(((originalPrice - price) / originalPrice) * 100);
+}
+
 export function formatBDT(amount: number) {
   return `৳${new Intl.NumberFormat("en-BD").format(amount)}`;
 }

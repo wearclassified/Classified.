@@ -11,7 +11,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
 import { CartDrawer, QuickView, type CartLine } from "./storefront-overlays";
-import { storeProducts, type StoreProduct } from "../data/catalog";
+import { filterStoreProducts, storeProducts, type StoreProduct } from "../data/catalog";
 
 export function StorefrontHome() {
   const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
@@ -30,12 +30,7 @@ export function StorefrontHome() {
         : storeProducts,
     [showWishlistOnly, wishlist],
   );
-  const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase();
-    return query
-      ? storeProducts.filter((product) => product.name.toLocaleLowerCase().includes(query))
-      : storeProducts;
-  }, [searchQuery]);
+  const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
   const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
   const categoryTitle = null;
 

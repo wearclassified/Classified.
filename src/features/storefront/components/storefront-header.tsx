@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { storeCategories, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
-import { NavbarSearchBar } from "./storefront-overlays";
+import { SearchResultsDropdown } from "./storefront-overlays";
 
 type StorefrontHeaderProps = {
   cartCount: number;
@@ -41,6 +41,14 @@ export function StorefrontHeader({
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
+    searchOpen ? "open" : "closed",
+  );
+  const onSearchCloseRef = useRef(onSearchClose);
+
+  useEffect(() => {
+    onSearchCloseRef.current = onSearchClose;
+  }, [onSearchClose]);
 
   useEffect(() => {
     function handleScroll() {
@@ -51,15 +59,55 @@ export function StorefrontHeader({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (searchOpen) {
+      setShopOpen(false);
+      setSearchPhase("open");
+      return;
+    }
+    setSearchPhase((prev) => (prev === "open" ? "closing" : prev));
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (searchPhase !== "closing") return;
+    const timer = setTimeout(() => {
+      setSearchPhase("closed");
+    }, 230);
+    return () => clearTimeout(timer);
+  }, [searchPhase]);
+
+  useEffect(() => {
+    if (searchPhase !== "open") return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onSearchCloseRef.current();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [searchPhase]);
+
   const closeMobileMenu = () => setMobileMenuOpen(false);
+  const showSearchBackdrop = searchPhase !== "closed";
 
   return (
     <>
       <div className="sticky top-0 z-40 w-full -mb-14 lg:-mb-[72px]">
         <TopAnnouncementBar />
         <div className="relative z-30">
+          {showSearchBackdrop ? (
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={onSearchClose}
+              className={`fixed inset-0 z-20 cursor-pointer bg-black/70 backdrop-blur-md transition-opacity duration-200 ${
+                searchPhase === "closing" ? "pointer-events-none opacity-0" : "opacity-100"
+              }`}
+            />
+          ) : null}
+
           <header
-            className={`store-header hidden h-[72px] transition-all duration-300 lg:block ${
+            className={`store-header relative z-30 hidden h-[72px] transition-all duration-300 lg:block ${
               isScrolled
                 ? "border-b border-[#292929]/80 bg-[#080808]/80 backdrop-blur-md shadow-lg"
                 : "border-b border-transparent bg-transparent"
@@ -83,13 +131,13 @@ export function StorefrontHeader({
                     <StoreIcon name="chevron-down" size={13} />
                   </button>
                   {shopOpen ? (
-                    <div className="absolute left-1/2 top-[calc(100%-1px)] w-56 -translate-x-1/2 rounded-lg border border-[#292929] bg-[#101010] py-2 shadow-2xl">
+                    <div className="absolute left-1/2 top-[calc(100%-1px)] w-56 -translate-x-1/2 rounded-xl border border-white/10 bg-[#0c0c0c]/95 p-1.5 shadow-2xl backdrop-blur-xl">
                       {storeCategories.map((category) => (
                         <Link
                           key={category.id}
                           href={`/collections/${category.id}/`}
                           onClick={() => setShopOpen(false)}
-                          className="block px-4 py-3 text-xs uppercase tracking-[0.12em] text-[#c8c8c8] transition-colors hover:bg-white/5 hover:text-white"
+                          className="store-glass-option block rounded-full px-3.5 py-2.5 text-xs uppercase tracking-[0.12em] text-[#c8c8c8]"
                         >
                           {category.name}
                         </Link>
@@ -104,8 +152,17 @@ export function StorefrontHeader({
                 ))}
               </nav>
 
-              <div className="flex items-center justify-self-end gap-1">
-                <SearchHeaderAction onClick={onSearch} />
+              <div className="store-desktop-actions flex h-11 w-full items-center justify-end gap-1">
+                <SearchHeaderAction
+                  inputId="store-search-desktop"
+                  phase={searchPhase}
+                  query={searchQuery}
+                  results={searchResults}
+                  onOpen={onSearch}
+                  onQueryChange={onSearchQueryChange}
+                  onClose={onSearchClose}
+                  onQuickView={onQuickView}
+                />
                 <Link
                   href="/login/"
                   aria-label="Account — log in"
@@ -121,28 +178,33 @@ export function StorefrontHeader({
           </header>
 
           <header
-            className={`store-header flex h-14 items-center justify-between px-3.5 transition-all duration-300 lg:hidden ${
+            className={`store-header store-header-bar relative z-30 flex h-14 items-center justify-between px-3.5 transition-all duration-300 lg:hidden ${
               isScrolled
                 ? "border-b border-[#292929]/80 bg-[#080808]/80 backdrop-blur-md shadow-lg"
                 : "border-b border-transparent bg-transparent"
             }`}
           >
-            <Link href="/" aria-label="Classified home" className="inline-flex h-11 w-fit items-center leading-none">
+            <Link
+              href="/"
+              aria-label="Classified home"
+              className="store-mobile-logo inline-flex h-11 w-fit items-center leading-none"
+            >
               <BrandLogo className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>
             <div className="flex items-center gap-0.5">
-              <SearchHeaderAction onClick={onSearch} size={19} />
+              <SearchHeaderAction
+                inputId="store-search-mobile"
+                phase={searchPhase}
+                query={searchQuery}
+                results={searchResults}
+                size={19}
+                onOpen={onSearch}
+                onQueryChange={onSearchQueryChange}
+                onClose={onSearchClose}
+                onQuickView={onQuickView}
+              />
             </div>
           </header>
-
-          <NavbarSearchBar
-            open={searchOpen}
-            query={searchQuery}
-            products={searchResults}
-            onQueryChange={onSearchQueryChange}
-            onClose={onSearchClose}
-            onQuickView={onQuickView}
-          />
         </div>
       </div>
 
@@ -167,21 +229,28 @@ export function StorefrontHeader({
             <p className="mt-8 text-[10px] font-medium uppercase tracking-[0.25em] text-[#737373]">
               Explore
             </p>
-            <div className="mt-3 flex flex-col">
+            <div className="mt-3 flex flex-col divide-y divide-[#292929]">
               {storeCategories.map((category) => (
-                <Link
-                  key={category.id}
-                  href={`/collections/${category.id}/`}
-                  onClick={closeMobileMenu}
-                  className="border-b border-[#292929] py-4 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]"
-                >
-                  {category.name}
-                </Link>
+                <div key={category.id} className="py-1">
+                  <Link
+                    href={`/collections/${category.id}/`}
+                    onClick={closeMobileMenu}
+                    className="store-glass-option -mx-3 block rounded-full px-3 py-3 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]"
+                  >
+                    {category.name}
+                  </Link>
+                </div>
               ))}
               {navigation.map((item) => (
-                <Link key={item.label} href={item.href} onClick={closeMobileMenu} className="border-b border-[#292929] py-4 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]">
-                  {item.label}
-                </Link>
+                <div key={item.label} className="py-1">
+                  <Link
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    className="store-glass-option -mx-3 block rounded-full px-3 py-3 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]"
+                  >
+                    {item.label}
+                  </Link>
+                </div>
               ))}
             </div>
             <Link
@@ -199,18 +268,150 @@ export function StorefrontHeader({
   );
 }
 
-function SearchHeaderAction({ onClick, size = 20 }: { onClick: () => void; size?: number }) {
+function SearchHeaderAction({
+  inputId,
+  phase,
+  query,
+  results,
+  size = 20,
+  onOpen,
+  onQueryChange,
+  onClose,
+  onQuickView,
+}: {
+  inputId: string;
+  phase: "closed" | "open" | "closing";
+  query: string;
+  results: StoreProduct[];
+  size?: number;
+  onOpen: () => void;
+  onQueryChange: (query: string) => void;
+  onClose: () => void;
+  onQuickView: (product: StoreProduct) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const isExpanded = phase !== "closed";
+
+  useEffect(() => {
+    if (phase !== "open") {
+      setActiveIndex(-1);
+      return;
+    }
+    const focusTimer = setTimeout(() => {
+      const input = inputRef.current;
+      if (input && input.offsetParent !== null) {
+        input.focus({ preventScroll: true });
+      }
+    }, 40);
+    return () => clearTimeout(focusTimer);
+  }, [phase]);
+
+  function handleQueryUpdate(next: string) {
+    setActiveIndex(-1);
+    onQueryChange(next);
+  }
+
+  function handleSearchKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!results.length) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+    } else if (event.key === "Enter") {
+      const target = results[activeIndex] ?? (results.length === 1 ? results[0] : null);
+      if (target) {
+        event.preventDefault();
+        onQuickView(target);
+      }
+    }
+  }
+
   return (
-    <button type="button" aria-label="Search" onClick={onClick} className="store-search-trigger">
-      <span className="store-search-pill">
-        <span aria-hidden="true" className="store-search-pill-label">
-          Search...
-        </span>
-        <span className="store-search-pill-icon">
-          <StoreIcon name="search" size={size} />
-        </span>
-      </span>
-    </button>
+    <div className="store-search-trigger" data-open={isExpanded ? "true" : "false"}>
+      <div className="store-search-pill">
+        {isExpanded ? (
+          <div
+            role="search"
+            aria-label="Search store products"
+            onKeyDown={handleSearchKeyDown}
+            className="flex h-full w-full items-center gap-2.5 pl-4 pr-1"
+          >
+            <StoreIcon
+              name="search"
+              size={16}
+              className={`shrink-0 transition-colors ${query ? "text-[#03bf93]" : "text-zinc-400"}`}
+            />
+            <label htmlFor={inputId} className="sr-only">
+              Search products
+            </label>
+            <input
+              ref={inputRef}
+              id={inputId}
+              name="classified-storefront-search"
+              type="text"
+              inputMode="search"
+              role="searchbox"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              data-form-type="other"
+              value={query}
+              onChange={(event) => handleQueryUpdate(event.target.value)}
+              placeholder="Search pieces..."
+              className="store-search-input h-full min-w-0 flex-1 bg-transparent text-[13px] tracking-[0.03em] text-white placeholder:text-zinc-400"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  handleQueryUpdate("");
+                  inputRef.current?.focus();
+                }}
+                className="store-glass-chip shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium tracking-[0.04em] text-zinc-200"
+              >
+                Clear
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="store-glass-option inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-200"
+            >
+              <StoreIcon name="close" size={16} />
+            </button>
+          </div>
+        ) : (
+          <button type="button" aria-label="Search" onClick={onOpen} className="store-search-pill-btn">
+            <span aria-hidden="true" className="store-search-pill-label">
+              Search...
+            </span>
+            <span className="store-search-pill-icon">
+              <StoreIcon name="search" size={size} />
+            </span>
+          </button>
+        )}
+      </div>
+
+      {phase !== "closed" ? (
+        <SearchResultsDropdown
+          phase={phase}
+          query={query}
+          products={results}
+          activeIndex={activeIndex}
+          onActiveIndexChange={setActiveIndex}
+          onQuickView={onQuickView}
+          onSelectSuggestion={(term) => {
+            handleQueryUpdate(term);
+            inputRef.current?.focus();
+          }}
+        />
+      ) : null}
+    </div>
   );
 }
 

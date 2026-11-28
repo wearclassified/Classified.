@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { formatBDT, type StoreProduct } from "../data/catalog";
+import { formatBDT, getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 
 type LatestDropsSectionProps = {
@@ -11,11 +11,6 @@ type LatestDropsSectionProps = {
   onWishlistToggle: (productId: string) => void;
   onAddToCart: (product: StoreProduct, size: string) => void;
 };
-
-function getDiscountPercent(price?: number, originalPrice?: number): number | null {
-  if (!price || !originalPrice || originalPrice <= price) return null;
-  return Math.round(((originalPrice - price) / originalPrice) * 100);
-}
 
 /**
  * Drop showcase positioned directly below the hero featuring bordered cards,
