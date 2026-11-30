@@ -30,7 +30,7 @@ export default async function CollectionRoute({
 
   return (
     <StorefrontPageShell>
-      <CollectionPage categoryId={categoryId} />
+      <CollectionPage key={categoryId} categoryId={categoryId} />
     </StorefrontPageShell>
   );
 }

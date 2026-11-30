@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { formatBDT, storeCategories, storeProducts, type StoreProduct } from "../data/catalog";
+import {
+  formatBDT,
+  storeCategories,
+  storeProducts,
+  type StoreProduct,
+  type StoreSubcategory,
+} from "../data/catalog";
 import { EditorialShowcaseCard, EditorialShowcaseGrid } from "./category-section";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
@@ -11,6 +17,11 @@ import { useStorefrontActions } from "./storefront-page-shell";
 export function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
+
+  const activeCategory =
+    selectedCategory === "all"
+      ? null
+      : (storeCategories.find((category) => category.id === selectedCategory) ?? null);
 
   let products =
     selectedCategory === "all"
@@ -23,25 +34,40 @@ export function ShopPage() {
     products = [...products].sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
   }
 
+  const totalStylesCount = activeCategory
+    ? (activeCategory.subcategories?.length ?? 0)
+    : storeCategories.reduce((sum, category) => sum + (category.subcategories?.length ?? 0), 0);
+
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-14">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#333] pb-6">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[#929292]">Classified. Catalogue</p>
-          <h1 className="mt-2 text-3xl font-bold uppercase tracking-[-0.04em] text-white sm:text-5xl">
-            Shop All
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#aaa]">
-            Architectural silhouettes, heavyweight combed cotton, and strictly limited small-batch drop editions.
-          </p>
-        </div>
-        <div className="flex items-center gap-4 text-xs text-[#888]">
-          <span className="font-mono">{products.length} pieces</span>
-          <span className="text-[#444]">|</span>
+    <div className="pb-20 sm:pb-28">
+      <CollectionGraphicBanner
+        title={activeCategory ? activeCategory.name : "Shop All"}
+        stylesCount={totalStylesCount}
+        itemsCount={products.length}
+      />
+
+      <div className="store-container">
+        {/* Categories Filter + Sort */}
+        <div className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
+          <nav id="categories" aria-label="Filter by category" className="flex flex-wrap gap-2">
+            <CategoryFilter active={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>
+              All Pieces
+            </CategoryFilter>
+            {storeCategories.map((category) => (
+              <CategoryFilter
+                key={category.id}
+                active={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id)}
+              >
+                {category.name}
+              </CategoryFilter>
+            ))}
+          </nav>
+
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc")}
+            aria-label="Sort pieces"
             className="rounded-md border border-[#333] bg-[#121212] px-2.5 py-1.5 text-xs uppercase tracking-wider text-white outline-none focus:border-white"
           >
             <option value="featured">Sort: Featured</option>
@@ -49,34 +75,18 @@ export function ShopPage() {
             <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
+
+        {/* Grid */}
+        {products.length ? (
+          <div id="new-arrivals">
+            <CatalogGrid products={products} />
+          </div>
+        ) : (
+          <div className="rounded-lg border border-[#292929] px-5 py-16 text-center text-sm text-[#aaa]">
+            <p>No pieces currently in this category.</p>
+          </div>
+        )}
       </div>
-
-      {/* Categories Filter */}
-      <nav id="categories" aria-label="Filter by category" className="flex flex-wrap gap-2 py-6">
-        <CategoryFilter active={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>
-          All Pieces
-        </CategoryFilter>
-        {storeCategories.map((category) => (
-          <CategoryFilter
-            key={category.id}
-            active={selectedCategory === category.id}
-            onClick={() => setSelectedCategory(category.id)}
-          >
-            {category.name}
-          </CategoryFilter>
-        ))}
-      </nav>
-
-      {/* Grid */}
-      {products.length ? (
-        <div id="new-arrivals">
-          <CatalogGrid products={products} />
-        </div>
-      ) : (
-        <div className="rounded-lg border border-[#292929] px-5 py-16 text-center text-sm text-[#aaa]">
-          <p>No pieces currently in this category.</p>
-        </div>
-      )}
     </div>
   );
 }
@@ -167,62 +177,102 @@ function CollectionGraphicBanner({
   );
 }
 
+function resolveSubcategoryTrail(
+  subcategories: StoreSubcategory[],
+  path: string[],
+): StoreSubcategory[] {
+  const trail: StoreSubcategory[] = [];
+  let level = subcategories;
+  for (const id of path) {
+    const match = level.find((item) => item.id === id);
+    if (!match) break;
+    trail.push(match);
+    level = match.subcategories ?? [];
+  }
+  return trail;
+}
+
+function collectSubcategoryIds(node: StoreSubcategory): string[] {
+  const nested = node.subcategories?.flatMap(collectSubcategoryIds) ?? [];
+  return [node.id, ...nested];
+}
+
 export function CollectionPage({ categoryId }: { categoryId: string }) {
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<string[]>([]);
   const category = storeCategories.find((item) => item.id === categoryId);
   const categoryProducts = storeProducts.filter((product) => product.category === categoryId);
   if (!category) return null;
 
   const subcategories = category.subcategories ?? [];
-  const activeSubcategory = subcategories.find((sub) => sub.id === selectedSubcategory) ?? null;
+  const trail = resolveSubcategoryTrail(subcategories, selectedPath);
+  const activeSubcategory = trail.at(-1) ?? null;
+  const parentName = trail.length > 1 ? trail[trail.length - 2].name : category.name;
+  const currentCards = activeSubcategory ? (activeSubcategory.subcategories ?? []) : subcategories;
+  const matchingIds = activeSubcategory ? collectSubcategoryIds(activeSubcategory) : [];
   const products = activeSubcategory
-    ? categoryProducts.filter((product) => product.subcategories?.includes(activeSubcategory.id))
+    ? categoryProducts.filter((product) => matchingIds.some((id) => product.subcategories?.includes(id)))
     : categoryProducts;
+
+  const stepBack = () => setSelectedPath(trail.slice(0, -1).map((item) => item.id));
+  const openSubcategory = (id: string) =>
+    setSelectedPath([...trail.map((item) => item.id), id]);
 
   return (
     <div className="pb-20 sm:pb-28">
       <CollectionGraphicBanner
-        title={category.name}
-        stylesCount={subcategories.length}
+        title={activeSubcategory ? activeSubcategory.name : category.name}
+        stylesCount={currentCards.length}
         itemsCount={products.length}
       />
 
-      {/* Subcategories Full Cards (matching Homepage CategorySection margins) or Filtered Catalog */}
-      {subcategories.length && !activeSubcategory ? (
-        <EditorialShowcaseGrid
-          ariaLabel={`${category.name} styles`}
-          className="pt-2.5 sm:pt-3.5 lg:pt-4"
-        >
-          {subcategories.map((subcategory, index) => (
-            <EditorialShowcaseCard
-              key={subcategory.id}
-              onClick={() => setSelectedSubcategory(subcategory.id)}
-              title={subcategory.name}
-              image={subcategory.image}
-              imageAlt={subcategory.imageAlt}
-              imageClassName={subcategory.imageClassName}
-              promoLabel="Flat 50% Off"
-              allowTitleWrap
-              loading={index < 4 ? "eager" : "lazy"}
-              sizes="(max-width: 1023px) 49vw, 24vw"
-            />
-          ))}
-        </EditorialShowcaseGrid>
-      ) : (
-        <div className="store-container pt-5 sm:pt-6">
+      {/* Nested Full Style Cards or Filtered Catalog */}
+      {currentCards.length ? (
+        <>
           {activeSubcategory ? (
-            <div className="mb-6 flex flex-wrap items-center gap-3">
+            <div className="mx-auto w-full max-w-[1600px] px-2 pt-3 sm:px-6 sm:pt-4 lg:px-16">
               <button
                 type="button"
-                onClick={() => setSelectedSubcategory(null)}
+                onClick={stepBack}
                 className="store-glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:text-white"
               >
                 <span aria-hidden="true">←</span>
-                <span>{category.name}</span>
+                <span>{parentName}</span>
               </button>
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-white">
-                {activeSubcategory.name}
-              </span>
+            </div>
+          ) : null}
+
+          <EditorialShowcaseGrid
+            ariaLabel={`${(activeSubcategory ?? category).name} styles`}
+            className={activeSubcategory ? "pt-2.5 sm:pt-3" : "pt-2.5 sm:pt-3.5 lg:pt-4"}
+          >
+            {currentCards.map((subcategory, index) => (
+              <EditorialShowcaseCard
+                key={subcategory.id}
+                onClick={() => openSubcategory(subcategory.id)}
+                title={subcategory.name}
+                image={subcategory.image}
+                imageAlt={subcategory.imageAlt}
+                imageClassName={subcategory.imageClassName}
+                promoLabel="Flat 50% Off"
+                allowTitleWrap
+                loading={index < 4 ? "eager" : "lazy"}
+                sizes="(max-width: 1023px) 49vw, 24vw"
+              />
+            ))}
+          </EditorialShowcaseGrid>
+        </>
+      ) : (
+        <div className="store-container pt-4 sm:pt-5">
+          {activeSubcategory ? (
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={stepBack}
+                className="store-glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:text-white"
+              >
+                <span aria-hidden="true">←</span>
+                <span>{parentName}</span>
+              </button>
             </div>
           ) : null}
 
@@ -238,10 +288,10 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
               {activeSubcategory ? (
                 <button
                   type="button"
-                  onClick={() => setSelectedSubcategory(null)}
+                  onClick={stepBack}
                   className="store-glass-chip mt-4 rounded-full px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200"
                 >
-                  Back to {category.name}
+                  Back to {parentName}
                 </button>
               ) : null}
             </div>

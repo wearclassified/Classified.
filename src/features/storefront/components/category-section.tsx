@@ -61,7 +61,7 @@ export function EditorialShowcaseCard({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 rounded-lg ${
           promoLabel
-            ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.06)_32%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
+            ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.74)_0%,rgba(0,0,0,0.14)_36%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
             : "bg-[linear-gradient(180deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0.04)_70%,rgba(0,0,0,0.45)_100%)]"
         }`}
       />
@@ -70,7 +70,7 @@ export function EditorialShowcaseCard({
       <span
         className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 text-center font-extrabold uppercase tracking-[0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:inset-x-2 sm:top-4 ${
           allowTitleWrap
-            ? "text-balance leading-[1.15] text-[clamp(0.68rem,2.85vw,1.02rem)] sm:text-[clamp(0.88rem,2.1vw,1.1rem)] lg:text-[clamp(0.78rem,1.02vw,1.06rem)]"
+            ? "text-balance leading-[1.15] text-[clamp(0.62rem,2.6vw,0.96rem)] sm:text-[clamp(0.84rem,2vw,1.08rem)] lg:text-[clamp(0.74rem,0.98vw,1.02rem)]"
             : "whitespace-nowrap text-[clamp(0.7rem,3.05vw,1.08rem)] sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]"
         }`}
       >

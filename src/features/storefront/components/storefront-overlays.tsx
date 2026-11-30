@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatBDT, getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 
-const EMPTY_SUGGESTIONS = ["Tee", "Hoodie", "Cargo", "Accessories"];
+const EMPTY_SUGGESTIONS = ["Tee", "Hoodie", "Pants", "Add-Ons"];
 
 type SearchResultsDropdownProps = {
   phase: "open" | "closing";

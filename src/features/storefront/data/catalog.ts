@@ -1,4 +1,4 @@
-export type StoreCategoryId = "tees" | "hoodies" | "cargo" | "accessories";
+export type StoreCategoryId = "tees" | "hoodies" | "pants" | "addons";
 
 export type StoreSubcategory = {
   id: string;
@@ -6,6 +6,7 @@ export type StoreSubcategory = {
   image: string;
   imageAlt: string;
   imageClassName?: string;
+  subcategories?: StoreSubcategory[];
 };
 
 export type StoreProduct = {
@@ -142,18 +143,130 @@ export const storeCategories: {
     ],
   },
   {
-    id: "cargo",
-    name: "Cargo",
+    id: "pants",
+    name: "Pants",
     image: "/images/category-cargo.webp",
-    imageAlt: "Classified tactical utility cargo pants styling",
-    description: "Wide-leg utility pants featuring articulated knees, modular 3D storage pockets, and adjustable bungee cuffs.",
+    imageAlt: "Classified wide-leg streetwear pants styling",
+    description: "Wide-leg utility pants, heavyweight fleece sweatpants, and acid-washed baggy silhouettes engineered for effortless drape.",
+    subcategories: [
+      {
+        id: "sweatpants",
+        name: "Sweatpants",
+        image: "/images/subcategory-pants-sweatpants.jpg",
+        imageAlt: "Classified matte black heavyweight fleece sweatpants studio portrait",
+        imageClassName: "object-top group-hover:scale-[1.045]",
+      },
+      {
+        id: "acid-wash",
+        name: "Acid Wash",
+        image: "/images/hero-subject.webp",
+        imageAlt: "Classified washed charcoal acid wash streetwear pants detail",
+        imageClassName: "origin-[24%_96%] scale-[1.92] object-bottom group-hover:scale-[1.98]",
+      },
+      {
+        id: "baggy",
+        name: "Baggy",
+        image: "/images/product-utility-cargo-pant.webp",
+        imageAlt: "Classified baggy wide-leg black streetwear pants",
+        imageClassName: "object-[46%_52%] group-hover:scale-[1.045]",
+      },
+    ],
   },
   {
-    id: "accessories",
-    name: "Accessories",
+    id: "addons",
+    name: "Add-Ons",
     image: "/images/category-accessories.webp",
-    imageAlt: "Classified custom acrylic streetwear accessories and charms",
-    description: "Limited-edition hardware, laser-engraved acrylic charms, frosted hangtags, and presentation unboxing essentials.",
+    imageAlt: "Classified custom acrylic streetwear add-ons and headwraps",
+    description: "Headwear, bags, eyewear, hardware, and everyday carry add-ons engineered to finish every silhouette.",
+    subcategories: [
+      {
+        id: "accessories",
+        name: "Accessories",
+        image: "/images/category-accessories.webp",
+        imageAlt: "Classified streetwear hardware chains, rings, bags, eyewear, and watches",
+        subcategories: [
+          {
+            id: "silver-chains-necklaces",
+            name: "Silver Chains & Necklaces",
+            image: "/images/subcategory-acid-wash.jpg",
+            imageAlt: "Classified sterling-finish silver Cuban chain necklace detail",
+            imageClassName: "origin-[52%_36%] scale-[2.2] object-[50%_32%] group-hover:scale-[2.28]",
+          },
+          {
+            id: "rings",
+            name: "Rings",
+            image: "/images/subcategory-acid-wash.jpg",
+            imageAlt: "Classified brutalist silver and black streetwear rings detail",
+            imageClassName: "origin-[32%_86%] scale-[2.3] object-[30%_88%] group-hover:scale-[2.38]",
+          },
+          {
+            id: "crossbody-sling-bags",
+            name: "Crossbody & Sling Bags",
+            image: "/images/packaging-pouch.webp",
+            imageAlt: "Classified matte black utility crossbody and sling bag aesthetic",
+            imageClassName: "object-center group-hover:scale-[1.045]",
+          },
+          {
+            id: "chest-rigs-tactical-bags",
+            name: "Chest Rigs & Tactical Bags",
+            image: "/images/category-cargo.webp",
+            imageAlt: "Classified modular black tactical chest rig and utility pockets detail",
+            imageClassName: "origin-[58%_58%] scale-[1.35] object-[56%_56%] group-hover:scale-[1.4]",
+          },
+          {
+            id: "sunglasses-eyewear",
+            name: "Sunglasses & Eyewear",
+            image: "/images/subcategory-acid-wash.jpg",
+            imageAlt: "Classified matte black rectangular streetwear sunglasses closeup",
+            imageClassName: "origin-[50%_22%] scale-[2.0] object-[50%_18%] group-hover:scale-[2.08]",
+          },
+          {
+            id: "watches",
+            name: "Watches",
+            image: "/images/subcategory-heavyweight.jpg",
+            imageAlt: "Classified matte black chronograph wristwatch detail",
+            imageClassName: "origin-[74%_68%] scale-[2.8] object-[74%_68%] group-hover:scale-[2.9]",
+          },
+        ],
+      },
+      {
+        id: "headwraps",
+        name: "Headwraps",
+        image: "/images/subcategory-nsfw-graphic.jpg",
+        imageAlt: "Classified headwear, dad hats, beanies, balaclavas, and bandanas",
+        imageClassName: "origin-[50%_18%] scale-[1.15] object-top group-hover:scale-[1.2]",
+        subcategories: [
+          {
+            id: "dad-hats",
+            name: "Dad Hats",
+            image: "/images/category-hoodies-lossless.webp",
+            imageAlt: "Classified structured cotton dad hat editorial portrait",
+            imageClassName: "origin-[46%_22%] scale-[1.85] object-[46%_24%] group-hover:scale-[1.92]",
+          },
+          {
+            id: "beanies",
+            name: "Beanies",
+            image: "/images/product-classified-beanie.webp",
+            imageAlt: "Classified knitwear and hardware charm beanie collection",
+            imageClassName: "object-center group-hover:scale-[1.045]",
+          },
+          {
+            id: "balaclavas",
+            name: "Balaclavas",
+            image: "/images/manifesto-statue.webp",
+            imageAlt: "Classified brutalist masked balaclava lookbook aesthetic",
+            imageClassName: "object-[86%_22%] group-hover:scale-[1.045]",
+          },
+          {
+            id: "bandanas",
+            name: "Bandanas",
+            image: "/images/subcategory-nsfw-graphic.jpg",
+            imageAlt: "Classified crimson graphic streetwear bandana aesthetic",
+            imageClassName: "origin-[52%_58%] scale-[1.45] object-[50%_58%] group-hover:scale-[1.52]",
+          },
+        ],
+      },
+    ],
   },
 ];
 
@@ -231,8 +344,9 @@ export const storeProducts: StoreProduct[] = [
   {
     id: "utility-cargo-pant",
     name: "Utility Cargo Pant",
-    category: "cargo",
-    categoryLabel: "Tactical Cargo",
+    category: "pants",
+    categoryLabel: "Baggy Pant",
+    subcategories: ["baggy"],
     image: "/images/product-utility-cargo-pant.webp",
     imageAlt: "Classified Utility Cargo Pant in relaxed heavyweight cotton with 3D flap pockets",
     dropBadge: "Coming Soon",
@@ -261,8 +375,9 @@ export const storeProducts: StoreProduct[] = [
   {
     id: "classified-beanie",
     name: "Classified Beanie",
-    category: "accessories",
-    categoryLabel: "Streetwear Accessory",
+    category: "addons",
+    categoryLabel: "Streetwear Add-On",
+    subcategories: ["headwraps", "beanies"],
     image: "/images/product-classified-beanie.webp",
     imageAlt: "Classified Streetwear Tag & Acrylic Accessory Charm",
     dropBadge: "Coming Soon",
@@ -289,18 +404,25 @@ export const storeProducts: StoreProduct[] = [
 export function filterStoreProducts(query: string): StoreProduct[] {
   const normalized = query.trim().toLocaleLowerCase();
   if (!normalized) return storeProducts;
-  return storeProducts.filter((product) =>
-    [
+  const compactQuery = normalized.replace(/[^a-z0-9]/g, "");
+
+  return storeProducts.filter((product) => {
+    const categoryName = storeCategories.find((c) => c.id === product.category)?.name;
+    return [
       product.name,
       product.categoryLabel,
       product.category,
+      categoryName,
       product.tagline,
       product.dropBadge,
       ...(product.subcategories ?? []),
     ]
       .filter(Boolean)
-      .some((field) => field!.toLocaleLowerCase().includes(normalized)),
-  );
+      .some((field) => {
+        const lower = field!.toLocaleLowerCase();
+        return lower.includes(normalized) || lower.replace(/[^a-z0-9]/g, "").includes(compactQuery);
+      });
+  });
 }
 
 export function getDiscountPercent(price?: number, originalPrice?: number): number | null {

@@ -270,7 +270,7 @@ export function SizeGuidePage() {
               category === "cargo" ? "bg-white text-black" : "border border-[#333] text-[#aaa] hover:text-white"
             }`}
           >
-            Utility Cargo
+            Pants
           </button>
         </div>
 
