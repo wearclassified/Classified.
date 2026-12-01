@@ -5,6 +5,7 @@ import { CategorySection } from "./category-section";
 import { FeaturedCollection } from "./featured-collection";
 import { HeroSection } from "./hero-section";
 import { LatestDropsSection } from "./latest-drops-section";
+import { EditorialShowcaseSection } from "./editorial-showcase-section";
 import { BrandManifesto } from "./brand-manifesto";
 import { MembershipSection } from "./membership-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -126,6 +127,7 @@ export function StorefrontHome() {
           onWishlistToggle={toggleWishlist}
           onAddToCart={addToCart}
         />
+        <EditorialShowcaseSection />
         <FeaturedCollection
           products={visibleProducts}
           wishlist={wishlist}

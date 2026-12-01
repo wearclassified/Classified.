@@ -23,7 +23,7 @@ export function LatestDropsSection({
   onAddToCart,
 }: LatestDropsSectionProps) {
   return (
-    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container pb-4 pt-7 sm:pb-6 sm:pt-10">
+    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip pb-4 pt-7 sm:pb-6 sm:pt-10">
       <h2
         id="latest-drops-heading"
         className="mb-5 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-7 sm:text-2xl lg:text-[1.75rem]"
@@ -31,7 +31,7 @@ export function LatestDropsSection({
         Latest <span className="text-[#03bf93]">Drops</span>
       </h2>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+      <div className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:gap-4 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
         {products.map((product) => {
           const isWishlisted = wishlist.has(product.id);
           const discountPercent = getDiscountPercent(product.price, product.originalPrice);
@@ -40,7 +40,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0e0e0e] transition-colors duration-300 hover:border-[#3d3d3d]"
+              className="group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0e0e0e] transition-colors duration-300 hover:border-[#3d3d3d] sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">
@@ -71,11 +71,17 @@ export function LatestDropsSection({
                     onClick={() => onWishlistToggle(product.id)}
                     aria-pressed={isWishlisted}
                     aria-label={`${isWishlisted ? "Remove" : "Save"} ${product.name} ${isWishlisted ? "from" : "to"} wishlist`}
-                    className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#080808]/75 backdrop-blur-sm transition-colors hover:border-white/40 hover:text-white sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8 ${
-                      isWishlisted ? "text-[#03bf93]" : "text-white/85"
+                    className={`absolute right-2 top-2 z-10 -m-1.5 inline-flex cursor-pointer items-center justify-center p-1.5 transition-transform duration-200 hover:scale-110 active:scale-95 hover:text-white sm:right-2.5 sm:top-2.5 ${
+                      isWishlisted ? "text-[#03bf93]" : "text-white/95"
                     }`}
                   >
-                    <StoreIcon name="heart" size={14} className={isWishlisted ? "fill-[#03bf93]" : ""} />
+                    <StoreIcon
+                      name="heart"
+                      size={24}
+                      className={`h-5 w-5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] sm:h-6 sm:w-6 ${
+                        isWishlisted ? "fill-[#03bf93]" : ""
+                      }`}
+                    />
                   </button>
                 </div>
               </div>
