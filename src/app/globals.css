@@ -1009,6 +1009,13 @@ nextjs-portal {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+.card-green-hover:hover,
+.card-green-hover:active,
+.group:hover .group-card-green-hover,
+.group:active .group-card-green-hover {
+  border-color: rgba(3, 191, 147, 0.78);
+}
+
 @media (min-width: 640px) {
   .store-container {
     padding-inline: 2rem;

@@ -26,7 +26,7 @@ type ShowcaseCardProps = {
 };
 
 const SHOWCASE_CARD_CLASSNAME =
-  "group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 hover:border-[#404040] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
+  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
 
 /**
  * Full-bleed 4:5 portrait editorial card shared across category and

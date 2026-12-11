@@ -59,7 +59,6 @@ export function LatestDropsSection({
       prevTime = now;
 
       if (window.innerWidth >= 1024) {
-        track.style.scrollSnapType = "";
         applyCardLean(0);
         rafId = 0;
         return;
@@ -74,12 +73,10 @@ export function LatestDropsSection({
       velocity += (targetVelocity - velocity) * 0.16;
 
       if (Math.abs(velocity) > 1.5) {
-        track.style.scrollSnapType = "none";
         const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
         const nextLeft = Math.max(0, Math.min(maxScroll, track.scrollLeft + velocity * dt));
         track.scrollLeft = nextLeft;
       } else if (Math.abs(smoothedTilt) < 0.015) {
-        track.style.scrollSnapType = "";
         applyCardLean(0);
         rafId = 0;
         return;
@@ -110,7 +107,6 @@ export function LatestDropsSection({
       isUserTouching = true;
       targetTilt = 0;
       velocity = 0;
-      track.style.scrollSnapType = "";
       applyCardLean(0);
     };
 
@@ -130,7 +126,6 @@ export function LatestDropsSection({
       track.removeEventListener("touchend", handleTouchEnd);
       track.removeEventListener("touchcancel", handleTouchEnd);
       if (rafId) window.cancelAnimationFrame(rafId);
-      track.style.scrollSnapType = "";
       applyCardLean(0);
     };
   }, []);
@@ -146,7 +141,7 @@ export function LatestDropsSection({
 
       <div
         ref={trackRef}
-        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:gap-4 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0"
+        className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0"
       >
         {products.map((product) => {
           const isWishlisted = wishlist.has(product.id);
@@ -156,7 +151,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0e0e0e] transition-colors duration-300 hover:border-[#3d3d3d] sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
+              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0e0e0e] transition-colors duration-300 sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">

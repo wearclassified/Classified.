@@ -49,7 +49,7 @@ export function FeaturedCollection({
             const isWishlisted = wishlist.has(product.id);
             return (
               <article key={product.id} className="group min-w-0">
-                <div className="store-product-image relative aspect-[4/5] overflow-hidden rounded-lg bg-[#161616]">
+                <div className="store-product-image group-card-green-hover relative aspect-[4/5] overflow-hidden rounded-lg border border-[#262626] bg-[#161616] transition-colors duration-300">
                   <Image
                     src={product.image}
                     alt={product.imageAlt}

@@ -78,7 +78,7 @@ export function SearchResultsDropdown({
                         type="button"
                         onMouseEnter={() => onActiveIndexChange(index)}
                         onClick={() => onQuickView(product)}
-                        className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-[#0e0e0e]/90 text-left transition-all duration-200 hover:border-[#3d3d3d] ${
+                        className={`card-green-hover group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-[#0e0e0e]/90 text-left transition-all duration-200 ${
                           isActive ? "border-white/50 ring-1 ring-white/25" : "border-[#262626]"
                         }`}
                       >

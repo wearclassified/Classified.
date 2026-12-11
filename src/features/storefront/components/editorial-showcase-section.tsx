@@ -304,7 +304,7 @@ export function EditorialShowcaseSection() {
           {/* Layer 3 (z-30): Active PNG Cutout Overlay (sits in front of CLASSIFIED. so text sits between card & PNG) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-2 z-30 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:bottom-0 md:left-auto md:right-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]"
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-30 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:bottom-0 md:left-auto md:right-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]"
           >
             {editorialLookCards.map((card, index) => {
               const activeIndex = hoveredIndex ?? 0;
@@ -323,7 +323,7 @@ export function EditorialShowcaseSection() {
                       isActive ? "-translate-y-1.5 scale-100" : "scale-[0.97]"
                     }`}
                   >
-                    <div className="relative aspect-[3/3.65] w-full overflow-visible [clip-path:inset(-120%_-40%_0px_-40%)]">
+                    <div className="relative aspect-[3/3.65] w-full overflow-visible [clip-path:inset(-120%_-40%_2px_-40%)]">
                       <div
                         className={`pointer-events-none absolute inset-x-0 bottom-0 origin-bottom transition-all duration-500 ease-out ${
                           isActive
