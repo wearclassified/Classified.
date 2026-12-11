@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatBDT, getDiscountPercent, type StoreProduct } from "../data/catalog";
@@ -22,6 +23,118 @@ export function LatestDropsSection({
   onWishlistToggle,
   onAddToCart,
 }: LatestDropsSectionProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || !("DeviceOrientationEvent" in window)) return;
+
+    let rafId = 0;
+    let targetTilt = 0; // -1 (tilted left) .. +1 (tilted right)
+    let smoothedTilt = 0;
+    let velocity = 0;
+    let isUserTouching = false;
+    let resumeAt = 0;
+    let prevTime = performance.now();
+
+    const applyCardLean = (tilt: number) => {
+      const cards = track.children;
+      const shiftX = tilt * 10;
+      const tiltDeg = tilt * 1.35;
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i] as HTMLElement;
+        if (Math.abs(tilt) < 0.01) {
+          card.style.transform = "";
+        } else {
+          card.style.transform = `translate3d(${shiftX.toFixed(2)}px, 0, 0) rotate(${tiltDeg.toFixed(2)}deg)`;
+        }
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+      prevTime = now;
+
+      if (window.innerWidth >= 1024) {
+        track.style.scrollSnapType = "";
+        applyCardLean(0);
+        rafId = 0;
+        return;
+      }
+
+      const canTilt = !isUserTouching && now >= resumeAt;
+      const activeTarget = canTilt ? targetTilt : 0;
+      smoothedTilt += (activeTarget - smoothedTilt) * 0.14;
+
+      // Tilt left (gamma < 0) -> cards fall left (scrollLeft increases); tilt right (gamma > 0) -> cards fall right (scrollLeft decreases)
+      const targetVelocity = canTilt ? -smoothedTilt * 420 : 0;
+      velocity += (targetVelocity - velocity) * 0.16;
+
+      if (Math.abs(velocity) > 1.5) {
+        track.style.scrollSnapType = "none";
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const nextLeft = Math.max(0, Math.min(maxScroll, track.scrollLeft + velocity * dt));
+        track.scrollLeft = nextLeft;
+      } else if (Math.abs(smoothedTilt) < 0.015) {
+        track.style.scrollSnapType = "";
+        applyCardLean(0);
+        rafId = 0;
+        return;
+      }
+
+      applyCardLean(smoothedTilt);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) {
+        prevTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || window.innerWidth >= 1024) return;
+      const deadzone = 4.5;
+      const raw = Math.abs(e.gamma) <= deadzone ? 0 : e.gamma - Math.sign(e.gamma) * deadzone;
+      targetTilt = Math.max(-1, Math.min(1, raw / 28));
+      if (targetTilt !== 0 || Math.abs(smoothedTilt) > 0.015) {
+        ensureLoop();
+      }
+    };
+
+    const handleTouchStart = () => {
+      isUserTouching = true;
+      targetTilt = 0;
+      velocity = 0;
+      track.style.scrollSnapType = "";
+      applyCardLean(0);
+    };
+
+    const handleTouchEnd = () => {
+      isUserTouching = false;
+      resumeAt = performance.now() + 900;
+    };
+
+    window.addEventListener("deviceorientation", handleOrientation, { passive: true });
+    track.addEventListener("touchstart", handleTouchStart, { passive: true });
+    track.addEventListener("touchend", handleTouchEnd, { passive: true });
+    track.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener("deviceorientation", handleOrientation);
+      track.removeEventListener("touchstart", handleTouchStart);
+      track.removeEventListener("touchend", handleTouchEnd);
+      track.removeEventListener("touchcancel", handleTouchEnd);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      track.style.scrollSnapType = "";
+      applyCardLean(0);
+    };
+  }, []);
+
   return (
     <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip pb-4 pt-7 sm:pb-6 sm:pt-10">
       <h2
@@ -31,7 +144,10 @@ export function LatestDropsSection({
         Latest <span className="text-[#03bf93]">Drops</span>
       </h2>
 
-      <div className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:gap-4 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
+      <div
+        ref={trackRef}
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-8 sm:gap-4 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0"
+      >
         {products.map((product) => {
           const isWishlisted = wishlist.has(product.id);
           const discountPercent = getDiscountPercent(product.price, product.originalPrice);

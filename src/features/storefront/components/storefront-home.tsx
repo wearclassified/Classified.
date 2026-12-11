@@ -6,6 +6,7 @@ import { CategorySection } from "./category-section";
 import { FeaturedCollection } from "./featured-collection";
 import { HeroSection } from "./hero-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { SectionReveal } from "./section-reveal";
 import { StorefrontHeader } from "./storefront-header";
 import type { CartLine } from "./storefront-overlays";
 import { filterStoreProducts, storeProducts, type StoreProduct } from "../data/catalog";
@@ -143,27 +144,39 @@ export function StorefrontHome() {
       />
       <main className="pb-16 lg:pb-0">
         <HeroSection />
-        <CategorySection />
-        <LatestDropsSection
-          products={storeProducts}
-          wishlist={wishlist}
-          onWishlistToggle={toggleWishlist}
-          onAddToCart={addToCart}
-        />
+        <SectionReveal delayMs={80}>
+          <CategorySection />
+        </SectionReveal>
+        <SectionReveal delayMs={40}>
+          <LatestDropsSection
+            products={storeProducts}
+            wishlist={wishlist}
+            onWishlistToggle={toggleWishlist}
+            onAddToCart={addToCart}
+          />
+        </SectionReveal>
         <EditorialShowcaseSection />
-        <FeaturedCollection
-          products={visibleProducts}
-          wishlist={wishlist}
-          showWishlistOnly={showWishlistOnly}
-          categoryTitle={categoryTitle}
-          onWishlistToggle={toggleWishlist}
-          onQuickView={setQuickViewProduct}
-          onShowAll={showAllProducts}
-        />
-        <BrandManifesto />
-        <MembershipSection />
+        <SectionReveal delayMs={40}>
+          <FeaturedCollection
+            products={visibleProducts}
+            wishlist={wishlist}
+            showWishlistOnly={showWishlistOnly}
+            categoryTitle={categoryTitle}
+            onWishlistToggle={toggleWishlist}
+            onQuickView={setQuickViewProduct}
+            onShowAll={showAllProducts}
+          />
+        </SectionReveal>
+        <SectionReveal delayMs={40}>
+          <BrandManifesto />
+        </SectionReveal>
+        <SectionReveal delayMs={40}>
+          <MembershipSection />
+        </SectionReveal>
       </main>
-      <StorefrontFooter />
+      <SectionReveal delayMs={20}>
+        <StorefrontFooter />
+      </SectionReveal>
       <MobileBottomNav
         wishlistCount={wishlist.size}
         showWishlistOnly={showWishlistOnly}

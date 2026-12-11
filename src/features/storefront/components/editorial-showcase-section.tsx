@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
@@ -89,6 +89,8 @@ export function EditorialShowcaseSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const overlayCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -149,6 +151,12 @@ export function EditorialShowcaseSection() {
         el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
         el.style.opacity = opacity.toFixed(3);
         el.style.pointerEvents = opacity < 0.08 ? "none" : "";
+
+        const overlayEl = overlayCardRefs.current[index];
+        if (overlayEl) {
+          overlayEl.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+          overlayEl.style.opacity = opacity.toFixed(3);
+        }
       });
     };
 
@@ -199,85 +207,158 @@ export function EditorialShowcaseSection() {
       </h2>
 
       <div className="store-container">
-        <div className="relative pt-6 pb-2 md:pb-20 lg:pb-28 xl:pb-32">
+        <div className="relative pt-10 pb-3 sm:pt-12 md:pt-8 md:pb-24 lg:pt-12 lg:pb-32 xl:pb-36">
           {/* Layer 2 (z-20): Centered Italic Oversized Denica Wordmark */}
-          <div
-            ref={wordmarkRef}
-            aria-hidden="true"
-            className="pointer-events-none relative z-20 flex w-full will-change-[transform,opacity] select-none justify-center"
-          >
-            <p className="relative inline-block whitespace-nowrap">
-              <span
-                data-wordmark-text
-                className={`${brandDisplayFont.className} inline-block origin-center [transform:skewX(-10deg)_scaleY(1.32)] text-[clamp(3.35rem,18vw,5.1rem)] uppercase leading-[0.82] tracking-[-0.052em] text-white sm:text-[clamp(4.9rem,18.4vw,8.2rem)] md:[transform:skewX(-10deg)_scaleY(1.3)] md:text-[clamp(6rem,18.4vw,16.8rem)] lg:[transform:skewX(-10deg)_scaleY(1.26)]`}
-              >
-                CLASSIFIED.
-              </span>
-            </p>
+          <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-20 max-md:-translate-y-1/2 md:static">
+            <div
+              ref={wordmarkRef}
+              aria-hidden="true"
+              className="pointer-events-none relative z-20 flex w-full will-change-[transform,opacity] select-none justify-center"
+            >
+              <p className="relative inline-block whitespace-nowrap">
+                <span
+                  data-wordmark-text
+                  className={`${brandDisplayFont.className} inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1.75px_#ffffff] sm:[-webkit-text-stroke:3px_#ffffff] lg:[-webkit-text-stroke:4.5px_#ffffff] [transform:skewX(-10deg)_scaleY(1.32)] text-[clamp(3.05rem,16.2vw,4.7rem)] uppercase leading-[0.82] tracking-[-0.015em] text-white sm:text-[clamp(4.6rem,17vw,7.6rem)] sm:tracking-[-0.018em] md:[transform:skewX(-10deg)_scaleY(1.3)] md:text-[clamp(5.6rem,16.8vw,15.2rem)] lg:[transform:skewX(-10deg)_scaleY(1.26)] lg:tracking-[-0.02em]`}
+                >
+                  CLASSIFIED.
+                </span>
+              </p>
+            </div>
           </div>
 
-          {/* 3-Card Lookbook Cluster: each outer parallax wrapper participates directly in section stacking context */}
-          <div className="-mt-3 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 min-[430px]:-mt-4 sm:-mt-6 sm:gap-3 md:pointer-events-auto md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[53%] md:gap-2.5 lg:w-[46.5%] lg:gap-3.5">
-            {editorialLookCards.map((card, index) => (
-              <div
-                key={card.id}
-                ref={(el) => {
-                  cardRefs.current[index] = el;
-                }}
-                className={`relative will-change-[transform,opacity] ${card.popOut ? "z-30" : "z-10"}`}
-              >
-                <Link
-                  href={card.href}
-                  className="group relative flex flex-col focus-visible:outline-none"
-                >
-                  <div
-                    className={`relative aspect-[3/3.65] w-full ${
-                      card.popOut ? "overflow-visible" : "overflow-hidden"
-                    } rounded-t-[8px] sm:rounded-t-[11px]`}
-                  >
-                    {/* Unified neutral silver studio backdrop */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-t-[8px] bg-gradient-to-b from-[#b4b7bc] via-[#d2d4d8] to-[#e4e5e8] shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition-colors duration-300 group-hover:from-[#bec1c6] sm:rounded-t-[11px]"
-                    />
+          {/* Layer 1 (z-10): 3-Card Lookbook Cluster (frames & inactive PNGs stay behind CLASSIFIED.) */}
+          <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:pointer-events-auto md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]">
+            {editorialLookCards.map((card, index) => {
+              const activeIndex = hoveredIndex ?? 0;
+              const isActive = activeIndex === index;
 
-                    {/* Cutout studio lookbook portrait */}
-                    <div
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 overflow-x-clip ${
-                        card.popOut
-                          ? "-top-[17%] sm:-top-[19%] md:-top-[21%]"
-                          : "top-[4%] rounded-t-[8px] sm:rounded-t-[11px]"
-                      }`}
-                    >
-                      <Image
-                        src={card.image}
-                        alt={card.imageAlt}
-                        fill
-                        loading="lazy"
-                        decoding="async"
-                        unoptimized
-                        sizes="(max-width: 767px) 32vw, 18vw"
-                        className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none ${
-                          card.popOut
-                            ? "scale-[1.06] group-hover:scale-[1.09]"
-                            : "scale-[1.03] group-hover:scale-[1.06]"
+              return (
+                <div
+                  key={card.id}
+                  ref={(el) => {
+                    cardRefs.current[index] = el;
+                  }}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onFocus={() => setHoveredIndex(index)}
+                  onBlur={() => setHoveredIndex(null)}
+                  className="relative will-change-[transform,opacity]"
+                >
+                  <Link
+                    href={card.href}
+                    className={`group relative flex flex-col [perspective:900px] transition-all duration-500 ease-out focus-visible:outline-none ${
+                      isActive ? "-translate-y-1.5 scale-100 opacity-100" : "scale-[0.97] opacity-90"
+                    }`}
+                  >
+                    <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[8px] sm:rounded-t-[11px]">
+                      {/* Deep dark-green studio backdrop matching Oversized Tees (tilts back in 3D when active) */}
+                      <div
+                        aria-hidden="true"
+                        className={`absolute inset-0 origin-bottom rounded-t-[8px] border border-b-0 shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out sm:rounded-t-[11px] ${
+                          isActive
+                            ? "border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)] [transform:perspective(900px)_rotateX(11deg)_translateZ(-14px)_scale(0.985)]"
+                            : "border-[#143d33]/70 bg-[radial-gradient(ellipse_at_50%_34%,#092a23_0%,#051c17_55%,#03110e_100%)]"
                         }`}
                       />
+
+                      {/* Inactive card portrait (stays inside card & behind CLASSIFIED. when not active) */}
+                      <div
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 top-[4%] overflow-x-clip rounded-t-[8px] transition-opacity duration-300 ease-out sm:rounded-t-[11px] ${
+                          isActive ? "opacity-0" : "opacity-100"
+                        }`}
+                      >
+                        <Image
+                          src={card.image}
+                          alt={card.imageAlt}
+                          fill
+                          loading="lazy"
+                          decoding="async"
+                          unoptimized
+                          sizes="(max-width: 767px) 32vw, 18vw"
+                          className="scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Clean White Lookbook Footer (tilts back in 3D with the card when active) */}
+                    <div
+                      className={`relative origin-top rounded-b-[8px] bg-white px-1.5 py-1.5 text-left shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out min-[390px]:px-2 sm:rounded-b-[11px] sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3 ${
+                        isActive
+                          ? "[transform:perspective(900px)_rotateX(11deg)_translateZ(-14px)_scale(0.985)]"
+                          : ""
+                      }`}
+                    >
+                      <p className="truncate text-[8.5px] font-extrabold tracking-tight text-[#0a0a0a] min-[390px]:text-[9.5px] sm:text-[10.5px] lg:text-[13px]">
+                        {card.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[7.5px] font-medium text-[#6b7280] min-[390px]:text-[8px] sm:text-[9px] lg:text-[11px]">
+                        {card.subtitle}
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 3 (z-30): Active PNG Cutout Overlay (sits in front of CLASSIFIED. so text sits between card & PNG) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-2 z-30 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:bottom-0 md:left-auto md:right-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]"
+          >
+            {editorialLookCards.map((card, index) => {
+              const activeIndex = hoveredIndex ?? 0;
+              const isActive = activeIndex === index;
+
+              return (
+                <div
+                  key={`${card.id}-overlay`}
+                  ref={(el) => {
+                    overlayCardRefs.current[index] = el;
+                  }}
+                  className="relative will-change-[transform,opacity]"
+                >
+                  <div
+                    className={`flex flex-col [perspective:900px] transition-all duration-500 ease-out ${
+                      isActive ? "-translate-y-1.5 scale-100" : "scale-[0.97]"
+                    }`}
+                  >
+                    <div className="relative aspect-[3/3.65] w-full overflow-visible [clip-path:inset(-120%_-40%_0px_-40%)]">
+                      <div
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 origin-bottom transition-all duration-500 ease-out ${
+                          isActive
+                            ? "-top-[17%] opacity-100 [transform:perspective(900px)_rotateX(-3deg)_translate3d(0,0,32px)_scale(1.10)] sm:-top-[19%] md:-top-[21%]"
+                            : "top-[4%] opacity-0"
+                        }`}
+                      >
+                        <Image
+                          src={card.image}
+                          alt=""
+                          fill
+                          loading="lazy"
+                          decoding="async"
+                          unoptimized
+                          sizes="(max-width: 767px) 32vw, 18vw"
+                          className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none ${
+                            isActive ? "scale-[1.10]" : "scale-[1.03]"
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Invisible height-matched footer spacer so overlay aligns pixel-for-pixel with Layer 1 */}
+                    <div className="invisible px-1.5 py-1.5 min-[390px]:px-2 sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3">
+                      <p className="truncate text-[8.5px] font-extrabold tracking-tight min-[390px]:text-[9.5px] sm:text-[10.5px] lg:text-[13px]">
+                        {card.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[7.5px] font-medium min-[390px]:text-[8px] sm:text-[9px] lg:text-[11px]">
+                        {card.subtitle}
+                      </p>
                     </div>
                   </div>
-
-                  {/* Clean White Lookbook Footer */}
-                  <div className="relative rounded-b-[8px] bg-white px-1.5 py-1.5 text-left shadow-[0_12px_28px_rgba(0,0,0,0.45)] min-[390px]:px-2 sm:rounded-b-[11px] sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3">
-                    <p className="truncate text-[8.5px] font-extrabold tracking-tight text-[#0a0a0a] min-[390px]:text-[9.5px] sm:text-[10.5px] lg:text-[13px]">
-                      {card.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-[7.5px] font-medium text-[#6b7280] min-[390px]:text-[8px] sm:text-[9px] lg:text-[11px]">
-                      {card.subtitle}
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

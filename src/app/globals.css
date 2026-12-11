@@ -992,6 +992,23 @@ nextjs-portal {
   animation: announcement-slide-down-out 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+[data-section-reveal] {
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--section-reveal-delay, 0ms),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--section-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-section-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0) scale(0.992);
+}
+
+[data-section-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
 @media (min-width: 640px) {
   .store-container {
     padding-inline: 2rem;
@@ -1026,6 +1043,13 @@ nextjs-portal {
     animation: none;
     transform: none;
     clip-path: none;
+  }
+
+  [data-section-reveal],
+  [data-section-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .store-search-pill,

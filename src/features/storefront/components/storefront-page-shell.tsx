@@ -15,6 +15,7 @@ import {
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { SectionReveal } from "./section-reveal";
 import { filterStoreProducts, type StoreProduct } from "../data/catalog";
 
 type StorefrontActions = {
@@ -102,8 +103,12 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
             setQuickViewProduct(product);
           }}
         />
-        <main className="min-h-[65vh] pt-14 lg:pt-[72px]">{children}</main>
-        <StorefrontFooter hasMobileBottomNav={true} />
+        <main className="min-h-[65vh] pt-14 lg:pt-[72px]">
+          <SectionReveal>{children}</SectionReveal>
+        </main>
+        <SectionReveal delayMs={40}>
+          <StorefrontFooter hasMobileBottomNav={true} />
+        </SectionReveal>
         <MobileBottomNav
           cartCount={cartCount}
           onWishlist={() => {
