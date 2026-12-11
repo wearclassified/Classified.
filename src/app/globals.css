@@ -1016,6 +1016,31 @@ nextjs-portal {
   border-color: rgba(3, 191, 147, 0.78);
 }
 
+@keyframes editorial-card-flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(38%, 0, -60px) rotateY(165deg) scale(0.84);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes editorial-panel-fade-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @media (min-width: 640px) {
   .store-container {
     padding-inline: 2rem;

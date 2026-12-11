@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
+import { formatBDT, storeProducts } from "../data/catalog";
+import { StoreIcon } from "./store-icon";
 
 const brandDisplayFont = localFont({
   src: "../../../../public/fonts/denica.otf",
@@ -13,6 +15,7 @@ const brandDisplayFont = localFont({
 
 type EditorialLookCard = {
   id: string;
+  productId: string;
   title: string;
   subtitle: string;
   href: string;
@@ -29,6 +32,7 @@ type EditorialLookCard = {
 const editorialLookCards: EditorialLookCard[] = [
   {
     id: "editorial-signature-hoodie",
+    productId: "signature-hoodie",
     title: "Signature Hoodie",
     subtitle: "460 GSM Fleece",
     href: "/product/signature-hoodie/",
@@ -43,6 +47,7 @@ const editorialLookCards: EditorialLookCard[] = [
   },
   {
     id: "editorial-core-tee",
+    productId: "core-oversized-tee",
     title: "Core Boxy Tee",
     subtitle: "280 GSM Cotton",
     href: "/product/core-oversized-tee/",
@@ -56,6 +61,7 @@ const editorialLookCards: EditorialLookCard[] = [
   },
   {
     id: "editorial-utility-cargo",
+    productId: "utility-cargo-pant",
     title: "Utility Cargo",
     subtitle: "Drop 01 · Soon",
     href: "/product/utility-cargo-pant/",
@@ -90,10 +96,161 @@ export function EditorialShowcaseSection() {
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const overlayCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const spotlightCardRef = useRef<HTMLDivElement>(null);
+  const spotlightTitleRef = useRef<HTMLSpanElement>(null);
+  const flipSnapshotRef = useRef<{
+    direction: "enter" | "exit";
+    cardIndex: number;
+    cardRect: DOMRect | null;
+    titleRect: DOMRect | null;
+  } | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [tiltIndex, setTiltIndex] = useState<number | null>(null);
+  const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(null);
+
+  const selectedCard = selectedCardIndex !== null ? editorialLookCards[selectedCardIndex] : null;
+  const selectedProduct = selectedCard
+    ? storeProducts.find((item) => item.id === selectedCard.productId) ?? null
+    : null;
+
+  const openSpotlight = (index: number) => {
+    const cardEl = cardRefs.current[index];
+    const titleEl = wordmarkRef.current;
+    flipSnapshotRef.current = {
+      direction: "enter",
+      cardIndex: index,
+      cardRect: cardEl ? cardEl.getBoundingClientRect() : null,
+      titleRect: titleEl ? titleEl.getBoundingClientRect() : null,
+    };
+    setSelectedCardIndex(index);
+  };
+
+  const closeSpotlight = () => {
+    if (selectedCardIndex === null) return;
+    const cardEl = spotlightCardRef.current;
+    const titleEl = spotlightTitleRef.current;
+    flipSnapshotRef.current = {
+      direction: "exit",
+      cardIndex: selectedCardIndex,
+      cardRect: cardEl ? cardEl.getBoundingClientRect() : null,
+      titleRect: titleEl ? titleEl.getBoundingClientRect() : null,
+    };
+    setSelectedCardIndex(null);
+  };
+
+  useLayoutEffect(() => {
+    const snap = flipSnapshotRef.current;
+    if (!snap) return;
+    flipSnapshotRef.current = null;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const animateFlip = (
+      el: HTMLElement | null,
+      fromRect: DOMRect | null,
+      with3DFlip: boolean,
+      spinSign: number,
+    ) => {
+      if (!el || !fromRect) return;
+      const toRect = el.getBoundingClientRect();
+      if (!toRect.width || !toRect.height) return;
+
+      const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+      const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+      const sx = fromRect.width / toRect.width;
+      const sy = fromRect.height / toRect.height;
+
+      if (with3DFlip) {
+        const entering = spinSign > 0;
+        const midX = dx * 0.42;
+        const midY = dy * 0.42 - 12;
+        const midScaleX = (sx + 1) * 0.5;
+        const midScaleY = (sy + 1) * 0.5;
+
+        el.animate(
+          [
+            {
+              opacity: 0.92,
+              transform: `perspective(1400px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotateY(${180 * spinSign}deg) rotateX(${entering ? 8 : -6}deg)`,
+            },
+            {
+              opacity: 1,
+              offset: 0.48,
+              transform: `perspective(1400px) translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 64px) scale(${midScaleX.toFixed(3)}, ${midScaleY.toFixed(3)}) rotateY(${82 * spinSign}deg) rotateX(4deg)`,
+            },
+            {
+              opacity: 1,
+              transform: "perspective(1400px) translate3d(0, 0, 0) scale(1, 1) rotateY(0deg) rotateX(0deg)",
+            },
+          ],
+          {
+            duration: 820,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "none",
+          },
+        );
+      } else {
+        // Text morph: preserve proportions, lift in 3D with a smooth italic un-skew arc
+        const uniformScale = Math.max(0.45, Math.min(2.6, Math.sqrt(sx * sy)));
+        const entering = spinSign > 0;
+        const startSkew = entering ? -10 : 6;
+        const midSkew = entering ? -3 : -3;
+        const startRotateX = entering ? 12 : -8;
+
+        el.animate(
+          [
+            {
+              opacity: 0.65,
+              transform: `perspective(1200px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${uniformScale.toFixed(3)}) skewX(${startSkew}deg) rotateX(${startRotateX}deg)`,
+            },
+            {
+              opacity: 0.95,
+              offset: 0.46,
+              transform: `perspective(1200px) translate3d(${(dx * 0.32).toFixed(1)}px, ${(dy * 0.32 - 12).toFixed(1)}px, 44px) scale(${((uniformScale + 1) * 0.5).toFixed(3)}) skewX(${midSkew}deg) rotateX(3deg)`,
+            },
+            {
+              opacity: 1,
+              transform: "perspective(1200px) translate3d(0, 0, 0) scale(1) skewX(0deg) rotateX(0deg)",
+            },
+          ],
+          {
+            duration: 860,
+            easing: "cubic-bezier(0.22, 1, 0.3, 1)",
+            fill: "none",
+          },
+        );
+      }
+    };
+
+    if (snap.direction === "enter" && selectedCardIndex !== null) {
+      animateFlip(spotlightCardRef.current, snap.cardRect, true, 1);
+      animateFlip(spotlightTitleRef.current, snap.titleRect, false, 1);
+    } else if (snap.direction === "exit" && selectedCardIndex === null) {
+      const targetCard = cardRefs.current[snap.cardIndex] ?? null;
+      animateFlip(targetCard, snap.cardRect, true, -1);
+      animateFlip(overlayCardRefs.current[snap.cardIndex] ?? null, snap.cardRect, true, -1);
+      animateFlip(wordmarkRef.current, snap.titleRect, false, -1);
+
+      cardRefs.current.forEach((el, idx) => {
+        if (!el || idx === snap.cardIndex) return;
+        el.animate(
+          [
+            { opacity: 0, transform: "translate3d(28px, 0, 0) scale(0.96)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+          ],
+          {
+            duration: 620,
+            delay: 140 + idx * 55,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "both",
+          },
+        );
+      });
+    }
+  }, [selectedCardIndex]);
 
   useEffect(() => {
+    if (selectedCardIndex !== null) return;
     const section = sectionRef.current;
     if (!section) return;
 
@@ -224,7 +381,7 @@ export function EditorialShowcaseSection() {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, []);
+  }, [selectedCardIndex]);
 
   return (
     <section
@@ -238,6 +395,116 @@ export function EditorialShowcaseSection() {
       </h2>
 
       <div className="store-container">
+        {selectedCard ? (
+          <div className="grid grid-cols-2 items-center gap-4 py-3 sm:gap-8 md:grid-cols-[0.95fr_1.05fr] md:gap-12 lg:gap-16 lg:py-8">
+            {/* Left Grid: 3D Flipping Selected Card (FLIP-morphed directly from clicked card) */}
+            <div className="flex justify-center md:justify-start">
+              <div
+                ref={spotlightCardRef}
+                key={selectedCard.id}
+                className="w-full max-w-[210px] sm:max-w-[340px] md:max-w-full lg:max-w-[540px] will-change-transform"
+              >
+                <div className="flex flex-col">
+                  <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[8px] border border-b-0 border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)] shadow-[0_22px_48px_rgba(0,0,0,0.65)] sm:rounded-t-[12px] lg:rounded-t-[16px]">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[4%]">
+                      <Image
+                        src={selectedCard.image}
+                        alt={selectedCard.imageAlt}
+                        fill
+                        decoding="async"
+                        unoptimized
+                        sizes="(max-width: 767px) 46vw, 540px"
+                        className="scale-[1.04] object-contain object-bottom"
+                      />
+                    </div>
+                  </div>
+                  <div className="rounded-b-[8px] bg-white px-2.5 py-2 text-left shadow-[0_14px_32px_rgba(0,0,0,0.5)] sm:rounded-b-[12px] sm:px-4 sm:py-3 lg:rounded-b-[16px] lg:px-6 lg:py-4">
+                    <p className="truncate text-[11px] font-extrabold tracking-tight text-[#0a0a0a] sm:text-sm lg:text-lg">
+                      {selectedCard.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-[9.5px] font-medium text-[#6b7280] sm:text-xs lg:text-sm">
+                      {selectedCard.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Grid: Product Spotlight Details & Controls */}
+            <div
+              key={`${selectedCard.id}-details`}
+              className="flex min-w-0 flex-col items-start justify-center text-left lg:pl-4"
+            >
+              <p className="flex flex-wrap items-baseline gap-x-1.5 text-xl font-black uppercase leading-[1.05] tracking-[0.02em] text-white sm:gap-x-2.5 sm:text-3xl lg:text-4xl xl:text-[2.75rem]">
+                <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
+                  The
+                </span>
+                <span ref={spotlightTitleRef} className="inline-block will-change-transform">
+                  Classified<span className="text-[#03bf93]">.</span>
+                </span>
+                <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
+                  Archive Edition
+                </span>
+              </p>
+
+              <p className="mt-1 font-mono text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#03bf93] [animation:editorial-panel-fade-in_0.55s_cubic-bezier(0.22,1,0.36,1)_0.14s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-[10px] sm:tracking-[0.22em] lg:text-xs">
+                Lookbook Spotlight
+              </p>
+              <h3 className="mt-1 text-[16px] font-extrabold uppercase leading-[1.08] tracking-[-0.02em] text-white [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-3xl lg:mt-2 lg:text-5xl xl:text-[3.25rem]">
+                {selectedProduct?.name ?? selectedCard.title}
+              </h3>
+              <p className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9ca3af] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] motion-reduce:animate-none sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:text-sm">
+                {selectedCard.subtitle}
+              </p>
+
+              {selectedProduct ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.28s_both] motion-reduce:animate-none sm:mt-3 sm:gap-3 lg:mt-4">
+                  {selectedProduct.comingSoon || typeof selectedProduct.price !== "number" ? (
+                    <span className="rounded-full border border-[#03bf93]/50 bg-[#03bf93]/10 px-2.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#03bf93] sm:px-3 sm:py-1 sm:text-xs sm:tracking-[0.14em] lg:px-4 lg:py-1.5 lg:text-sm">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <>
+                      <span className="text-sm font-extrabold text-white sm:text-xl lg:text-2xl">
+                        {formatBDT(selectedProduct.price)}
+                      </span>
+                      {typeof selectedProduct.originalPrice === "number" ? (
+                        <span className="text-[11px] text-[#6b7280] line-through sm:text-sm lg:text-base">
+                          {formatBDT(selectedProduct.originalPrice)}
+                        </span>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              ) : null}
+
+              {selectedProduct?.description ? (
+                <p className="mt-1.5 max-w-xl text-[10.5px] leading-[1.45] text-[#b3b3b3] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.32s_both] motion-reduce:animate-none sm:mt-3 sm:text-sm sm:leading-relaxed lg:mt-4 lg:text-base">
+                  {selectedProduct.description}
+                </p>
+              ) : null}
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.38s_both] motion-reduce:animate-none sm:mt-5 sm:gap-3 lg:mt-6">
+                <Link
+                  href={selectedCard.href}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#03bf93] px-3 py-2 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
+                >
+                  View Product
+                  <StoreIcon name="arrow-right" size={13} className="sm:h-4 sm:w-4" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={closeSpotlight}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#2a2a2a] bg-[#121212] px-2.5 py-2 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#d4d4d4] transition-colors hover:border-[#03bf93] hover:text-white sm:gap-2 sm:px-4 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-5 lg:py-3.5 lg:text-sm"
+                >
+                  <StoreIcon name="arrow-right" size={12} className="rotate-180 sm:h-4 sm:w-4" />
+                  Back
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="relative pt-10 pb-3 sm:pt-12 md:pt-8 md:pb-24 lg:pt-12 lg:pb-32 xl:pb-36">
           {/* Layer 2 (z-20): Centered Italic Oversized Denica Wordmark */}
           <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-20 max-md:-translate-y-1/2 md:static">
@@ -277,6 +544,10 @@ export function EditorialShowcaseSection() {
                 >
                   <Link
                     href={card.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openSpotlight(index);
+                    }}
                     className={`group relative flex flex-col [perspective:900px] transition-all duration-500 ease-out focus-visible:outline-none ${
                       isActive ? "-translate-y-1.5 scale-100 opacity-100" : "scale-[0.97] opacity-90"
                     }`}
@@ -392,6 +663,7 @@ export function EditorialShowcaseSection() {
             })}
           </div>
         </div>
+        )}
       </div>
     </section>
   );
