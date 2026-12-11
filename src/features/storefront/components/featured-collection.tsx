@@ -54,6 +54,8 @@ export function FeaturedCollection({
                     src={product.image}
                     alt={product.imageAlt}
                     fill
+                    loading="lazy"
+                    decoding="async"
                     unoptimized
                     sizes="(max-width: 639px) 48vw, (max-width: 1023px) 32vw, 25vw"
                     className="object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035] rounded-lg"

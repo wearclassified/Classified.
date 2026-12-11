@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  experimental: {
+    inlineCss: true,
+  },
   turbopack: {
     root: path.resolve(__dirname), // silence workspace root warning
   },

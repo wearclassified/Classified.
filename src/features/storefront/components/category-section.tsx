@@ -8,6 +8,7 @@ const categoryDisplayFont = Unbounded({
   subsets: ["latin"],
   weight: ["700", "800"],
   display: "swap",
+  preload: false,
 });
 
 type ShowcaseCardProps = {
@@ -38,7 +39,8 @@ export function EditorialShowcaseCard({
   imageClassName = "object-center group-hover:scale-[1.045]",
   promoLabel,
   allowTitleWrap = false,
-  loading = "eager",
+  loading = "lazy",
+  priority = false,
   sizes = "(max-width: 1023px) 49vw, 24vw",
   href,
   onClick,
@@ -49,7 +51,8 @@ export function EditorialShowcaseCard({
         src={image}
         alt={imageAlt}
         fill
-        loading={loading}
+        loading={priority ? "eager" : loading}
+        fetchPriority={priority ? "high" : "low"}
         decoding="async"
         unoptimized
         sizes={sizes}

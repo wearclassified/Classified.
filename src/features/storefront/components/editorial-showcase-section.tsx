@@ -8,6 +8,7 @@ import localFont from "next/font/local";
 const brandDisplayFont = localFont({
   src: "../../../../public/fonts/denica.otf",
   display: "swap",
+  preload: false,
 });
 
 type EditorialLookCard = {
@@ -252,6 +253,8 @@ export function EditorialShowcaseSection() {
                         src={card.image}
                         alt={card.imageAlt}
                         fill
+                        loading="lazy"
+                        decoding="async"
                         unoptimized
                         sizes="(max-width: 767px) 32vw, 18vw"
                         className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none ${

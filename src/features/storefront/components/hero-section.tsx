@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { StoreIcon } from "./store-icon";
 import {
   defaultHeroCampaign,
   getStoredHeroCampaign,
   type HeroCampaignData,
 } from "../data/hero-campaign";
-import { FounderCampaignDrawer } from "./founder-campaign-drawer";
+
+const FounderCampaignDrawer = dynamic(
+  () => import("./founder-campaign-drawer").then((m) => m.FounderCampaignDrawer),
+  { ssr: false },
+);
 
 const heroBgMobile = "/images/hero-bg.webp";
 const heroSubjectMobile = "/images/hero-subject.webp";
@@ -21,7 +26,15 @@ export function HeroSection() {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
-    setCampaign(getStoredHeroCampaign());
+    const syncFrame = window.requestAnimationFrame(() => {
+      const stored = getStoredHeroCampaign();
+      setCampaign(stored);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("founder") === "1" || params.get("edit") === "1") {
+        setIsEditorOpen(true);
+      }
+    });
 
     // Secret founder shortcut: Ctrl+Shift+F or ?founder=1 in URL
     const handleKey = (e: KeyboardEvent) => {
@@ -31,13 +44,6 @@ export function HeroSection() {
       }
     };
     window.addEventListener("keydown", handleKey);
-
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("founder") === "1" || params.get("edit") === "1") {
-        setIsEditorOpen(true);
-      }
-    }
 
     // Scroll parallax tracker for both smartphone and desktop
     let rafId: number;
@@ -64,6 +70,7 @@ export function HeroSection() {
     }
 
     return () => {
+      window.cancelAnimationFrame(syncFrame);
       window.removeEventListener("keydown", handleKey);
       window.removeEventListener("scroll", handleScroll);
       if (typeof window !== "undefined" && "DeviceOrientationEvent" in window) {
@@ -158,21 +165,21 @@ export function HeroSection() {
       >
         <div className="max-w-[min(88vw,340px)] sm:max-w-[560px]">
           {/* Eyebrow: Badge + Horizontal Rule */}
-          <div className="flex items-center gap-2.5 sm:gap-3 [animation:hero-text-reveal_0.7s_cubic-bezier(0.16,1,0.3,1)_0.28s_both]">
+          <div className="flex items-center gap-2.5 sm:gap-3 [animation:hero-text-reveal_0.45s_cubic-bezier(0.16,1,0.3,1)_0.04s_both]">
             <span className="text-[clamp(10px,2.8vw,12px)] font-extrabold uppercase tracking-[0.26em] text-white sm:text-[13px] md:text-[14px]">
               {campaign.badge}
             </span>
-            <span className="h-[1.5px] w-[clamp(32px,8vw,52px)] bg-white/80 sm:w-16 md:w-20 [animation:hero-line-draw_0.7s_cubic-bezier(0.16,1,0.3,1)_0.34s_both]" aria-hidden="true" />
+            <span className="h-[1.5px] w-[clamp(32px,8vw,52px)] bg-white/80 sm:w-16 md:w-20 [animation:hero-line-draw_0.45s_cubic-bezier(0.16,1,0.3,1)_0.08s_both]" aria-hidden="true" />
           </div>
 
           {/* Subtitle */}
-          <p className="mt-1 text-[clamp(9px,2.4vw,10.5px)] font-semibold uppercase tracking-[0.24em] text-[#9ca3af] sm:text-[11px] md:text-[12px] [animation:hero-text-reveal_0.7s_cubic-bezier(0.16,1,0.3,1)_0.4s_both]">
+          <p className="mt-1 text-[clamp(9px,2.4vw,10.5px)] font-semibold uppercase tracking-[0.24em] text-[#9ca3af] sm:text-[11px] md:text-[12px] [animation:hero-text-reveal_0.45s_cubic-bezier(0.16,1,0.3,1)_0.1s_both]">
             {campaign.subtitle}
           </p>
 
           {/* 50% OFF Giant Lockup */}
           {campaign.showDiscount && (
-            <div className="mt-2 flex items-start gap-1 select-none leading-none sm:mt-3 sm:gap-2 [animation:hero-discount-pop_0.85s_cubic-bezier(0.16,1,0.3,1)_0.48s_both]">
+            <div className="mt-2 flex items-start gap-1 select-none leading-none sm:mt-3 sm:gap-2 [animation:hero-discount-pop_0.5s_cubic-bezier(0.16,1,0.3,1)_0.12s_both]">
               {/* Giant Discount Number */}
               <span className="text-[clamp(3.4rem,16vw,5.2rem)] font-black italic tracking-[-0.045em] text-[#03bf93] leading-[0.84] sm:text-[clamp(4.2rem,12.8vw,8.6rem)]">
                 {campaign.discountNumber}
@@ -191,7 +198,7 @@ export function HeroSection() {
           )}
 
           {/* Main Manifesto Headline */}
-          <h1 className="mt-1.5 text-[clamp(1.85rem,8.4vw,2.75rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-white sm:mt-3 sm:text-[clamp(2.3rem,6.8vw,5.8rem)] [animation:hero-text-reveal_0.75s_cubic-bezier(0.16,1,0.3,1)_0.58s_both]">
+          <h1 className="mt-1.5 text-[clamp(1.85rem,8.4vw,2.75rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-white sm:mt-3 sm:text-[clamp(2.3rem,6.8vw,5.8rem)] [animation:hero-text-reveal_0.5s_cubic-bezier(0.16,1,0.3,1)_0.16s_both]">
             <span className="block">{campaign.titleLine1}</span>
             <span className="block">{campaign.titleLine2}</span>
           </h1>
@@ -199,12 +206,12 @@ export function HeroSection() {
           {/* Emerald Brand Accent Bar */}
           <div
             aria-hidden="true"
-            className="mt-3 h-[3px] w-[clamp(32px,8vw,44px)] rounded-full bg-[#03bf93] sm:mt-4 sm:h-[4px] sm:w-14 [animation:hero-bar-grow_0.7s_cubic-bezier(0.16,1,0.3,1)_0.68s_both]"
+            className="mt-3 h-[3px] w-[clamp(32px,8vw,44px)] rounded-full bg-[#03bf93] sm:mt-4 sm:h-[4px] sm:w-14 [animation:hero-bar-grow_0.45s_cubic-bezier(0.16,1,0.3,1)_0.2s_both]"
           />
 
           {/* Duration Date Row */}
           {campaign.showDuration && (
-            <div className="mt-3 flex items-center gap-1.5 text-zinc-300 sm:mt-4 sm:gap-2 [animation:hero-text-reveal_0.7s_cubic-bezier(0.16,1,0.3,1)_0.76s_both]">
+            <div className="mt-3 flex items-center gap-1.5 text-zinc-300 sm:mt-4 sm:gap-2 [animation:hero-text-reveal_0.45s_cubic-bezier(0.16,1,0.3,1)_0.24s_both]">
               <StoreIcon name="calendar" size={14} className="text-[#03bf93]" />
               <span className="text-[clamp(9.5px,2.6vw,11px)] font-bold uppercase tracking-[0.22em] text-[#e0e0e0] sm:text-[11.5px]">
                 {campaign.durationDate}
@@ -215,12 +222,14 @@ export function HeroSection() {
       </div>
 
       {/* Founder Live Visual Campaign Drawer */}
-      <FounderCampaignDrawer
-        isOpen={isEditorOpen}
-        onClose={() => setIsEditorOpen(false)}
-        campaign={campaign}
-        onUpdate={setCampaign}
-      />
+      {isEditorOpen ? (
+        <FounderCampaignDrawer
+          isOpen={isEditorOpen}
+          onClose={() => setIsEditorOpen(false)}
+          campaign={campaign}
+          onUpdate={setCampaign}
+        />
+      ) : null}
     </section>
   );
 }

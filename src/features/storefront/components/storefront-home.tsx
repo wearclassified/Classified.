@@ -1,18 +1,41 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { CategorySection } from "./category-section";
 import { FeaturedCollection } from "./featured-collection";
 import { HeroSection } from "./hero-section";
-import { LatestDropsSection } from "./latest-drops-section";
-import { EditorialShowcaseSection } from "./editorial-showcase-section";
-import { BrandManifesto } from "./brand-manifesto";
-import { MembershipSection } from "./membership-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
-import { CartDrawer, QuickView, type CartLine } from "./storefront-overlays";
+import type { CartLine } from "./storefront-overlays";
 import { filterStoreProducts, storeProducts, type StoreProduct } from "../data/catalog";
+
+const LatestDropsSection = dynamic(() =>
+  import("./latest-drops-section").then((m) => m.LatestDropsSection),
+);
+const EditorialShowcaseSection = dynamic(
+  () => import("./editorial-showcase-section").then((m) => m.EditorialShowcaseSection),
+  {
+    ssr: false,
+    loading: () => <div className="h-[460px] bg-[#080808] sm:h-[580px]" aria-hidden="true" />,
+  },
+);
+const BrandManifesto = dynamic(() =>
+  import("./brand-manifesto").then((m) => m.BrandManifesto),
+);
+const MembershipSection = dynamic(() =>
+  import("./membership-section").then((m) => m.MembershipSection),
+);
+const StorefrontFooter = dynamic(() =>
+  import("./storefront-footer").then((m) => m.StorefrontFooter),
+);
+
+const CartDrawer = dynamic(() => import("./storefront-overlays").then((m) => m.CartDrawer), {
+  ssr: false,
+});
+const QuickView = dynamic(() => import("./storefront-overlays").then((m) => m.QuickView), {
+  ssr: false,
+});
 
 export function StorefrontHome() {
   const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());

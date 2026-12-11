@@ -9,6 +9,8 @@ export function BrandManifesto() {
         src={manifestoImage}
         alt="Classified. statue artwork with sunglasses in dramatic editorial lighting"
         fill
+        loading="lazy"
+        decoding="async"
         unoptimized
         sizes="100vw"
         className="-z-20 object-cover object-[center_center]"

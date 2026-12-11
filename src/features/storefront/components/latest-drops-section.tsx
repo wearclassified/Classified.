@@ -50,6 +50,8 @@ export function LatestDropsSection({
                       src={product.image}
                       alt={product.imageAlt}
                       fill
+                      loading="lazy"
+                      decoding="async"
                       unoptimized
                       sizes="(max-width: 639px) 46vw, (max-width: 1023px) 46vw, 24vw"
                       className="rounded-lg object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]"

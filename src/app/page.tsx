@@ -8,5 +8,37 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <StorefrontHome />;
+  return (
+    <>
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero-bg-desktop.webp?v=5"
+        media="(min-width: 640px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero-subject-desktop.webp?v=5"
+        media="(min-width: 640px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero-bg.webp"
+        media="(max-width: 639px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero-subject.webp"
+        media="(max-width: 639px)"
+        fetchPriority="high"
+      />
+      <StorefrontHome />
+    </>
+  );
 }

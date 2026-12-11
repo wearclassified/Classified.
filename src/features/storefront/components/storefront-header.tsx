@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { storeCategories, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
-import { SearchResultsDropdown } from "./storefront-overlays";
+
+const SearchResultsDropdown = dynamic(
+  () => import("./storefront-overlays").then((m) => m.SearchResultsDropdown),
+  { ssr: false },
+);
 
 type StorefrontHeaderProps = {
   cartCount: number;
@@ -60,12 +65,15 @@ export function StorefrontHeader({
   }, []);
 
   useEffect(() => {
-    if (searchOpen) {
-      setShopOpen(false);
-      setSearchPhase("open");
-      return;
-    }
-    setSearchPhase((prev) => (prev === "open" ? "closing" : prev));
+    const frame = window.requestAnimationFrame(() => {
+      if (searchOpen) {
+        setShopOpen(false);
+        setSearchPhase("open");
+        return;
+      }
+      setSearchPhase((prev) => (prev === "open" ? "closing" : prev));
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [searchOpen]);
 
   useEffect(() => {
@@ -296,8 +304,10 @@ function SearchHeaderAction({
 
   useEffect(() => {
     if (phase !== "open") {
-      setActiveIndex(-1);
-      return;
+      const frame = window.requestAnimationFrame(() => {
+        setActiveIndex(-1);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
     const focusTimer = setTimeout(() => {
       const input = inputRef.current;

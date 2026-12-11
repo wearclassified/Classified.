@@ -836,8 +836,8 @@ nextjs-portal {
 
 @keyframes hero-bg-land {
   0% {
-    opacity: 0;
-    transform: scale(1.08);
+    opacity: 1;
+    transform: scale(1.04);
   }
   100% {
     opacity: 1;
@@ -920,15 +920,15 @@ nextjs-portal {
 }
 
 .hero-animate-bg {
-  animation: hero-bg-land 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-bg-land 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-animate-subject {
-  animation: hero-subject-land 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: hero-subject-land 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
 }
 
 .hero-animate-ghost {
-  animation: hero-ghost-land 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  animation: hero-ghost-land 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }
 
 /* Top Announcement Bar Motion */
