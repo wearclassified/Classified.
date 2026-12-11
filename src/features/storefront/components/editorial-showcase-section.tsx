@@ -91,6 +91,7 @@ export function EditorialShowcaseSection() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const overlayCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [tiltIndex, setTiltIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -186,9 +187,39 @@ export function EditorialShowcaseSection() {
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });
 
+    let engagedTilt = false;
+    let currentTiltSlot: number | null = null;
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || window.innerWidth >= 1024) return;
+      const g = e.gamma;
+      if (!engagedTilt && Math.abs(g) < 9) return;
+      engagedTilt = true;
+
+      let nextSlot = currentTiltSlot ?? 0;
+      if (g <= -10) {
+        nextSlot = 0;
+      } else if (g >= 18) {
+        nextSlot = 2;
+      } else if (g >= -6 && g <= 14) {
+        nextSlot = 1;
+      }
+
+      if (nextSlot !== currentTiltSlot) {
+        currentTiltSlot = nextSlot;
+        setTiltIndex(nextSlot);
+      }
+    };
+
+    if ("DeviceOrientationEvent" in window) {
+      window.addEventListener("deviceorientation", handleOrientation, { passive: true });
+    }
+
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      if ("DeviceOrientationEvent" in window) {
+        window.removeEventListener("deviceorientation", handleOrientation);
+      }
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
@@ -229,7 +260,7 @@ export function EditorialShowcaseSection() {
           {/* Layer 1 (z-10): 3-Card Lookbook Cluster (frames & inactive PNGs stay behind CLASSIFIED.) */}
           <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:pointer-events-auto md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]">
             {editorialLookCards.map((card, index) => {
-              const activeIndex = hoveredIndex ?? 0;
+              const activeIndex = hoveredIndex ?? tiltIndex ?? 0;
               const isActive = activeIndex === index;
 
               return (
@@ -307,7 +338,7 @@ export function EditorialShowcaseSection() {
             className="pointer-events-none absolute inset-x-0 bottom-3 z-30 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:bottom-0 md:left-auto md:right-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]"
           >
             {editorialLookCards.map((card, index) => {
-              const activeIndex = hoveredIndex ?? 0;
+              const activeIndex = hoveredIndex ?? tiltIndex ?? 0;
               const isActive = activeIndex === index;
 
               return (
