@@ -201,6 +201,7 @@ nextjs-portal {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  padding-inline: 16px;
   border-radius: 9999px;
   color: #b7b7b7;
   font-size: 10px;
@@ -210,8 +211,35 @@ nextjs-portal {
   transition: color 180ms ease;
 }
 
+.store-nav-link::before {
+  content: "";
+  position: absolute;
+  inset-block: 3px;
+  inset-inline: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background-color: var(--store-glass-bg);
+  backdrop-filter: var(--store-glass-blur);
+  opacity: 0;
+  transform: scale(0.86);
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease;
+}
+
 .store-nav-link:focus-visible {
   color: #fff;
+}
+
+.store-nav-link:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.store-nav-link:active::before {
+  background-color: var(--store-glass-active);
+  transform: scale(0.96);
 }
 
 .store-header-action {
@@ -275,6 +303,11 @@ nextjs-portal {
 @media (hover: hover) and (pointer: fine) {
   .store-nav-link:hover {
     color: #fff;
+  }
+
+  .store-nav-link:hover::before {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .store-header-action:hover {

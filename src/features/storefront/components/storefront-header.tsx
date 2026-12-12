@@ -133,7 +133,7 @@ export function StorefrontHeader({
 
               <nav
                 aria-label="Main navigation"
-                className={`pointer-events-auto flex h-11 items-center gap-7 rounded-full px-4 transition-all duration-300 ${pillCardClass}`}
+                className={`pointer-events-auto flex h-11 items-center gap-1 rounded-full px-1.5 transition-all duration-300 ${pillCardClass}`}
               >
                 <div className="relative flex h-full items-center">
                   <button
