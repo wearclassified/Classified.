@@ -214,7 +214,7 @@ export function StreetMotionSection() {
       const half = halfWidthRef.current;
       if (half > 0) {
         if (!touchStateRef.current.active && !prefersReduced) {
-          offsetRef.current += speedPxPerSec * dt;
+          offsetRef.current -= speedPxPerSec * dt;
         }
         while (offsetRef.current >= 0) {
           offsetRef.current -= half;
