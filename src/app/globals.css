@@ -250,7 +250,11 @@ nextjs-portal {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
+  border: 1px solid rgb(41 41 41 / 0.8);
   border-radius: 9999px;
+  background-color: rgb(8 8 8 / 0.8);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.35);
   color: #dedede;
   transition: color 180ms ease;
 }
@@ -343,9 +347,11 @@ nextjs-portal {
   align-items: center;
   justify-content: flex-end;
   overflow: hidden;
-  border: 0;
+  border: 1px solid rgb(41 41 41 / 0.8);
   border-radius: 9999px;
-  background-color: transparent;
+  background-color: rgb(8 8 8 / 0.8);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.35);
   cursor: pointer;
   transition:
     width 420ms cubic-bezier(0.16, 1, 0.3, 1),
