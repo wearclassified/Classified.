@@ -396,16 +396,16 @@ export function EditorialShowcaseSection() {
 
       <div className="store-container">
         {selectedCard ? (
-          <div className="grid grid-cols-2 items-center gap-4 py-3 sm:gap-8 md:grid-cols-[0.95fr_1.05fr] md:gap-12 lg:gap-16 lg:py-8">
+          <div className="grid grid-cols-[0.9fr_1.1fr] items-center gap-2.5 py-3 sm:grid-cols-2 sm:gap-8 md:grid-cols-[0.95fr_1.05fr] md:gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:py-8">
             {/* Left Grid: 3D Flipping Selected Card (FLIP-morphed directly from clicked card) */}
             <div className="flex justify-center md:justify-start">
               <div
                 ref={spotlightCardRef}
                 key={selectedCard.id}
-                className="w-full max-w-[210px] sm:max-w-[340px] md:max-w-full lg:max-w-[540px] will-change-transform"
+                className="w-full max-w-full sm:max-w-[340px] md:max-w-full lg:max-w-[540px] will-change-transform"
               >
                 <div className="flex flex-col">
-                  <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[8px] border border-b-0 border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)] shadow-[0_22px_48px_rgba(0,0,0,0.65)] sm:rounded-t-[12px] lg:rounded-t-[16px]">
+                  <div className="relative aspect-[3/3.75] w-full overflow-hidden rounded-t-[8px] border border-b-0 border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)] shadow-[0_22px_48px_rgba(0,0,0,0.65)] sm:aspect-[3/3.65] sm:rounded-t-[12px] lg:rounded-t-[16px]">
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[4%]">
                       <Image
                         src={selectedCard.image}
@@ -419,10 +419,10 @@ export function EditorialShowcaseSection() {
                     </div>
                   </div>
                   <div className="rounded-b-[8px] bg-white px-2.5 py-2 text-left shadow-[0_14px_32px_rgba(0,0,0,0.5)] sm:rounded-b-[12px] sm:px-4 sm:py-3 lg:rounded-b-[16px] lg:px-6 lg:py-4">
-                    <p className="truncate text-[11px] font-extrabold tracking-tight text-[#0a0a0a] sm:text-sm lg:text-lg">
+                    <p className="truncate text-[clamp(10px,2.8vw,12px)] font-extrabold tracking-tight text-[#0a0a0a] sm:text-sm lg:text-lg">
                       {selectedCard.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[9.5px] font-medium text-[#6b7280] sm:text-xs lg:text-sm">
+                    <p className="mt-0.5 truncate text-[clamp(8.5px,2.3vw,10px)] font-medium text-[#6b7280] sm:text-xs lg:text-sm">
                       {selectedCard.subtitle}
                     </p>
                   </div>
@@ -435,41 +435,43 @@ export function EditorialShowcaseSection() {
               key={`${selectedCard.id}-details`}
               className="flex min-w-0 flex-col items-start justify-center text-left lg:pl-4"
             >
-              <p className="flex flex-wrap items-baseline gap-x-1.5 text-xl font-black uppercase leading-[1.05] tracking-[0.02em] text-white sm:gap-x-2.5 sm:text-3xl lg:text-4xl xl:text-[2.75rem]">
-                <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
-                  The
+              <p className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(14.5px,4.4vw,21px)] font-black uppercase leading-[1.08] tracking-[0.015em] text-white sm:mb-0 sm:gap-x-2.5 sm:text-3xl sm:leading-[1.05] lg:mb-2 lg:text-5xl lg:leading-[1.02] xl:text-[3.5rem]">
+                <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2.5">
+                  <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
+                    The
+                  </span>
+                  <span ref={spotlightTitleRef} className="inline-block will-change-transform">
+                    Classified<span className="text-[#03bf93]">.</span>
+                  </span>
                 </span>
-                <span ref={spotlightTitleRef} className="inline-block will-change-transform">
-                  Classified<span className="text-[#03bf93]">.</span>
-                </span>
-                <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
+                <span className="inline-block whitespace-nowrap [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
                   Archive Edition
                 </span>
               </p>
 
-              <p className="mt-1 font-mono text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#03bf93] [animation:editorial-panel-fade-in_0.55s_cubic-bezier(0.22,1,0.36,1)_0.14s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-[10px] sm:tracking-[0.22em] lg:text-xs">
+              <p className="mt-0.5 font-mono text-[clamp(7px,1.9vw,8.5px)] font-semibold uppercase tracking-[0.16em] text-[#03bf93] [animation:editorial-panel-fade-in_0.55s_cubic-bezier(0.22,1,0.36,1)_0.14s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-[10px] sm:tracking-[0.22em] lg:mt-2 lg:text-[13px] lg:tracking-[0.24em]">
                 Lookbook Spotlight
               </p>
-              <h3 className="mt-1 text-[16px] font-extrabold uppercase leading-[1.08] tracking-[-0.02em] text-white [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-3xl lg:mt-2 lg:text-5xl xl:text-[3.25rem]">
+              <h3 className="mt-0.5 text-[clamp(11.5px,3.3vw,14.5px)] font-extrabold uppercase leading-[1.05] tracking-[-0.02em] text-white [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-3xl lg:mt-3 lg:text-5xl xl:text-[3.5rem]">
                 {selectedProduct?.name ?? selectedCard.title}
               </h3>
-              <p className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9ca3af] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] motion-reduce:animate-none sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:text-sm">
+              <p className="mt-0.5 text-[clamp(7.5px,2.1vw,9px)] font-medium uppercase tracking-[0.12em] text-[#9ca3af] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] motion-reduce:animate-none sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:mt-1.5 lg:text-base lg:tracking-[0.16em]">
                 {selectedCard.subtitle}
               </p>
 
               {selectedProduct ? (
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.28s_both] motion-reduce:animate-none sm:mt-3 sm:gap-3 lg:mt-4">
+                <div className="mt-1 flex flex-wrap items-center gap-2 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.28s_both] motion-reduce:animate-none sm:mt-3 sm:gap-3 lg:mt-5 lg:gap-4">
                   {selectedProduct.comingSoon || typeof selectedProduct.price !== "number" ? (
-                    <span className="rounded-full border border-[#03bf93]/50 bg-[#03bf93]/10 px-2.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#03bf93] sm:px-3 sm:py-1 sm:text-xs sm:tracking-[0.14em] lg:px-4 lg:py-1.5 lg:text-sm">
+                    <span className="rounded-full border border-[#03bf93]/50 bg-[#03bf93]/10 px-2.5 py-0.5 font-mono text-[clamp(8px,2.4vw,10px)] font-semibold uppercase tracking-[0.12em] text-[#03bf93] sm:px-3 sm:py-1 sm:text-xs sm:tracking-[0.14em] lg:px-4 lg:py-1.5 lg:text-sm">
                       Coming Soon
                     </span>
                   ) : (
                     <>
-                      <span className="text-sm font-extrabold text-white sm:text-xl lg:text-2xl">
+                      <span className="text-[clamp(11px,3.3vw,14px)] font-extrabold text-white sm:text-xl lg:text-3xl">
                         {formatBDT(selectedProduct.price)}
                       </span>
                       {typeof selectedProduct.originalPrice === "number" ? (
-                        <span className="text-[11px] text-[#6b7280] line-through sm:text-sm lg:text-base">
+                        <span className="text-[clamp(9px,2.5vw,11px)] text-[#6b7280] line-through sm:text-sm lg:text-lg">
                           {formatBDT(selectedProduct.originalPrice)}
                         </span>
                       ) : null}
@@ -479,26 +481,26 @@ export function EditorialShowcaseSection() {
               ) : null}
 
               {selectedProduct?.description ? (
-                <p className="mt-1.5 max-w-xl text-[10.5px] leading-[1.45] text-[#b3b3b3] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.32s_both] motion-reduce:animate-none sm:mt-3 sm:text-sm sm:leading-relaxed lg:mt-4 lg:text-base">
+                <p className="mt-1 max-w-xl text-[clamp(8px,2.2vw,9.5px)] leading-[1.32] text-[#b3b3b3] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.32s_both] motion-reduce:animate-none sm:mt-3 sm:text-sm sm:leading-relaxed lg:mt-5 lg:max-w-2xl lg:text-[17px] lg:leading-[1.65]">
                   {selectedProduct.description}
                 </p>
               ) : null}
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.38s_both] motion-reduce:animate-none sm:mt-5 sm:gap-3 lg:mt-6">
+              <div className="mt-1.5 flex flex-nowrap items-center gap-1.5 [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.38s_both] motion-reduce:animate-none sm:mt-5 sm:gap-3 lg:mt-8 lg:gap-4">
                 <Link
                   href={selectedCard.href}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#03bf93] px-3 py-2 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#03bf93] px-[clamp(7px,2vw,13px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-extrabold uppercase tracking-[0.08em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
                 >
                   View Product
-                  <StoreIcon name="arrow-right" size={13} className="sm:h-4 sm:w-4" />
+                  <StoreIcon name="arrow-right" size={11} className="sm:h-4 sm:w-4" />
                 </Link>
 
                 <button
                   type="button"
                   onClick={closeSpotlight}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#2a2a2a] bg-[#121212] px-2.5 py-2 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#d4d4d4] transition-colors hover:border-[#03bf93] hover:text-white sm:gap-2 sm:px-4 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-5 lg:py-3.5 lg:text-sm"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#2a2a2a] bg-[#121212] px-[clamp(7px,1.9vw,11px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-bold uppercase tracking-[0.08em] text-[#d4d4d4] transition-colors hover:border-[#03bf93] hover:text-white sm:gap-2 sm:px-4 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-5 lg:py-3.5 lg:text-sm"
                 >
-                  <StoreIcon name="arrow-right" size={12} className="rotate-180 sm:h-4 sm:w-4" />
+                  <StoreIcon name="arrow-right" size={10} className="rotate-180 sm:h-4 sm:w-4" />
                   Back
                 </button>
               </div>
