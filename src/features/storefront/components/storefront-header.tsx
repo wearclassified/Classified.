@@ -45,6 +45,7 @@ export function StorefrontHeader({
 }: StorefrontHeaderProps) {
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
   );
@@ -53,6 +54,19 @@ export function StorefrontHeader({
   useEffect(() => {
     onSearchCloseRef.current = onSearchClose;
   }, [onSearchClose]);
+
+  useEffect(() => {
+    function handleScroll() {
+      setIsScrolled(window.scrollY > 15);
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const pillCardClass = isScrolled
+    ? "border border-[#292929]/80 bg-[#080808]/80 shadow-lg backdrop-blur-md"
+    : "border border-transparent bg-transparent shadow-none";
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -104,19 +118,22 @@ export function StorefrontHeader({
             />
           ) : null}
 
-          <header className="store-header pointer-events-none relative z-30 hidden h-[72px] lg:block">
+          <header
+            data-scrolled={isScrolled ? "true" : "false"}
+            className="store-header pointer-events-none relative z-30 hidden h-[72px] lg:block"
+          >
             <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-8 xl:px-16">
               <Link
                 href="/"
                 aria-label="Classified home"
-                className="pointer-events-auto inline-flex h-11 w-fit items-center rounded-full border border-[#292929]/80 bg-[#080808]/80 px-4 leading-none shadow-lg backdrop-blur-md"
+                className={`pointer-events-auto inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-all duration-300 ${pillCardClass}`}
               >
                 <BrandLogo className="text-[1.65rem] tracking-tight text-[#f5f5f5]" />
               </Link>
 
               <nav
                 aria-label="Main navigation"
-                className="pointer-events-auto flex h-11 items-center gap-7 rounded-full border border-[#292929]/80 bg-[#080808]/80 px-6 shadow-lg backdrop-blur-md"
+                className={`pointer-events-auto flex h-11 items-center gap-7 rounded-full px-6 transition-all duration-300 ${pillCardClass}`}
               >
                 <div className="relative flex h-full items-center">
                   <button
@@ -176,11 +193,14 @@ export function StorefrontHeader({
             </div>
           </header>
 
-          <header className="store-header store-header-bar pointer-events-none relative z-30 flex h-14 items-center justify-between px-3.5 lg:hidden">
+          <header
+            data-scrolled={isScrolled ? "true" : "false"}
+            className="store-header store-header-bar pointer-events-none relative z-30 flex h-14 items-center justify-between px-3.5 lg:hidden"
+          >
             <Link
               href="/"
               aria-label="Classified home"
-              className="store-mobile-logo pointer-events-auto inline-flex h-10 w-fit items-center rounded-full border border-[#292929]/80 bg-[#080808]/80 px-3.5 leading-none shadow-lg backdrop-blur-md"
+              className={`store-mobile-logo pointer-events-auto inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-all duration-300 ${pillCardClass}`}
             >
               <BrandLogo className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>
