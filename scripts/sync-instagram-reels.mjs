@@ -24,6 +24,7 @@ loadEnvLocal();
 let IG_USER_ID = process.env.IG_USER_ID;
 const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN;
 const OUT_FILE = path.resolve("src/features/storefront/data/instagram-reels.json");
+const REELS_DIR = path.resolve("public/reels");
 
 if (!IG_ACCESS_TOKEN) {
   console.log(
@@ -133,6 +134,38 @@ async function main() {
   enriched.sort((a, b) => b.score - a.score);
   const topReels = enriched.slice(0, 10);
 
+  fs.mkdirSync(REELS_DIR, { recursive: true });
+  const keepFiles = new Set();
+
+  for (const reel of topReels) {
+    if (reel.mediaUrl) {
+      const mp4Name = `${reel.id}.mp4`;
+      const mp4Path = path.join(REELS_DIR, mp4Name);
+      keepFiles.add(mp4Name);
+      const res = await fetch(reel.mediaUrl);
+      if (res.ok) {
+        fs.writeFileSync(mp4Path, Buffer.from(await res.arrayBuffer()));
+        reel.mediaUrl = `/reels/${mp4Name}`;
+      }
+    }
+    if (reel.thumbnailUrl) {
+      const jpgName = `${reel.id}.jpg`;
+      const jpgPath = path.join(REELS_DIR, jpgName);
+      keepFiles.add(jpgName);
+      const res = await fetch(reel.thumbnailUrl);
+      if (res.ok) {
+        fs.writeFileSync(jpgPath, Buffer.from(await res.arrayBuffer()));
+        reel.thumbnailUrl = `/reels/${jpgName}`;
+      }
+    }
+  }
+
+  for (const file of fs.readdirSync(REELS_DIR)) {
+    if (!keepFiles.has(file)) {
+      fs.unlinkSync(path.join(REELS_DIR, file));
+    }
+  }
+
   fs.writeFileSync(
     OUT_FILE,
     JSON.stringify(
@@ -145,7 +178,7 @@ async function main() {
     ) + "\n",
   );
 
-  console.log(`Synced ${topReels.length} top Instagram Reels to ${OUT_FILE}`);
+  console.log(`Synced ${topReels.length} top Instagram Reels to ${OUT_FILE} and ${REELS_DIR}`);
 }
 
 main().catch((err) => {
