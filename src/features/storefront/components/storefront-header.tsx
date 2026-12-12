@@ -133,7 +133,7 @@ export function StorefrontHeader({
 
               <nav
                 aria-label="Main navigation"
-                className={`pointer-events-auto flex h-11 items-center gap-7 rounded-full px-6 transition-all duration-300 ${pillCardClass}`}
+                className={`pointer-events-auto flex h-11 items-center gap-7 rounded-full px-4 transition-all duration-300 ${pillCardClass}`}
               >
                 <div className="relative flex h-full items-center">
                   <button
@@ -141,10 +141,9 @@ export function StorefrontHeader({
                     aria-expanded={shopOpen}
                     aria-haspopup="true"
                     onClick={() => setShopOpen((open) => !open)}
-                    className="store-nav-link inline-flex items-center gap-1.5"
+                    className="store-nav-link inline-flex items-center"
                   >
                     Shop
-                    <StoreIcon name="chevron-down" size={13} />
                   </button>
                   {shopOpen ? (
                     <div className="absolute left-1/2 top-[calc(100%+10px)] w-56 -translate-x-1/2 rounded-xl border border-white/10 bg-[#0c0c0c]/95 p-1.5 shadow-2xl backdrop-blur-xl">
