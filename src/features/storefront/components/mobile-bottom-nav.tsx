@@ -6,15 +6,15 @@ import { StoreIcon } from "./store-icon";
 type MobileBottomNavProps = {
   wishlistCount?: number;
   showWishlistOnly?: boolean;
-  cartCount: number;
+  cartCount?: number;
   onWishlist?: () => void;
-  onCart: () => void;
+  onCart?: () => void;
 };
 
 export function MobileBottomNav({
   wishlistCount = 0,
   showWishlistOnly = false,
-  cartCount,
+  cartCount = 0,
   onWishlist,
   onCart,
 }: MobileBottomNavProps) {
@@ -31,27 +31,43 @@ export function MobileBottomNav({
         <StoreIcon name="grid" size={19} />
         <span>Category</span>
       </Link>
-      <button
-        type="button"
-        onClick={onWishlist}
-        aria-label={`Saved items, ${wishlistCount}`}
-        aria-pressed={showWishlistOnly}
-        className="store-bottom-nav-item relative"
-      >
-        <StoreIcon name="heart" size={19} />
-        <span>Wish</span>
-        {wishlistCount ? <NavCount count={wishlistCount} /> : null}
-      </button>
-      <button
-        type="button"
-        onClick={onCart}
-        aria-label={`Shopping bag, ${cartCount} items`}
-        className="store-bottom-nav-item relative"
-      >
-        <StoreIcon name="bag" size={19} />
-        <span>Bag</span>
-        {cartCount ? <NavCount count={cartCount} /> : null}
-      </button>
+      {onWishlist ? (
+        <button
+          type="button"
+          onClick={onWishlist}
+          aria-label={`Saved items, ${wishlistCount}`}
+          aria-pressed={showWishlistOnly}
+          className="store-bottom-nav-item relative"
+        >
+          <StoreIcon name="heart" size={19} />
+          <span>Wish</span>
+          {wishlistCount ? <NavCount count={wishlistCount} /> : null}
+        </button>
+      ) : (
+        <Link href="/shop/" aria-label={`Saved items, ${wishlistCount}`} className="store-bottom-nav-item relative">
+          <StoreIcon name="heart" size={19} />
+          <span>Wish</span>
+          {wishlistCount ? <NavCount count={wishlistCount} /> : null}
+        </Link>
+      )}
+      {onCart ? (
+        <button
+          type="button"
+          onClick={onCart}
+          aria-label={`Shopping bag, ${cartCount} items`}
+          className="store-bottom-nav-item relative"
+        >
+          <StoreIcon name="bag" size={19} />
+          <span>Bag</span>
+          {cartCount ? <NavCount count={cartCount} /> : null}
+        </button>
+      ) : (
+        <Link href="/shop/" aria-label={`Shopping bag, ${cartCount} items`} className="store-bottom-nav-item relative">
+          <StoreIcon name="bag" size={19} />
+          <span>Bag</span>
+          {cartCount ? <NavCount count={cartCount} /> : null}
+        </Link>
+      )}
       <Link href="/login/" className="store-bottom-nav-item">
         <StoreIcon name="user" size={19} />
         <span>Profile</span>

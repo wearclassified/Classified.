@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   BdFlagIcon,
@@ -632,7 +633,13 @@ export function LoginForm() {
           className={`${land} mb-6 text-center motion-safe:[animation-delay:40ms]`}
         >
         <div className="mb-6 leading-none">
-          <BrandLogo className="text-[2.25rem] tracking-tight text-zinc-900 dark:text-white" />
+          <Link
+            href="/"
+            aria-label="Classified home"
+            className="inline-flex items-center justify-center transition-opacity hover:opacity-85"
+          >
+            <BrandLogo className="text-[2.25rem] tracking-tight text-zinc-900 dark:text-white" />
+          </Link>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
           Back to the drop
@@ -799,7 +806,13 @@ export function LoginForm() {
                   ) : (
                     <span className="h-10 w-10 justify-self-start" aria-hidden="true" />
                   )}
-                  <BrandLogo className="justify-self-center text-[2.25rem] tracking-tight text-zinc-900 dark:text-zinc-100" />
+                  <Link
+                    href="/"
+                    aria-label="Classified home"
+                    className="inline-flex items-center justify-center justify-self-center transition-opacity hover:opacity-85"
+                  >
+                    <BrandLogo className="text-[2.25rem] tracking-tight text-zinc-900 dark:text-zinc-100" />
+                  </Link>
                   {signupStep === 1 ? (
                     <button
                       type="button"
