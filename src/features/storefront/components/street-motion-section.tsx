@@ -85,6 +85,64 @@ function formatCompactCount(count: number): string {
   return String(count);
 }
 
+function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    el.defaultMuted = true;
+    el.muted = true;
+    el.playsInline = true;
+
+    const tryPlay = () => {
+      el.muted = true;
+      const promise = el.play();
+      if (promise !== undefined) {
+        promise.catch(() => {
+          // Ignore autoplay restriction errors if browser blocks until interaction
+        });
+      }
+    };
+
+    tryPlay();
+    el.addEventListener("loadeddata", tryPlay);
+    el.addEventListener("canplay", tryPlay);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          tryPlay();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+
+    return () => {
+      el.removeEventListener("loadeddata", tryPlay);
+      el.removeEventListener("canplay", tryPlay);
+      observer.disconnect();
+    };
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      poster={poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      draggable={false}
+      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+    />
+  );
+}
+
 const syncedReels = (reelsData.reels as InstagramReel[]) ?? [];
 
 const activeSlides: MotionSlide[] =
@@ -245,17 +303,7 @@ export function StreetMotionSection() {
             const cardClass =
               "group relative aspect-[9/16] w-[42vw] shrink-0 overflow-hidden rounded-2xl border border-[#242424] bg-[#101010] sm:w-[220px] md:w-[245px] lg:w-[270px]";
             const media = slide.isVideo ? (
-              <video
-                src={slide.src}
-                poster={slide.poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                draggable={false}
-                className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-              />
+              <AutoPlayReelVideo src={slide.src} poster={slide.poster} />
             ) : (
               <Image
                 src={slide.src}
