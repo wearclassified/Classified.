@@ -87,6 +87,7 @@ function formatCompactCount(count: number): string {
 
 function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const visibleRef = useRef(false);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -97,26 +98,33 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
     el.playsInline = true;
 
     const tryPlay = () => {
+      if (!visibleRef.current) return;
       el.muted = true;
-      const promise = el.play();
-      if (promise !== undefined) {
-        promise.catch(() => {
-          // Ignore autoplay restriction errors if browser blocks until interaction
-        });
+      if (el.paused) {
+        const promise = el.play();
+        if (promise !== undefined) {
+          promise.catch(() => {
+            // Ignore autoplay restriction errors if browser blocks until interaction
+          });
+        }
       }
     };
 
-    tryPlay();
     el.addEventListener("loadeddata", tryPlay);
     el.addEventListener("canplay", tryPlay);
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
+        const isVisible = Boolean(entries[0]?.isIntersecting);
+        visibleRef.current = isVisible;
+        if (isVisible) {
+          if (el.preload !== "auto") el.preload = "auto";
           tryPlay();
+        } else if (!el.paused) {
+          el.pause();
         }
       },
-      { threshold: 0.05 },
+      { rootMargin: "240px" },
     );
     observer.observe(el);
 
@@ -136,7 +144,7 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
       muted
       loop
       playsInline
-      preload="auto"
+      preload="metadata"
       draggable={false}
       className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
     />
