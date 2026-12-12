@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { CategorySection } from "./category-section";
-import { FeaturedCollection } from "./featured-collection";
 import { HeroSection } from "./hero-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { SectionReveal } from "./section-reveal";
@@ -20,6 +19,9 @@ const EditorialShowcaseSection = dynamic(
     ssr: false,
     loading: () => <div className="h-[460px] bg-[#080808] sm:h-[580px]" aria-hidden="true" />,
   },
+);
+const StreetMotionSection = dynamic(() =>
+  import("./street-motion-section").then((m) => m.StreetMotionSection),
 );
 const BrandManifesto = dynamic(() =>
   import("./brand-manifesto").then((m) => m.BrandManifesto),
@@ -40,7 +42,6 @@ const QuickView = dynamic(() => import("./storefront-overlays").then((m) => m.Qu
 
 export function StorefrontHome() {
   const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
-  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -48,16 +49,8 @@ export function StorefrontHome() {
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const [announcement, setAnnouncement] = useState("");
 
-  const visibleProducts = useMemo(
-    () =>
-      showWishlistOnly
-        ? storeProducts.filter((product) => wishlist.has(product.id))
-        : storeProducts,
-    [showWishlistOnly, wishlist],
-  );
   const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
   const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
-  const categoryTitle = null;
 
   function openSearch() {
     setCartOpen(false);
@@ -118,12 +111,7 @@ export function StorefrontHome() {
   }
 
   function showSavedPieces() {
-    setShowWishlistOnly((current) => !current);
-    document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function showAllProducts() {
-    setShowWishlistOnly(false);
+    document.getElementById("latest-drops")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
@@ -157,15 +145,7 @@ export function StorefrontHome() {
         </SectionReveal>
         <EditorialShowcaseSection />
         <SectionReveal delayMs={40}>
-          <FeaturedCollection
-            products={visibleProducts}
-            wishlist={wishlist}
-            showWishlistOnly={showWishlistOnly}
-            categoryTitle={categoryTitle}
-            onWishlistToggle={toggleWishlist}
-            onQuickView={setQuickViewProduct}
-            onShowAll={showAllProducts}
-          />
+          <StreetMotionSection />
         </SectionReveal>
         <SectionReveal delayMs={40}>
           <BrandManifesto />
@@ -179,7 +159,6 @@ export function StorefrontHome() {
       </SectionReveal>
       <MobileBottomNav
         wishlistCount={wishlist.size}
-        showWishlistOnly={showWishlistOnly}
         cartCount={cartCount}
         onWishlist={showSavedPieces}
         onCart={openCart}

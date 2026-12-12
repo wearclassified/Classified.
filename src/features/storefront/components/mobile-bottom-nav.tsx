@@ -21,7 +21,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#292929] bg-[#080808]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-5 rounded-full border border-[#292929]/80 bg-[#080808]/80 px-2 shadow-lg backdrop-blur-md lg:hidden"
     >
       <Link href="/" className="store-bottom-nav-item">
         <StoreIcon name="home" size={19} />
