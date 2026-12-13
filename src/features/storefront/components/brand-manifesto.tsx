@@ -21,7 +21,7 @@ export function BrandManifesto() {
         <blockquote className="font-serif text-[clamp(1.35rem,3.8vw,2.4rem)] italic leading-tight text-white">
           “More than clothing — it’s a mindset.”
         </blockquote>
-        <p className="mt-4 max-w-2xl text-[8px] font-medium uppercase leading-5 tracking-[0.2em] text-zinc-200 sm:text-[9px] sm:tracking-[0.28em]">
+        <p className="mt-4 max-w-2xl text-[8px] font-medium uppercase leading-5 tracking-[0.2em] text-white sm:text-[9px] sm:tracking-[0.28em]">
           Classified. exists for the select few — a community that values individuality,
           <br className="hidden sm:block" /> discipline, and culture.
         </p>
