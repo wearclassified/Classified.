@@ -1114,3 +1114,96 @@ textarea:focus-visible {
 .store-search-trigger:focus-visible {
   outline: none;
 }
+
+/* Light mode storefront overrides when html does not have .dark */
+html:not(.dark) .storefront-shell,
+html:not(.dark) .storefront-shell footer,
+html:not(.dark) .storefront-shell #street-motion,
+html:not(.dark) .storefront-shell #editorial-lookbook {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+html:not(.dark) .storefront-shell [class*="bg-[#080808]"] {
+  background-color: #ffffff;
+}
+
+html:not(.dark) .storefront-shell [class*="bg-[#080808]/80"],
+html:not(.dark) .storefront-shell [class*="bg-[#080808]/95"] {
+  background-color: rgb(255 255 255 / 0.88);
+}
+
+html:not(.dark) .storefront-shell [class*="bg-[#101010]"],
+html:not(.dark) .storefront-shell [class*="bg-[#0d0d0d]"],
+html:not(.dark) .storefront-shell [class*="bg-[#121212]"],
+html:not(.dark) .storefront-shell [class*="bg-[#0c0c0c]"] {
+  background-color: #f4f4f5;
+}
+
+html:not(.dark) .storefront-shell [class*="border-[#292929]"],
+html:not(.dark) .storefront-shell [class*="border-[#1e1e1e]"],
+html:not(.dark) .storefront-shell [class*="border-[#242424]"],
+html:not(.dark) .storefront-shell [class*="border-[#262626]"],
+html:not(.dark) .storefront-shell [class*="border-[#333]"] {
+  border-color: #e4e4e7;
+}
+
+html:not(.dark) .storefront-shell :not(.store-hero):not(.store-category-card):not(.store-manifesto) > [class*="text-[#f5f5f5]"],
+html:not(.dark) .storefront-shell h1:not(.store-hero h1):not(.store-manifesto h1),
+html:not(.dark) .storefront-shell h2:not(.store-hero h2):not(.store-manifesto h2),
+html:not(.dark) .storefront-shell h3:not(.store-hero h3):not(.store-manifesto h3),
+html:not(.dark) .storefront-shell #street-motion-heading,
+html:not(.dark) .storefront-shell #latest-drops-heading {
+  color: #111111;
+}
+
+html:not(.dark) .storefront-shell #editorial-lookbook [data-wordmark-text] {
+  color: #111111;
+  -webkit-text-stroke-color: #111111;
+}
+
+html:not(.dark) .storefront-shell #editorial-lookbook p.text-white,
+html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-white"],
+html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-[#b3b3b3]"],
+html:not(.dark) .storefront-shell footer [class*="text-[#9b9b9b]"],
+html:not(.dark) .storefront-shell footer [class*="text-[#929292]"],
+html:not(.dark) .storefront-shell footer [class*="text-[#ededed]"] {
+  color: #27272a;
+}
+
+html:not(.dark) .storefront-shell .store-bottom-nav-item {
+  color: #18181b;
+}
+
+html:not(.dark) .storefront-shell .store-bottom-nav-item:hover,
+html:not(.dark) .storefront-shell .store-bottom-nav-item:focus-visible,
+html:not(.dark) .storefront-shell .store-bottom-nav-item:active {
+  color: #03bf93;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-search-pill {
+  border-color: rgb(228 228 231 / 0.9);
+  background-color: rgb(255 255 255 / 0.88);
+  color: #18181b;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link {
+  color: #3f3f46;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover {
+  color: #09090b;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .logo-white {
+  fill: #000000;
+}
+
+html:not(.dark) .storefront-shell footer .logo-white {
+  fill: #000000;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .logo-white {
+  fill: #ffffff;
+}
