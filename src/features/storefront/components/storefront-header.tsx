@@ -4,12 +4,17 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
 import { storeCategories, type StoreProduct } from "../data/catalog";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
 
 const SearchResultsDropdown = dynamic(
   () => import("./storefront-overlays").then((m) => m.SearchResultsDropdown),
+  { ssr: false },
+);
+const LoginForm = dynamic(
+  () => import("@/features/auth/components/login-form").then((m) => m.LoginForm),
   { ssr: false },
 );
 
@@ -46,6 +51,8 @@ export function StorefrontHeader({
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
   );
@@ -63,6 +70,28 @@ export function StorefrontHeader({
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const syncAuth = () => setIsLoggedIn(getIsLoggedIn());
+    syncAuth();
+    window.addEventListener(AUTH_CHANGE_EVENT, syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loginOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setLoginOpen(false);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [loginOpen]);
 
   const pillCardClass = isScrolled
     ? "border border-[#292929]/80 bg-[#080808]/80 shadow-lg backdrop-blur-md"
@@ -181,13 +210,28 @@ export function StorefrontHeader({
                 <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
                   <StoreIcon name="bag" />
                 </HeaderAction>
-                <Link
-                  href="/login/"
-                  aria-label="Account — log in"
-                  className="store-header-action"
-                >
-                  <StoreIcon name="user" />
-                </Link>
+                {isLoggedIn ? (
+                  <Link
+                    href="/login/"
+                    aria-label="Account — profile"
+                    className="store-header-action"
+                  >
+                    <StoreIcon name="user" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label="Account — log in"
+                    onClick={() => {
+                      setShopOpen(false);
+                      onSearchCloseRef.current();
+                      setLoginOpen(true);
+                    }}
+                    className="store-header-action"
+                  >
+                    <StoreIcon name="user" />
+                  </button>
+                )}
               </div>
             </div>
           </header>
@@ -219,6 +263,32 @@ export function StorefrontHeader({
           </header>
         </div>
       </div>
+
+      {loginOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in to Classified"
+          className="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md lg:flex"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setLoginOpen(false);
+            }
+          }}
+        >
+          <div className="relative w-full max-w-md">
+            <button
+              type="button"
+              aria-label="Close login dialog"
+              onClick={() => setLoginOpen(false)}
+              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#141414]/90 text-zinc-300 transition-colors hover:border-[#03bf93] hover:text-white"
+            >
+              <StoreIcon name="close" size={16} />
+            </button>
+            <LoginForm onLoginSuccess={() => setLoginOpen(false)} />
+          </div>
+        </div>
+      ) : null}
 
       {mobileMenuOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden">

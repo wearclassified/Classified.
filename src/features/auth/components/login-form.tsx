@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { setLoggedIn } from "@/features/auth/auth-session";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   BdFlagIcon,
@@ -238,7 +239,7 @@ const fieldTooltips: Record<string, string> = {
   "signup-confirm-password": "Confirm your password",
 };
 
-export function LoginForm() {
+export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = {}) {
   const [showPassword, setShowPassword] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [signupStep, setSignupStep] = useState<1 | 2>(1);
@@ -627,7 +628,16 @@ export function LoginForm() {
 
   return (
     <>
-      <form onKeyDown={handleFormKeyDown} suppressHydrationWarning className="login-form w-full min-w-0 max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-900/5 transition-shadow duration-300 ease-out motion-safe:animate-[cb-modal-in_0.48s_cubic-bezier(0.16,1,0.3,1)_both] motion-reduce:animate-none dark:border-white/5 dark:bg-[#0A0A0A] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] dark:ring-0 sm:p-8 relative">
+      <form
+        onKeyDown={handleFormKeyDown}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setLoggedIn(true);
+          onLoginSuccess?.();
+        }}
+        suppressHydrationWarning
+        className="login-form w-full min-w-0 max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-900/5 transition-shadow duration-300 ease-out motion-safe:animate-[cb-modal-in_0.48s_cubic-bezier(0.16,1,0.3,1)_both] motion-reduce:animate-none dark:border-white/5 dark:bg-[#0A0A0A] dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)] dark:ring-0 sm:p-8 relative"
+      >
         <div
           suppressHydrationWarning
           className={`${land} mb-6 text-center motion-safe:[animation-delay:40ms]`}
