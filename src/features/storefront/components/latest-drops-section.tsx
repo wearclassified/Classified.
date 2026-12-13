@@ -174,7 +174,7 @@ export function LatestDropsSection({
                   </Link>
 
                   {badgeLabel ? (
-                    <span className="pointer-events-none absolute left-2 top-2 rounded-md border border-white/15 bg-[#080808]/85 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-[#f5f5f5] backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9px]">
+                    <span className="pointer-events-none absolute left-2 top-2 rounded-md border border-white/15 bg-[#080808]/85 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9px]">
                       {badgeLabel}
                     </span>
                   ) : null}
