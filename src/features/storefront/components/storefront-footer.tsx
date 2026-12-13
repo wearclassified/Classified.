@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeSwitcher } from "./theme-switcher";
 
 const footerLinks = [
   {
@@ -79,6 +80,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
             <Link href="/privacy/" className="hover:text-white">Privacy</Link>
             <Link href="/terms/" className="hover:text-white">Terms</Link>
           </nav>
+          <ThemeSwitcher />
           <p>Preview experience · Prices shown in BDT</p>
         </div>
       </div>
