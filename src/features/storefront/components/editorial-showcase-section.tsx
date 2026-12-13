@@ -20,6 +20,7 @@ type EditorialLookCard = {
   subtitle: string;
   href: string;
   image: string;
+  lightImage: string;
   imageAlt: string;
   popOut?: boolean;
   enterStart: number;
@@ -37,6 +38,7 @@ const editorialLookCards: EditorialLookCard[] = [
     subtitle: "460 GSM Fleece",
     href: "/product/signature-hoodie/",
     image: "/images/editorial-look-1.webp",
+    lightImage: "/images/editorial-look-1-light.webp",
     imageAlt: "Classified Signature Hoodie black heavyweight fleece studio lookbook",
     popOut: true,
     enterStart: 0.0,
@@ -52,6 +54,7 @@ const editorialLookCards: EditorialLookCard[] = [
     subtitle: "280 GSM Cotton",
     href: "/product/core-oversized-tee/",
     image: "/images/editorial-look-2.webp",
+    lightImage: "/images/editorial-look-2-light.webp",
     imageAlt: "Classified Core Oversized Tee with black wide-leg trousers studio lookbook",
     enterStart: 0.08,
     enterEnd: 0.92,
@@ -66,6 +69,7 @@ const editorialLookCards: EditorialLookCard[] = [
     subtitle: "Drop 01 · Soon",
     href: "/product/utility-cargo-pant/",
     image: "/images/editorial-look-3.webp",
+    lightImage: "/images/editorial-look-3-light.webp",
     imageAlt: "Classified heavyweight black hoodie and tactical utility cargo pant lookbook",
     enterStart: 0.16,
     enterEnd: 1.0,
@@ -414,7 +418,16 @@ export function EditorialShowcaseSection() {
                         decoding="async"
                         unoptimized
                         sizes="(max-width: 767px) 46vw, 540px"
-                        className="scale-[1.04] object-contain object-bottom"
+                        className="hidden scale-[1.04] object-contain object-bottom dark:block"
+                      />
+                      <Image
+                        src={selectedCard.lightImage}
+                        alt={selectedCard.imageAlt}
+                        fill
+                        decoding="async"
+                        unoptimized
+                        sizes="(max-width: 767px) 46vw, 540px"
+                        className="scale-[1.04] object-contain object-bottom dark:hidden"
                       />
                     </div>
                   </div>
@@ -579,7 +592,17 @@ export function EditorialShowcaseSection() {
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className="scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none"
+                          className="hidden scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:block"
+                        />
+                        <Image
+                          src={card.lightImage}
+                          alt={card.imageAlt}
+                          fill
+                          loading="lazy"
+                          decoding="async"
+                          unoptimized
+                          sizes="(max-width: 767px) 32vw, 18vw"
+                          className="scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:hidden"
                         />
                       </div>
                     </div>
@@ -643,7 +666,19 @@ export function EditorialShowcaseSection() {
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none ${
+                          className={`hidden object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:block ${
+                            isActive ? "scale-[1.10]" : "scale-[1.03]"
+                          }`}
+                        />
+                        <Image
+                          src={card.lightImage}
+                          alt=""
+                          fill
+                          loading="lazy"
+                          decoding="async"
+                          unoptimized
+                          sizes="(max-width: 767px) 32vw, 18vw"
+                          className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:hidden ${
                             isActive ? "scale-[1.10]" : "scale-[1.03]"
                           }`}
                         />
