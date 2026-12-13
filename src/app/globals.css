@@ -1124,8 +1124,7 @@ html:not(.dark) .storefront-shell #editorial-lookbook {
   color: #111111;
 }
 
-html:not(.dark) .storefront-shell [class*="bg-[#080808]"],
-html:not(.dark) .storefront-shell [class*="bg-[#0e0e0e]"] {
+html:not(.dark) .storefront-shell [class*="bg-[#080808]"] {
   background-color: #ffffff;
 }
 
@@ -1142,9 +1141,7 @@ html:not(.dark) .storefront-shell [class*="bg-[#080808]/85"] {
 html:not(.dark) .storefront-shell [class*="bg-[#101010]"],
 html:not(.dark) .storefront-shell [class*="bg-[#0d0d0d]"],
 html:not(.dark) .storefront-shell [class*="bg-[#121212]"],
-html:not(.dark) .storefront-shell [class*="bg-[#0c0c0c]"],
-html:not(.dark) .storefront-shell [class*="bg-[#141414]"],
-html:not(.dark) .storefront-shell [class*="bg-[#161616]"] {
+html:not(.dark) .storefront-shell [class*="bg-[#0c0c0c]"] {
   background-color: #f4f4f5;
 }
 
@@ -1156,37 +1153,18 @@ html:not(.dark) .storefront-shell [class*="border-[#333]"] {
   border-color: #e4e4e7;
 }
 
-html:not(.dark) .storefront-shell #latest-drops article {
-  background-color: #ffffff;
-  border-color: #e4e4e7;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
-}
-
-html:not(.dark) .storefront-shell #latest-drops article h3,
-html:not(.dark) .storefront-shell #latest-drops article a,
-html:not(.dark) .storefront-shell #latest-drops article button:not([aria-pressed]) {
-  color: #111111;
-}
-
-html:not(.dark) .storefront-shell #latest-drops article p,
-html:not(.dark) .storefront-shell #latest-drops article [class*="text-[#9a9a9a]"],
-html:not(.dark) .storefront-shell #latest-drops article [class*="text-[#a3a3a3]"],
-html:not(.dark) .storefront-shell #latest-drops article [class*="text-[#8f8f8f]"] {
-  color: #52525b;
-}
-
 html:not(.dark) .storefront-shell :not(.store-hero):not(.store-category-card):not(.store-manifesto) > [class*="text-[#f5f5f5]"],
 html:not(.dark) .storefront-shell h1:not(.store-hero h1):not(.store-manifesto h1),
 html:not(.dark) .storefront-shell h2:not(.store-hero h2):not(.store-manifesto h2),
 html:not(.dark) .storefront-shell h3:not(.store-hero h3):not(.store-manifesto h3),
 html:not(.dark) .storefront-shell #street-motion-heading,
 html:not(.dark) .storefront-shell #latest-drops-heading {
-  color: #111111;
+  color: #000000;
 }
 
 html:not(.dark) .storefront-shell #editorial-lookbook [data-wordmark-text] {
-  color: #03bf93;
-  -webkit-text-stroke-color: #03bf93;
+  color: #000000;
+  -webkit-text-stroke-color: #000000;
 }
 
 html:not(.dark) .storefront-shell #editorial-lookbook p.text-white,
@@ -1195,7 +1173,7 @@ html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-[#b3b3b3]"],
 html:not(.dark) .storefront-shell footer [class*="text-[#9b9b9b]"],
 html:not(.dark) .storefront-shell footer [class*="text-[#929292]"],
 html:not(.dark) .storefront-shell footer [class*="text-[#ededed]"] {
-  color: #27272a;
+  color: #000000;
 }
 
 html:not(.dark) .storefront-shell .store-bottom-nav-item {

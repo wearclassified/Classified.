@@ -151,11 +151,11 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#0e0e0e] transition-colors duration-300 sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
+              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-colors duration-300 dark:border-[#262626] dark:bg-[#0e0e0e] dark:shadow-none sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#161616]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-zinc-100 dark:bg-[#161616]">
                   <Link href={`/product/${product.id}/`} className="relative block h-full w-full">
                     <Image
                       src={product.image}
@@ -204,30 +204,30 @@ export function LatestDropsSection({
                 href={`/product/${product.id}/`}
                 className="flex flex-1 flex-col px-2.5 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5 sm:pt-3"
               >
-                <h3 className="truncate text-[11px] font-extrabold uppercase tracking-[0.04em] text-[#f5f5f5] sm:text-xs">
+                <h3 className="truncate text-[11px] font-extrabold uppercase tracking-[0.04em] text-zinc-900 dark:text-[#f5f5f5] sm:text-xs">
                   {product.name}
                 </h3>
-                <p className="mt-0.5 truncate text-[10px] text-[#8f8f8f] sm:text-[11px]">
+                <p className="mt-0.5 truncate text-[10px] text-zinc-600 dark:text-[#8f8f8f] sm:text-[11px]">
                   {product.categoryLabel ?? product.tagline ?? "Streetwear Essential"}
                 </p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                   {product.comingSoon ? (
                     <>
-                      <span className="text-xs font-bold text-[#d4d4d4] sm:text-sm">
+                      <span className="text-xs font-bold text-zinc-700 dark:text-[#d4d4d4] sm:text-sm">
                         Coming Soon
                       </span>
-                      <span className="rounded-md border border-[#333] bg-[#161616] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-[#9a9a9a] sm:text-[9px]">
+                      <span className="rounded-md border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#333] dark:bg-[#161616] dark:text-[#9a9a9a] sm:text-[9px]">
                         Drop 01
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="text-xs font-bold tracking-tight text-white sm:text-sm">
+                      <span className="text-xs font-bold tracking-tight text-zinc-900 dark:text-white sm:text-sm">
                         {formatBDT(product.price ?? 0)}
                       </span>
                       {product.originalPrice ? (
-                        <span className="text-[10px] text-[#737373] line-through sm:text-xs">
+                        <span className="text-[10px] text-zinc-500 line-through dark:text-[#737373] sm:text-xs">
                           {formatBDT(product.originalPrice)}
                         </span>
                       ) : null}
@@ -242,11 +242,11 @@ export function LatestDropsSection({
               </Link>
 
               {/* Full-Width Bottom Action */}
-              <div className="border-t border-[#262626]">
+              <div className="border-t border-zinc-200 dark:border-[#262626]">
                 {product.comingSoon ? (
                   <Link
                     href={`/product/${product.id}/`}
-                    className="flex min-h-10 w-full items-center justify-center text-[10px] font-bold uppercase tracking-[0.14em] text-[#a3a3a3] transition-colors hover:bg-white/5 hover:text-white sm:min-h-11 sm:text-[11px]"
+                    className="flex min-h-10 w-full items-center justify-center text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-[#a3a3a3] dark:hover:bg-white/5 dark:hover:text-white sm:min-h-11 sm:text-[11px]"
                   >
                     Coming Soon
                   </Link>
@@ -254,7 +254,7 @@ export function LatestDropsSection({
                   <button
                     type="button"
                     onClick={() => onAddToCart(product, "M")}
-                    className="flex min-h-10 w-full items-center justify-center text-[10px] font-bold uppercase tracking-[0.14em] text-[#f5f5f5] transition-colors hover:bg-[#f5f5f5] hover:text-[#080808] sm:min-h-11 sm:text-[11px]"
+                    className="flex min-h-10 w-full cursor-pointer items-center justify-center text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-900 transition-colors hover:bg-[#03bf93] hover:text-[#051410] dark:text-[#f5f5f5] dark:hover:bg-[#f5f5f5] dark:hover:text-[#080808] sm:min-h-11 sm:text-[11px]"
                   >
                     Add to Cart
                   </button>
@@ -268,7 +268,7 @@ export function LatestDropsSection({
       <div className="mt-7 flex justify-center sm:mt-9">
         <Link
           href="/shop/"
-          className="relative inline-block pb-1.5 pt-1.5 text-xs font-medium uppercase tracking-[0.22em] text-[#f5f5f5] transition-colors duration-300 ease-out after:absolute after:bottom-0 after:left-1/2 after:h-[1.5px] after:w-full after:-translate-x-1/2 after:origin-center after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-300 after:ease-out hover:text-[#03bf93] hover:after:scale-x-100 focus-visible:text-[#03bf93] focus-visible:after:scale-x-100 active:after:scale-x-100 motion-reduce:after:transition-none sm:text-[13px]"
+          className="relative inline-block pb-1.5 pt-1.5 text-xs font-medium uppercase tracking-[0.22em] text-zinc-900 transition-colors duration-300 ease-out after:absolute after:bottom-0 after:left-1/2 after:h-[1.5px] after:w-full after:-translate-x-1/2 after:origin-center after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-300 after:ease-out hover:text-[#03bf93] hover:after:scale-x-100 focus-visible:text-[#03bf93] focus-visible:after:scale-x-100 active:after:scale-x-100 motion-reduce:after:transition-none dark:text-[#f5f5f5] sm:text-[13px]"
         >
           View All Items
         </Link>
