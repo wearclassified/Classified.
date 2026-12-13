@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { SiteFooter } from "@/components/site-footer";
 import ThemeInitializer from "@/components/theme-initializer";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -55,7 +54,6 @@ export default function RootLayout({
         <ThemeInitializer />
         <div suppressHydrationWarning className="flex min-h-dvh min-w-0 flex-col bg-white text-zinc-900 transition-colors duration-500 ease-out motion-reduce:transition-none dark:bg-black dark:text-zinc-100">
           <div suppressHydrationWarning className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-          <SiteFooter />
         </div>
       </body>
     </html>
