@@ -1212,3 +1212,10 @@ html:not(.dark) .storefront-shell footer .logo-white {
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .logo-white {
   fill: #ffffff;
 }
+
+html:not(.dark) .storefront-shell .card-green-hover:hover,
+html:not(.dark) .storefront-shell .card-green-hover:active,
+html:not(.dark) .storefront-shell .group:hover .group-card-green-hover,
+html:not(.dark) .storefront-shell .group:active .group-card-green-hover {
+  border-color: rgba(3, 191, 147, 0.85);
+}
