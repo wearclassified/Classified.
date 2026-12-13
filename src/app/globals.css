@@ -1117,7 +1117,6 @@ textarea:focus-visible {
 
 /* Light mode storefront overrides when html does not have .dark */
 html:not(.dark) .storefront-shell,
-html:not(.dark) .storefront-shell footer,
 html:not(.dark) .storefront-shell #street-motion,
 html:not(.dark) .storefront-shell #editorial-lookbook {
   background-color: #ffffff;
@@ -1169,11 +1168,31 @@ html:not(.dark) .storefront-shell #editorial-lookbook [data-wordmark-text] {
 
 html:not(.dark) .storefront-shell #editorial-lookbook p.text-white,
 html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-white"],
-html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-[#b3b3b3]"],
-html:not(.dark) .storefront-shell footer [class*="text-[#9b9b9b]"],
-html:not(.dark) .storefront-shell footer [class*="text-[#929292]"],
-html:not(.dark) .storefront-shell footer [class*="text-[#ededed]"] {
+html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-[#b3b3b3]"] {
   color: #000000;
+}
+
+/* Reversed footer: dark in light mode, white in dark mode */
+html:not(.dark) .storefront-shell footer.store-footer {
+  background-color: #080808;
+  border-color: #292929;
+  color: #f5f5f5;
+}
+
+html:not(.dark) .storefront-shell footer.store-footer h2 {
+  color: #ededed;
+}
+
+html:not(.dark) .storefront-shell footer.store-footer [class*="border-[#292929]"] {
+  border-color: #292929;
+}
+
+html:not(.dark) .storefront-shell footer.store-footer .logo-white {
+  fill: #ffffff;
+}
+
+html.dark .storefront-shell footer.store-footer .logo-white {
+  fill: #000000;
 }
 
 html:not(.dark) .storefront-shell .store-bottom-nav-item {
@@ -1202,10 +1221,6 @@ html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav
 }
 
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .logo-white {
-  fill: #000000;
-}
-
-html:not(.dark) .storefront-shell footer .logo-white {
   fill: #000000;
 }
 

@@ -34,22 +34,22 @@ const footerLinks = [
 export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBottomNav?: boolean }) {
   return (
     <footer
-      className={`border-t border-[#292929] bg-[#080808] ${
+      className={`store-footer border-t border-[#292929] bg-[#080808] text-[#f5f5f5] dark:border-zinc-200 dark:bg-white dark:text-black ${
         hasMobileBottomNav ? "pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-0"
       }`}
     >
       <div className="store-container grid grid-cols-2 gap-x-6 gap-y-8 py-8 sm:grid-cols-3 sm:gap-8 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
           <Link href="/" aria-label="Classified home" className="inline-flex w-fit items-center leading-none">
-            <BrandLogo className="text-2xl text-[#f5f5f5]" />
+            <BrandLogo className="text-2xl text-[#f5f5f5] dark:text-black" />
           </Link>
-          <p className="mt-3 max-w-xs text-xs leading-5 text-[#929292]">
+          <p className="mt-3 max-w-xs text-xs leading-5 text-[#929292] dark:text-zinc-600">
             Independent style. Intentional design. Built for those who move different.
           </p>
         </div>
         {footerLinks.map((group, index) => (
           <div key={group.title} className={index === 2 ? "col-span-2 sm:col-span-1" : ""}>
-            <h2 className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#ededed]">
+            <h2 className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#ededed] dark:text-black">
               {group.title}
             </h2>
             <ul
@@ -63,7 +63,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-xs text-[#9b9b9b] transition-colors hover:text-white"
+                    className="inline-flex min-h-8 items-center text-xs text-[#9b9b9b] transition-colors hover:text-white dark:text-zinc-600 dark:hover:text-black"
                   >
                     {link.label}
                   </Link>
@@ -73,12 +73,12 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
           </div>
         ))}
       </div>
-      <div className="border-t border-[#292929]">
-        <div className="store-container flex flex-col items-center gap-2.5 py-5 text-center text-[9px] uppercase tracking-[0.12em] text-[#777] sm:flex-row sm:items-center sm:justify-between sm:py-4 sm:text-left">
+      <div className="border-t border-[#292929] dark:border-zinc-200">
+        <div className="store-container flex flex-col items-center gap-2.5 py-5 text-center text-[9px] uppercase tracking-[0.12em] text-[#9b9b9b] dark:text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:py-4 sm:text-left">
           <p>© {new Date().getFullYear()} Classified. All rights reserved.</p>
           <nav aria-label="Legal links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <Link href="/privacy/" className="hover:text-white">Privacy</Link>
-            <Link href="/terms/" className="hover:text-white">Terms</Link>
+            <Link href="/privacy/" className="hover:text-white dark:hover:text-black">Privacy</Link>
+            <Link href="/terms/" className="hover:text-white dark:hover:text-black">Terms</Link>
           </nav>
           <ThemeSwitcher />
           <p>Preview experience · Prices shown in BDT</p>
