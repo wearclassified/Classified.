@@ -178,6 +178,9 @@ export function StorefrontHeader({
                   onClose={onSearchClose}
                   onQuickView={onQuickView}
                 />
+                <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
+                  <StoreIcon name="bag" />
+                </HeaderAction>
                 <Link
                   href="/login/"
                   aria-label="Account — log in"
@@ -185,9 +188,6 @@ export function StorefrontHeader({
                 >
                   <StoreIcon name="user" />
                 </Link>
-                <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
-                  <StoreIcon name="bag" />
-                </HeaderAction>
               </div>
             </div>
           </header>
