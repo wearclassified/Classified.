@@ -1187,11 +1187,17 @@ html:not(.dark) .storefront-shell footer.store-footer [class*="border-[#292929]"
   border-color: #292929;
 }
 
+html:not(.dark) .storefront-shell footer.store-footer a[aria-label="Classified home"],
+html:not(.dark) .storefront-shell footer.store-footer a[aria-label="Classified home"] > span,
 html:not(.dark) .storefront-shell footer.store-footer .logo-white {
+  color: #ffffff;
   fill: #ffffff;
 }
 
+html.dark .storefront-shell footer.store-footer a[aria-label="Classified home"],
+html.dark .storefront-shell footer.store-footer a[aria-label="Classified home"] > span,
 html.dark .storefront-shell footer.store-footer .logo-white {
+  color: #000000;
   fill: #000000;
 }
 
@@ -1220,11 +1226,17 @@ html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav
   color: #09090b;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"],
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"] > span,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .logo-white {
+  color: #000000;
   fill: #000000;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] a[aria-label="Classified home"],
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] a[aria-label="Classified home"] > span,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .logo-white {
+  color: #ffffff;
   fill: #ffffff;
 }
 
