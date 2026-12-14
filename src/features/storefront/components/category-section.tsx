@@ -122,7 +122,7 @@ export function EditorialShowcaseGrid({
     <section
       id={id}
       aria-label={ariaLabel}
-      className={`mx-auto w-full max-w-[1600px] px-2 sm:px-6 lg:px-16 ${className}`}
+      className={`mx-auto w-full px-2 sm:px-6 lg:px-16 ${className}`}
     >
       <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>
     </section>

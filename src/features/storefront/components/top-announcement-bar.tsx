@@ -184,7 +184,7 @@ export function TopAnnouncementBar() {
     >
       <div
         key={`bar-cycle-${reappearCycle}`}
-        className={`relative mx-auto flex h-[34px] max-w-[1600px] items-center justify-center overflow-hidden pl-3 pr-9 text-center sm:px-12 ${
+        className={`relative mx-auto flex h-[34px] w-full items-center justify-center overflow-hidden pl-3 pr-9 text-center sm:px-12 ${
           phase === "visible" ? "top-bar-land" : "top-bar-slide-up"
         }`}
       >

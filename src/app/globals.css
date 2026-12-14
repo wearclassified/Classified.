@@ -190,7 +190,6 @@ nextjs-portal {
 
 .store-container {
   width: 100%;
-  max-width: 1600px;
   margin-inline: auto;
   padding-inline: 1rem;
 }
@@ -1180,7 +1179,7 @@ html:not(.dark) .storefront-shell footer.store-footer {
 }
 
 html:not(.dark) .storefront-shell footer.store-footer h2 {
-  color: #ededed;
+  color: #ededed !important;
 }
 
 html:not(.dark) .storefront-shell footer.store-footer [class*="border-[#292929]"] {
@@ -1211,33 +1210,121 @@ html:not(.dark) .storefront-shell .store-bottom-nav-item:active {
   color: #03bf93;
 }
 
+/* Light Mode — Scrolled: Black cards with White text & icons */
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-search-pill {
-  border-color: rgb(228 228 231 / 0.9);
-  background-color: rgb(255 255 255 / 0.88);
-  color: #18181b;
+  border-color: rgb(41 41 41 / 0.85);
+  background-color: rgb(8 8 8 / 0.95);
+  color: #ffffff;
 }
 
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link {
-  color: #3f3f46;
+  color: #e4e4e7;
 }
 
-html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover {
-  color: #09090b;
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link::before,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action::before {
+  background-color: rgb(255 255 255 / 0.14);
+  backdrop-filter: none;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:focus-visible,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action:hover,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action:focus-visible {
+  color: #ffffff;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-search-trigger:hover .store-search-pill,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-search-trigger[data-open="true"] .store-search-pill {
+  border-color: rgb(255 255 255 / 0.28);
+  background-color: #18181b;
+  color: #ffffff;
 }
 
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"],
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"] > span,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .logo-white {
+  color: #ffffff;
+  fill: #ffffff;
+}
+
+/* Light Mode — Top (unscrolled): Transparent over light hero with Black text & Black hover pills */
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-search-pill {
+  border-color: transparent;
+  background-color: transparent;
   color: #000000;
-  fill: #000000;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link {
+  color: #000000;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link::before,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action::before {
+  background-color: #000000;
+  backdrop-filter: none;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link:hover,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link:focus-visible,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action:hover,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action:focus-visible {
+  color: #ffffff;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-search-trigger:hover .store-search-pill,
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-search-trigger[data-open="true"] .store-search-pill {
+  border-color: #000000;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] a[aria-label="Classified home"],
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] a[aria-label="Classified home"] > span,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .logo-white {
+  color: #000000;
+  fill: #000000;
+}
+
+/* Dark Mode — Scrolled: White cards with Black text & icons */
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-search-pill {
+  border-color: rgb(228 228 231 / 0.9);
+  background-color: rgb(255 255 255 / 0.95);
+  color: #000000;
+}
+
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link {
+  color: #000000;
+}
+
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link::before,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action::before {
+  background-color: #000000;
+  backdrop-filter: none;
+}
+
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:focus-visible,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action:hover,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action:focus-visible {
   color: #ffffff;
-  fill: #ffffff;
+}
+
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-search-trigger:hover .store-search-pill,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-search-trigger[data-open="true"] .store-search-pill {
+  border-color: #000000;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html.dark .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"],
+html.dark .storefront-shell .store-header[data-scrolled="true"] a[aria-label="Classified home"] > span,
+html.dark .storefront-shell .store-header[data-scrolled="true"] .logo-white {
+  color: #000000;
+  fill: #000000;
 }
 
 html:not(.dark) .storefront-shell .card-green-hover:hover,

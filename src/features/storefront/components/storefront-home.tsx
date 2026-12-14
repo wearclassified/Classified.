@@ -132,7 +132,7 @@ export function StorefrontHome() {
       />
       <main className="pb-16 lg:pb-0">
         <HeroSection />
-        <SectionReveal delayMs={80}>
+        <SectionReveal delayMs={80} className="pt-4 sm:pt-6">
           <CategorySection />
         </SectionReveal>
         <SectionReveal delayMs={40}>

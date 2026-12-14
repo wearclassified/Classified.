@@ -8,14 +8,15 @@ const binggoWood = localFont({
 
 type BrandLogoProps = {
   className?: string;
+  showMark?: boolean;
 };
 
-export function BrandLogo({ className }: BrandLogoProps) {
+export function BrandLogo({ className, showMark = true }: BrandLogoProps) {
   return (
     <span
       className={`inline-flex items-center gap-2 leading-none ${binggoWood.className} ${className ?? ""}`}
     >
-      <BrandMark className="h-[1.05em] w-auto shrink-0 translate-y-[0.02em]" />
+      {showMark && <BrandMark className="h-[1.05em] w-auto shrink-0 translate-y-[0.02em]" />}
       <span className="inline-block translate-y-[0.09em] leading-none text-inherit">Classified.</span>
     </span>
   );

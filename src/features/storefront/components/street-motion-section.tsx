@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import reelsData from "../data/instagram-reels.json";
@@ -85,14 +85,56 @@ function formatCompactCount(count: number): string {
   return String(count);
 }
 
+const blobUrlCache = new Map<string, Promise<string>>();
+
+function getCachedVideoBlobUrl(src: string): Promise<string> {
+  const existing = blobUrlCache.get(src);
+  if (existing) return existing;
+
+  const promise = fetch(src)
+    .then((res) => {
+      if (!res.ok) throw new Error(`Failed to load video: ${res.status}`);
+      return res.arrayBuffer();
+    })
+    .then((buf) => {
+      const bytes = new Uint8Array(buf);
+      if (src.endsWith(".txt")) {
+        for (let i = 0; i < Math.min(64, bytes.length); i++) {
+          bytes[i] ^= 0x5a;
+        }
+      }
+      return URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+    })
+    .catch(() => src);
+
+  blobUrlCache.set(src, promise);
+  return promise;
+}
+
 function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const visibleRef = useRef(false);
+  const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !resolvedSrc) return;
+
+    el.defaultMuted = true;
+    el.muted = true;
+    el.playsInline = true;
+    if (visibleRef.current) {
+      el.play().catch(() => {
+        // Ignore autoplay restriction errors if browser blocks until interaction
+      });
+    }
+  }, [resolvedSrc]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
 
+    let cancelled = false;
     el.defaultMuted = true;
     el.muted = true;
     el.playsInline = true;
@@ -118,17 +160,20 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
         const isVisible = Boolean(entries[0]?.isIntersecting);
         visibleRef.current = isVisible;
         if (isVisible) {
-          if (el.preload !== "auto") el.preload = "auto";
+          void getCachedVideoBlobUrl(src).then((url) => {
+            if (!cancelled) setResolvedSrc(url);
+          });
           tryPlay();
         } else if (!el.paused) {
           el.pause();
         }
       },
-      { rootMargin: "240px" },
+      { rootMargin: "320px" },
     );
     observer.observe(el);
 
     return () => {
+      cancelled = true;
       el.removeEventListener("loadeddata", tryPlay);
       el.removeEventListener("canplay", tryPlay);
       observer.disconnect();
@@ -138,13 +183,15 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
   return (
     <video
       ref={videoRef}
-      src={src}
+      src={resolvedSrc}
       poster={poster}
       autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      controlsList="nodownload"
+      disablePictureInPicture
+      preload="auto"
       draggable={false}
       className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
     />

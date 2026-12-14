@@ -27,6 +27,14 @@ export function LatestDropsSection({
   const trackRef = useRef<HTMLDivElement>(null);
   const currency = useCurrency();
 
+  const scrollTrack = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const firstCard = track.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : track.clientWidth * 0.5;
+    track.scrollBy({ left: direction * step * 2, behavior: "smooth" });
+  };
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -134,16 +142,41 @@ export function LatestDropsSection({
 
   return (
     <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip pb-4 pt-7 sm:pb-6 sm:pt-10">
-      <h2
-        id="latest-drops-heading"
-        className="mb-5 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-7 sm:text-2xl lg:text-[1.75rem]"
-      >
-        Latest <span className="text-[#03bf93]">Drops</span>
-      </h2>
+      <div className="relative mb-5 flex items-center justify-center sm:mb-7">
+        <h2
+          id="latest-drops-heading"
+          className="text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:text-2xl lg:text-[1.75rem]"
+        >
+          Latest <span className="text-[#03bf93]">Drops</span>
+        </h2>
+
+        <div className="absolute right-0 hidden items-center gap-2 lg:flex">
+          <button
+            type="button"
+            onClick={() => scrollTrack(-1)}
+            aria-label="Scroll latest drops left"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 transition-colors hover:border-[#03bf93] hover:text-[#03bf93] dark:border-[#262626] dark:bg-[#121212] dark:text-zinc-200"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollTrack(1)}
+            aria-label="Scroll latest drops right"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 transition-colors hover:border-[#03bf93] hover:text-[#03bf93] dark:border-[#262626] dark:bg-[#121212] dark:text-zinc-200"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
       <div
         ref={trackRef}
-        className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0"
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:gap-5 lg:px-0"
       >
         {products.map((product) => {
           const isWishlisted = wishlist.has(product.id);
@@ -153,7 +186,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-colors duration-300 dark:border-[#262626] dark:bg-[#0e0e0e] dark:shadow-none sm:w-[36vw] md:w-[29vw] lg:w-auto lg:min-w-0 lg:max-w-none lg:shrink"
+              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-colors duration-300 dark:border-[#262626] dark:bg-[#0e0e0e] dark:shadow-none sm:w-[36vw] md:w-[29vw] lg:w-[calc((100%-3.75rem)/4)] lg:min-w-0 lg:max-w-none"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">

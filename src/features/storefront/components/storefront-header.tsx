@@ -94,7 +94,7 @@ export function StorefrontHeader({
   }, [loginOpen]);
 
   const pillCardClass = isScrolled
-    ? "border border-[#292929]/80 bg-[#080808]/80 shadow-lg backdrop-blur-md"
+    ? "border border-[#292929]/80 bg-[#080808]/95 shadow-lg backdrop-blur-md dark:border-zinc-200/90 dark:bg-white/95"
     : "border border-transparent bg-transparent shadow-none";
 
   useEffect(() => {
@@ -151,13 +151,13 @@ export function StorefrontHeader({
             data-scrolled={isScrolled ? "true" : "false"}
             className="store-header pointer-events-none relative z-30 hidden h-[72px] lg:block"
           >
-            <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-8 xl:px-16">
+            <div className="mx-auto grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-8 xl:px-16">
               <Link
                 href="/"
                 aria-label="Classified home"
                 className={`pointer-events-auto inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-all duration-300 ${pillCardClass}`}
               >
-                <BrandLogo className="text-[1.65rem] tracking-tight text-[#f5f5f5]" />
+                <BrandLogo showMark={false} className="text-[1.65rem] tracking-tight text-[#f5f5f5]" />
               </Link>
 
               <nav
@@ -245,7 +245,7 @@ export function StorefrontHeader({
               aria-label="Classified home"
               className={`store-mobile-logo pointer-events-auto inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-all duration-300 ${pillCardClass}`}
             >
-              <BrandLogo className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
+              <BrandLogo showMark={false} className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>
             <div className="pointer-events-auto flex items-center gap-1.5">
               <SearchHeaderAction

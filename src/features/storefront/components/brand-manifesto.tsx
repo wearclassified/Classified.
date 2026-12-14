@@ -16,7 +16,7 @@ export function BrandManifesto() {
         className="-z-20 object-cover object-[center_center]"
       />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/75 dark:bg-white/90" />
-      <div className="mx-auto flex min-h-[220px] max-w-[1600px] flex-col items-center justify-center px-5 py-12 text-center sm:min-h-[260px] sm:py-16">
+      <div className="mx-auto flex min-h-[220px] w-full flex-col items-center justify-center px-5 py-12 text-center sm:min-h-[260px] sm:py-16">
         <span aria-hidden="true" className="mb-4 h-px w-8 bg-zinc-400 dark:bg-zinc-900" />
         <blockquote className="font-serif text-[clamp(1.35rem,3.8vw,2.4rem)] italic leading-tight text-white dark:text-black">
           “More than clothing — it’s a mindset.”

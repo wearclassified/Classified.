@@ -229,7 +229,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
       {currentCards.length ? (
         <>
           {activeSubcategory ? (
-            <div className="mx-auto w-full max-w-[1600px] px-2 pt-3 sm:px-6 sm:pt-4 lg:px-16">
+            <div className="mx-auto w-full px-2 pt-3 sm:px-6 sm:pt-4 lg:px-16">
               <button
                 type="button"
                 onClick={stepBack}
