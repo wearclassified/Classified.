@@ -17,14 +17,14 @@ function subscribe(callback: () => void) {
 function getSnapshot(): ThemePreference {
   const stored = getStoredTheme();
   if (stored) return stored;
-  if (typeof document !== "undefined" && !document.documentElement.classList.contains("dark")) {
-    return "light";
+  if (typeof document !== "undefined" && document.documentElement.classList.contains("dark")) {
+    return "dark";
   }
-  return "dark";
+  return "light";
 }
 
 function getServerSnapshot(): ThemePreference {
-  return "dark";
+  return "light";
 }
 
 export function ThemeSwitcher() {
