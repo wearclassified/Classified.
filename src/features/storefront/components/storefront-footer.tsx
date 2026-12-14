@@ -48,7 +48,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
         hasMobileBottomNav ? "pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-0"
       }`}
     >
-      <div className="store-container relative z-10 pb-2 pt-10 sm:pt-14 lg:pt-16">
+      <div className="relative z-10 mx-auto w-full px-5 pb-2 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-16">
         {/* Top Row: Brand on left, 4 Link Columns on right */}
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:gap-12">
           <div className="max-w-xs">
@@ -116,9 +116,9 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
       {/* Bottom Oversized Emerald-Faded Wordmark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden px-2 pt-3 sm:pt-4"
+        className="pointer-events-none select-none overflow-hidden px-3 pt-3 sm:px-6 sm:pt-4 lg:px-10"
       >
-        <p className="mx-auto w-full text-center font-black uppercase leading-[0.82] tracking-[-0.04em] text-[clamp(3.3rem,16.5vw,14.5rem)] bg-gradient-to-b from-[#03bf93] via-[#03bf93]/75 to-transparent bg-clip-text text-transparent [mask-image:radial-gradient(ellipse_78%_90%_at_50%_62%,black_32%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_78%_90%_at_50%_62%,black_32%,transparent_100%)]">
+        <p className="mx-auto w-full text-center font-black uppercase leading-[0.82] tracking-[-0.04em] text-[clamp(3.3rem,17.2vw,16.5rem)] bg-gradient-to-b from-[#03bf93] via-[#03bf93]/75 to-transparent bg-clip-text text-transparent [mask-image:radial-gradient(ellipse_78%_90%_at_50%_62%,black_32%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_78%_90%_at_50%_62%,black_32%,transparent_100%)]">
           CLASSIFIED.
         </p>
       </div>
