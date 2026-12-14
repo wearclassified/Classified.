@@ -163,7 +163,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
         </div>
 
         {/* Middle Metadata Row */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 text-center text-[10px] tracking-[0.04em] text-[#9b9b9b] dark:text-zinc-600 sm:mt-14 sm:flex-row sm:text-left">
+        <div className="mt-12 flex items-center justify-center text-center text-[10px] tracking-[0.04em] text-[#9b9b9b] dark:text-zinc-600 sm:mt-14">
           <p>© {new Date().getFullYear()} Classified. All rights reserved.</p>
         </div>
       </div>

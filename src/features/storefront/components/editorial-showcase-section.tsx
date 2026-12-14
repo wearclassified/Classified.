@@ -417,19 +417,23 @@ export function EditorialShowcaseSection() {
                         src={selectedCard.image}
                         alt={selectedCard.imageAlt}
                         fill
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         unoptimized
                         sizes="(max-width: 767px) 46vw, 540px"
-                        className="hidden scale-[1.04] object-contain object-bottom dark:block"
+                        className="pointer-events-none scale-[1.04] object-contain object-bottom opacity-0 transition-opacity duration-200 dark:opacity-100"
                       />
                       <Image
                         src={selectedCard.lightImage}
                         alt={selectedCard.imageAlt}
                         fill
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         unoptimized
                         sizes="(max-width: 767px) 46vw, 540px"
-                        className="scale-[1.04] object-contain object-bottom dark:hidden"
+                        className="scale-[1.04] object-contain object-bottom opacity-100 transition-opacity duration-200 dark:pointer-events-none dark:opacity-0"
                       />
                     </div>
                   </div>
@@ -590,21 +594,21 @@ export function EditorialShowcaseSection() {
                           src={card.image}
                           alt={card.imageAlt}
                           fill
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className="hidden scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:block"
+                          className="pointer-events-none scale-[1.03] object-contain object-bottom opacity-0 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none dark:opacity-100"
                         />
                         <Image
                           src={card.lightImage}
                           alt={card.imageAlt}
                           fill
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className="scale-[1.03] object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:hidden"
+                          className="scale-[1.03] object-contain object-bottom opacity-100 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none dark:pointer-events-none dark:opacity-0"
                         />
                       </div>
                     </div>
@@ -664,11 +668,11 @@ export function EditorialShowcaseSection() {
                           src={card.image}
                           alt=""
                           fill
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className={`hidden object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:block ${
+                          className={`pointer-events-none object-contain object-bottom opacity-0 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none dark:opacity-100 ${
                             isActive ? "scale-[1.10]" : "scale-[1.03]"
                           }`}
                         />
@@ -676,11 +680,11 @@ export function EditorialShowcaseSection() {
                           src={card.lightImage}
                           alt=""
                           fill
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           unoptimized
                           sizes="(max-width: 767px) 32vw, 18vw"
-                          className={`object-contain object-bottom transition-transform duration-500 ease-out motion-reduce:transition-none dark:hidden ${
+                          className={`object-contain object-bottom opacity-100 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none dark:pointer-events-none dark:opacity-0 ${
                             isActive ? "scale-[1.10]" : "scale-[1.03]"
                           }`}
                         />
