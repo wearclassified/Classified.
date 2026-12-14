@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
@@ -53,6 +54,22 @@ export function StorefrontHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const shopCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openShopMenu = () => {
+    if (shopCloseTimerRef.current) {
+      clearTimeout(shopCloseTimerRef.current);
+      shopCloseTimerRef.current = null;
+    }
+    setShopOpen(true);
+  };
+
+  const scheduleCloseShopMenu = () => {
+    if (shopCloseTimerRef.current) clearTimeout(shopCloseTimerRef.current);
+    shopCloseTimerRef.current = setTimeout(() => {
+      setShopOpen(false);
+    }, 120);
+  };
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
   );
@@ -94,7 +111,7 @@ export function StorefrontHeader({
   }, [loginOpen]);
 
   const pillCardClass = isScrolled
-    ? "border border-[#292929]/80 bg-[#080808]/95 shadow-lg backdrop-blur-md dark:border-zinc-200/90 dark:bg-white/95"
+    ? "store-header-pill border border-[#292929]/80 shadow-lg backdrop-blur-md"
     : "border border-transparent bg-transparent shadow-none";
 
   useEffect(() => {
@@ -162,9 +179,13 @@ export function StorefrontHeader({
 
               <nav
                 aria-label="Main navigation"
-                className={`pointer-events-auto flex h-11 items-center gap-1 rounded-full px-[3px] transition-all duration-300 ${pillCardClass}`}
+                className={`pointer-events-auto relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-all duration-300 ${pillCardClass}`}
               >
-                <div className="relative flex h-full items-center">
+                <div
+                  className="flex h-full items-center"
+                  onMouseEnter={openShopMenu}
+                  onMouseLeave={scheduleCloseShopMenu}
+                >
                   <button
                     type="button"
                     aria-expanded={shopOpen}
@@ -174,26 +195,76 @@ export function StorefrontHeader({
                   >
                     Shop
                   </button>
-                  {shopOpen ? (
-                    <div className="absolute left-1/2 top-[calc(100%+10px)] w-56 -translate-x-1/2 rounded-xl border border-white/10 bg-[#0c0c0c]/95 p-1.5 shadow-2xl backdrop-blur-xl">
-                      {storeCategories.map((category) => (
-                        <Link
-                          key={category.id}
-                          href={`/collections/${category.id}/`}
-                          onClick={() => setShopOpen(false)}
-                          className="store-glass-option block rounded-full px-3.5 py-2.5 text-xs uppercase tracking-[0.12em] text-[#c8c8c8]"
-                        >
-                          {category.name}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : null}
                 </div>
                 {navigation.map((item) => (
                   <Link key={item.label} href={item.href} className="store-nav-link">
                     {item.label}
                   </Link>
                 ))}
+                {shopOpen ? (
+                  <div
+                    onMouseEnter={openShopMenu}
+                    onMouseLeave={scheduleCloseShopMenu}
+                    className="absolute left-1/2 top-[calc(100%+10px)] z-40 w-[min(92vw,760px)] -translate-x-1/2 rounded-2xl border border-zinc-200 bg-white/95 p-5 text-black shadow-2xl backdrop-blur-xl dark:border-[#262626] dark:bg-[#0c0c0c]/95 dark:text-[#f5f5f5]"
+                  >
+                    <div className="grid grid-cols-4 gap-4">
+                      {storeCategories.map((category) => (
+                        <div key={category.id} className="group flex flex-col">
+                          <Link
+                            href={`/collections/${category.id}/`}
+                            onClick={() => setShopOpen(false)}
+                            className="block overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 transition-colors group-hover:border-[#03bf93] dark:border-[#262626] dark:bg-[#141414]"
+                          >
+                            <div className="relative aspect-[4/3] w-full overflow-hidden">
+                              <Image
+                                src={category.image}
+                                alt={category.imageAlt}
+                                fill
+                                unoptimized
+                                sizes="180px"
+                                className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </div>
+                          </Link>
+                          <Link
+                            href={`/collections/${category.id}/`}
+                            onClick={() => setShopOpen(false)}
+                            className="mt-2.5 text-xs font-bold uppercase tracking-[0.12em] !text-[#0a0a0a] transition-colors hover:!text-[#03bf93] dark:!text-white dark:hover:!text-[#03bf93]"
+                          >
+                            {category.name}
+                          </Link>
+                          {category.subcategories ? (
+                            <ul className="mt-1.5 space-y-1">
+                              {category.subcategories.slice(0, 4).map((sub) => (
+                                <li key={sub.id}>
+                                  <Link
+                                    href={`/collections/${category.id}/#${sub.id}`}
+                                    onClick={() => setShopOpen(false)}
+                                    className="block truncate text-[11px] text-zinc-600 transition-colors hover:text-black dark:text-[#a1a1aa] dark:hover:text-white"
+                                  >
+                                    {sub.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-[#262626]">
+                      <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-[#737373]">
+                        Drop 01 · Engineered Heavyweight Streetwear
+                      </span>
+                      <Link
+                        href="/shop/"
+                        onClick={() => setShopOpen(false)}
+                        className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#03bf93] transition-opacity hover:opacity-80"
+                      >
+                        View All Collections →
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
               </nav>
 
               <div className="store-desktop-actions pointer-events-auto flex h-11 w-full items-center justify-end gap-2">
