@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
-import { formatBDT, storeProducts } from "../data/catalog";
+import { storeProducts } from "../data/catalog";
+import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
 
 const brandDisplayFont = localFont({
@@ -96,6 +97,7 @@ function windowProgress(progress: number, start: number, end: number): number {
  * scroll-driven parallax entrance (completing at viewport center) and exit.
  */
 export function EditorialShowcaseSection() {
+  const currency = useCurrency();
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -481,11 +483,11 @@ export function EditorialShowcaseSection() {
                   ) : (
                     <>
                       <span className="text-[clamp(11px,3.3vw,14px)] font-extrabold text-white sm:text-xl lg:text-3xl">
-                        {formatBDT(selectedProduct.price)}
+                        {formatCurrencyPrice(selectedProduct.price, currency)}
                       </span>
                       {typeof selectedProduct.originalPrice === "number" ? (
                         <span className="text-[clamp(9px,2.5vw,11px)] text-[#6b7280] line-through sm:text-sm lg:text-lg">
-                          {formatBDT(selectedProduct.originalPrice)}
+                          {formatCurrencyPrice(selectedProduct.originalPrice, currency)}
                         </span>
                       ) : null}
                     </>

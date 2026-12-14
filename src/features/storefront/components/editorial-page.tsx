@@ -584,6 +584,38 @@ export function ShippingReturnsPage() {
           </div>
         </div>
       </div>
+
+      {/* Return & Cancellation Policy */}
+      <div
+        id="return-policy"
+        className="mt-8 rounded-lg border border-[#262626] bg-[#0d0d0d] p-6 sm:p-8"
+      >
+        <div className="flex items-center gap-3">
+          <StoreIcon name="shield" size={22} className="text-[#0B6B57]" />
+          <h2 className="text-base font-semibold uppercase tracking-wide text-white">
+            Return &amp; Order Cancellation Policy
+          </h2>
+        </div>
+
+        <div className="mt-6 grid gap-6 text-xs text-[#aaa] sm:grid-cols-2">
+          <div>
+            <h3 className="font-semibold uppercase tracking-wider text-white">
+              Why We Don&apos;t Accept Returns at Any Time
+            </h3>
+            <p className="mt-2 leading-6">
+              Every Classified. release is produced in strictly limited, numbered small batches. Accepting open-ended returns or late returns compromises garment hygiene, quality control, and archive scarcity once a drop closes. Only unworn, unwashed pieces with all original tags and rigid packaging intact are eligible for a size exchange within 7 days of delivery (or replacement if defective on arrival).
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold uppercase tracking-wider text-white">
+              Why Orders Cannot Be Cancelled on Time Variations
+            </h3>
+            <p className="mt-2 leading-6">
+              As soon as an order is confirmed, it enters immediate allocation, quality inspection, bespoke rigid-box packing, and courier dispatch. Because your piece is reserved from a finite drop and handed over to express logistics, orders cannot be cancelled or refunded due to courier transit time variations, traffic, weather, or regional delivery delays.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

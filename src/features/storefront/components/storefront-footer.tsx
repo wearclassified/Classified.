@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { CurrencySwitcher } from "./currency-switcher";
 import { ThemeSwitcher } from "./theme-switcher";
 
 const footerLinks = [
@@ -25,6 +26,7 @@ const footerLinks = [
     links: [
       { label: "FAQs", href: "/faq/" },
       { label: "Shipping & returns", href: "/shipping-returns/" },
+      { label: "Return policy", href: "/shipping-returns/#return-policy" },
       { label: "Privacy", href: "/privacy/" },
       { label: "Terms", href: "/terms/" },
     ],
@@ -96,14 +98,17 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
         <div className="mt-12 flex flex-col items-center justify-between gap-3 text-center text-[10px] tracking-[0.04em] text-[#9b9b9b] dark:text-zinc-600 sm:mt-14 sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} Classified. All rights reserved.</p>
           <ThemeSwitcher />
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link href="/shipping-returns/#return-policy" className="transition-colors hover:text-white dark:hover:text-black">
+              Return Policy
+            </Link>
             <Link href="/privacy/" className="transition-colors hover:text-white dark:hover:text-black">
               Privacy
             </Link>
             <Link href="/terms/" className="transition-colors hover:text-white dark:hover:text-black">
               Terms
             </Link>
-            <span>BDT</span>
+            <CurrencySwitcher />
           </div>
         </div>
       </div>

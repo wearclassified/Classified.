@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatBDT, getDiscountPercent, type StoreProduct } from "../data/catalog";
+import { getDiscountPercent, type StoreProduct } from "../data/catalog";
+import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
 
 type LatestDropsSectionProps = {
@@ -24,6 +25,7 @@ export function LatestDropsSection({
   onAddToCart,
 }: LatestDropsSectionProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const currency = useCurrency();
 
   useEffect(() => {
     const track = trackRef.current;
@@ -224,11 +226,11 @@ export function LatestDropsSection({
                   ) : (
                     <>
                       <span className="text-xs font-bold tracking-tight text-zinc-900 dark:text-white sm:text-sm">
-                        {formatBDT(product.price ?? 0)}
+                        {formatCurrencyPrice(product.price ?? 0, currency)}
                       </span>
                       {product.originalPrice ? (
                         <span className="text-[10px] text-zinc-500 line-through dark:text-[#737373] sm:text-xs">
-                          {formatBDT(product.originalPrice)}
+                          {formatCurrencyPrice(product.originalPrice, currency)}
                         </span>
                       ) : null}
                       {discountPercent ? (
