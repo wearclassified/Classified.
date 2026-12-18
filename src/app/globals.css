@@ -1335,3 +1335,40 @@ html:not(.dark) .storefront-shell .group:hover .group-card-green-hover,
 html:not(.dark) .storefront-shell .group:active .group-card-green-hover {
   border-color: rgba(3, 191, 147, 0.85);
 }
+
+@keyframes hero-wordmark-rtl {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-model-ltr {
+  0% {
+    opacity: 0;
+    transform: translate3d(-72px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-wordmark-enter {
+  animation: hero-wordmark-rtl 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-model-enter {
+  animation: hero-model-ltr 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wordmark-enter,
+  .hero-model-enter {
+    animation: none;
+  }
+}

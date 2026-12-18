@@ -3,16 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import localFont from "next/font/local";
 import { storeProducts } from "../data/catalog";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
-
-const brandDisplayFont = localFont({
-  src: "../../../../public/fonts/denica.otf",
-  display: "swap",
-  preload: false,
-});
 
 type EditorialLookCard = {
   id: string;
@@ -537,9 +530,9 @@ export function EditorialShowcaseSection() {
               <p className="relative inline-block whitespace-nowrap">
                 <span
                   data-wordmark-text
-                  className={`${brandDisplayFont.className} inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1.75px_#ffffff] sm:[-webkit-text-stroke:3px_#ffffff] lg:[-webkit-text-stroke:4.5px_#ffffff] [transform:skewX(-10deg)_scaleY(1.32)] text-[clamp(3.05rem,16.2vw,4.7rem)] uppercase leading-[0.82] tracking-[-0.015em] text-white sm:text-[clamp(4.6rem,17vw,7.6rem)] sm:tracking-[-0.018em] md:[transform:skewX(-10deg)_scaleY(1.3)] md:text-[clamp(5.6rem,16.8vw,15.2rem)] lg:[transform:skewX(-10deg)_scaleY(1.26)] lg:tracking-[-0.02em]`}
+                  className="inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1.5px_#ffffff] sm:[-webkit-text-stroke:2.5px_#ffffff] lg:[-webkit-text-stroke:3.5px_#ffffff] [transform:scaleY(1.3)] text-[clamp(3.15rem,14.5vw,4.6rem)] font-black uppercase leading-[0.84] tracking-[0.02em] text-white sm:text-[clamp(4.6rem,14.8vw,7.4rem)] md:[transform:scaleY(1.38)] md:text-[clamp(5.6rem,14.4vw,14.2rem)] md:tracking-[0.025em]"
                 >
-                  CLASSIFIED.
+                  CLASSIFIED<span className="!text-[#03bf93] ![-webkit-text-stroke-color:#03bf93]">.</span>
                 </span>
               </p>
             </div>

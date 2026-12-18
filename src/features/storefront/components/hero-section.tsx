@@ -98,57 +98,61 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none px-1 sm:px-3 lg:px-6"
         >
           <div ref={textLayerRef} className="will-change-transform">
-            <svg
-              viewBox="0 0 1400 240"
-              className="block h-[24svh] min-h-[140px] w-full overflow-visible sm:h-[34svh] md:h-[40svh] lg:h-[48svh] xl:h-[52svh] xl:max-h-[540px]"
-              preserveAspectRatio="none"
-            >
-              <text
-                x="700"
-                y="206"
-                textAnchor="middle"
-                textLength="1388"
-                lengthAdjust="spacingAndGlyphs"
-                className="fill-[#0c0c0c] font-black uppercase dark:fill-[#f5f5f5]"
-                style={{
-                  fontFamily: "var(--font-geist-sans), 'Impact', 'Arial Narrow', sans-serif",
-                  fontSize: "238px",
-                  fontWeight: 900,
-                  letterSpacing: "-0.03em",
-                }}
+            <div className="hero-wordmark-enter">
+              <svg
+                viewBox="0 0 1400 240"
+                className="block h-[24svh] min-h-[140px] w-full overflow-visible sm:h-[34svh] md:h-[40svh] lg:h-[48svh] xl:h-[52svh] xl:max-h-[540px]"
+                preserveAspectRatio="none"
               >
-                CLASSIFIED.
-              </text>
-            </svg>
+                <text
+                  x="700"
+                  y="206"
+                  textAnchor="middle"
+                  textLength="1388"
+                  lengthAdjust="spacingAndGlyphs"
+                  className="fill-[#0c0c0c] font-black uppercase dark:fill-[#f5f5f5]"
+                  style={{
+                    fontFamily: "var(--font-geist-sans), 'Impact', 'Arial Narrow', sans-serif",
+                    fontSize: "238px",
+                    fontWeight: 900,
+                    letterSpacing: "-0.03em",
+                  }}
+                >
+                  CLASSIFIED.
+                </text>
+              </svg>
+            </div>
           </div>
         </div>
 
         {/* Foreground Model Cutout (both themes preloaded simultaneously via opacity) */}
         <div ref={modelLayerRef} className="relative z-10 flex items-end justify-center will-change-transform">
-          {/* Light Mode Model (Black Tee & Black Bag) */}
-          <Image
-            src="/images/hero-model-light.webp"
-            alt="Classified streetwear editorial model in black oversized tee and denim"
-            width={768}
-            height={1024}
-            priority
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
-            className="h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom opacity-100 drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] transition-opacity duration-200 dark:pointer-events-none dark:opacity-0 sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
-          />
-          {/* Dark Mode Model (White Tee & White Bag) */}
-          <Image
-            src="/images/hero-model-dark.webp"
-            alt="Classified streetwear editorial model in white oversized tee and denim"
-            width={768}
-            height={1024}
-            priority
-            loading="eager"
-            decoding="async"
-            fetchPriority="low"
-            className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom opacity-0 drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] transition-opacity duration-200 dark:pointer-events-auto dark:opacity-100"
-          />
+          <div className="hero-model-enter relative flex items-end justify-center">
+            {/* Light Mode Model (Black Tee & Black Bag) */}
+            <Image
+              src="/images/hero-model-light.webp"
+              alt="Classified streetwear editorial model in black oversized tee and denim"
+              width={768}
+              height={1024}
+              priority
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              className="h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom opacity-100 drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] transition-opacity duration-200 dark:pointer-events-none dark:opacity-0 sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
+            />
+            {/* Dark Mode Model (White Tee & White Bag) */}
+            <Image
+              src="/images/hero-model-dark.webp"
+              alt="Classified streetwear editorial model in white oversized tee and denim"
+              width={768}
+              height={1024}
+              priority
+              loading="eager"
+              decoding="async"
+              fetchPriority="low"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom opacity-0 drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] transition-opacity duration-200 dark:pointer-events-auto dark:opacity-100"
+            />
+          </div>
         </div>
       </div>
 

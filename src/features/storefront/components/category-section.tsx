@@ -17,6 +17,7 @@ type ShowcaseCardProps = {
   imageAlt: string;
   imageClassName?: string;
   promoLabel?: string;
+  themeAwareBg?: boolean;
   allowTitleWrap?: boolean;
   loading?: "eager" | "lazy";
   sizes?: string;
@@ -28,6 +29,9 @@ type ShowcaseCardProps = {
 const SHOWCASE_CARD_CLASSNAME =
   "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
 
+const THEME_AWARE_CARD_CLASSNAME =
+  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-white text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57] dark:border-[#262626] dark:bg-[#080808]";
+
 /**
  * Full-bleed 4:5 portrait editorial card shared across category and
  * subcategory grids.
@@ -38,6 +42,7 @@ export function EditorialShowcaseCard({
   imageAlt,
   imageClassName = "object-center group-hover:scale-[1.045]",
   promoLabel,
+  themeAwareBg = false,
   allowTitleWrap = false,
   loading = "lazy",
   priority = false,
@@ -45,6 +50,7 @@ export function EditorialShowcaseCard({
   href,
   onClick,
 }: ShowcaseCardProps) {
+  const cardClassName = themeAwareBg ? THEME_AWARE_CARD_CLASSNAME : SHOWCASE_CARD_CLASSNAME;
   const content = (
     <>
       <Image
@@ -59,19 +65,25 @@ export function EditorialShowcaseCard({
         className={`rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`}
       />
 
-      {/* Top & bottom readability scrims */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-lg ${
-          promoLabel
-            ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.74)_0%,rgba(0,0,0,0.14)_36%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
-            : "bg-[linear-gradient(180deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0.04)_70%,rgba(0,0,0,0.45)_100%)]"
-        }`}
-      />
+      {/* Top & bottom readability scrims (skipped on themeAwareBg to avoid whitish wash) */}
+      {!themeAwareBg ? (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 rounded-lg ${
+            promoLabel
+              ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.74)_0%,rgba(0,0,0,0.14)_36%,rgba(0,0,0,0.08)_64%,rgba(0,0,0,0.82)_100%)]"
+              : "bg-[linear-gradient(180deg,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0.04)_70%,rgba(0,0,0,0.45)_100%)]"
+          }`}
+        />
+      ) : null}
 
       {/* Top Centered Extended Display Title */}
       <span
-        className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 text-center font-extrabold uppercase tracking-[0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:inset-x-2 sm:top-4 ${
+        className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 text-center font-extrabold uppercase tracking-[0.02em] sm:inset-x-2 sm:top-4 ${
+          themeAwareBg
+            ? "text-[#0a0a0a] [text-shadow:0_1px_8px_rgba(255,255,255,0.95)] dark:text-white dark:[text-shadow:0_2px_10px_rgba(0,0,0,0.9)]"
+            : "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+        } ${
           allowTitleWrap
             ? "text-balance leading-[1.15] text-[clamp(0.62rem,2.6vw,0.96rem)] sm:text-[clamp(0.84rem,2vw,1.08rem)] lg:text-[clamp(0.74rem,0.98vw,1.02rem)]"
             : "whitespace-nowrap text-[clamp(0.7rem,3.05vw,1.08rem)] sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]"
@@ -82,7 +94,13 @@ export function EditorialShowcaseCard({
 
       {/* Optional Bottom Promo Banner */}
       {promoLabel ? (
-        <span className="pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)]">
+        <span
+          className={`pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)] ${
+            themeAwareBg
+              ? "[text-shadow:0_1px_6px_rgba(0,0,0,0.35)] dark:[text-shadow:0_2px_10px_rgba(0,0,0,0.9)]"
+              : "drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
+          }`}
+        >
           {promoLabel}
         </span>
       ) : null}
@@ -91,14 +109,14 @@ export function EditorialShowcaseCard({
 
   if (href) {
     return (
-      <Link href={href} className={SHOWCASE_CARD_CLASSNAME}>
+      <Link href={href} className={cardClassName}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button type="button" onClick={onClick} className={SHOWCASE_CARD_CLASSNAME}>
+    <button type="button" onClick={onClick} className={cardClassName}>
       {content}
     </button>
   );
@@ -110,12 +128,14 @@ export function EditorialShowcaseCard({
 export function EditorialShowcaseGrid({
   id,
   ariaLabel,
-  className = "pt-2.5 sm:pt-5 lg:pt-7",
+  className = "pt-7 sm:pt-10",
+  heading,
   children,
 }: {
   id?: string;
   ariaLabel: string;
   className?: string;
+  heading?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -124,6 +144,7 @@ export function EditorialShowcaseGrid({
       aria-label={ariaLabel}
       className={`mx-auto w-full px-2 sm:px-6 lg:px-16 ${className}`}
     >
+      {heading}
       <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>
     </section>
   );
@@ -135,7 +156,18 @@ export function EditorialShowcaseGrid({
  */
 export function CategorySection() {
   return (
-    <EditorialShowcaseGrid id="categories" ariaLabel="Shop by category">
+    <EditorialShowcaseGrid
+      id="categories"
+      ariaLabel="Classified. Standards"
+      heading={
+        <h2
+          id="classified-standards-heading"
+          className="mb-5 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-7 sm:text-2xl lg:text-[1.75rem]"
+        >
+          Classified. <span className="text-[#03bf93]">Standards</span>
+        </h2>
+      }
+    >
       {storeCategories.map((category) => (
         <EditorialShowcaseCard
           key={category.id}
@@ -144,6 +176,7 @@ export function CategorySection() {
           image={category.image}
           imageAlt={category.imageAlt}
           promoLabel="Flat 50% Off"
+          themeAwareBg
           imageClassName={
             category.id === "tees"
               ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"

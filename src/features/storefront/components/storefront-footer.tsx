@@ -116,16 +116,6 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
           </div>
 
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8 xl:gap-12">
-            <div className="flex flex-col items-start">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ededed] dark:text-black">
-                Preferences
-              </h2>
-              <div className="mt-3.5 flex flex-row flex-wrap items-center gap-4 lg:mt-4 lg:flex-col lg:items-start lg:gap-3">
-                <ThemeSwitcher />
-                <CurrencySwitcher />
-              </div>
-            </div>
-
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 sm:gap-x-8 lg:gap-x-8 xl:gap-x-12">
               {footerLinks.map((group) => (
                 <div key={group.title}>
@@ -158,6 +148,16 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
                   </ul>
                 </div>
               ))}
+            </div>
+
+            <div className="flex w-full max-w-[172px] flex-col items-start">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ededed] dark:text-black">
+                Preferences
+              </h2>
+              <div className="mt-4 flex w-full flex-col items-stretch gap-2.5">
+                <ThemeSwitcher />
+                <CurrencySwitcher />
+              </div>
             </div>
           </div>
         </div>

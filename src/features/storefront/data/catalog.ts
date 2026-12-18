@@ -43,7 +43,7 @@ export const storeCategories: {
   {
     id: "tees",
     name: "Oversized Tees",
-    image: "/images/category-tees-lossless.webp",
+    image: "/images/category-tees-cutout.webp",
     imageAlt: "Classified oversized black tiger graphic tee studio portrait",
     description: "Heavyweight 280 GSM combed cotton tees engineered with relaxed boxy proportions, drop shoulders, and durable thick collars.",
     subcategories: [
@@ -80,7 +80,7 @@ export const storeCategories: {
   {
     id: "hoodies",
     name: "Hoodies",
-    image: "/images/category-hoodies-lossless.webp",
+    image: "/images/category-hoodies-cutout.webp",
     imageAlt: "Classified black heavyweight back print hoodie editorial portrait",
     description: "Substantial 460 GSM French terry fleece hoodies with double-layered structured hoods and sculptural drape.",
     subcategories: [
@@ -145,7 +145,7 @@ export const storeCategories: {
   {
     id: "pants",
     name: "Pants",
-    image: "/images/subcategory-pants-baggy.webp",
+    image: "/images/category-pants-cutout.webp",
     imageAlt: "Classified matte black wide-leg streetwear pants studio portrait",
     description: "Wide-leg utility pants, heavyweight fleece sweatpants, and acid-washed baggy silhouettes engineered for effortless drape.",
     subcategories: [
@@ -175,7 +175,7 @@ export const storeCategories: {
   {
     id: "addons",
     name: "Add-Ons",
-    image: "/images/category-accessories.webp",
+    image: "/images/category-addons-cutout.webp",
     imageAlt: "Classified custom acrylic streetwear add-ons and headwraps",
     description: "Headwear, bags, eyewear, hardware, and everyday carry add-ons engineered to finish every silhouette.",
     subcategories: [
