@@ -145,7 +145,7 @@ export const storeCategories: {
   {
     id: "pants",
     name: "Pants",
-    image: "/images/category-pants-cutout.webp",
+    image: "/images/category-pants-cutout.webp?v=2",
     imageAlt: "Classified matte black wide-leg streetwear pants studio portrait",
     description: "Wide-leg utility pants, heavyweight fleece sweatpants, and acid-washed baggy silhouettes engineered for effortless drape.",
     subcategories: [
