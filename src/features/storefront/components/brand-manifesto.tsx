@@ -51,7 +51,7 @@ export function BrandManifesto() {
         className="mx-auto grid w-full grid-cols-1 lg:grid-cols-[1.5fr_1fr]"
       >
         {/* LEFT COLUMN — THE MANIFESTO (60%) */}
-        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-16 sm:px-10 sm:py-24 lg:border-b-0 lg:border-r lg:px-14 lg:py-32 xl:px-20 dark:!border-[#1A1A1A]">
+        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-10 sm:px-10 sm:py-14 lg:border-b-0 lg:border-r lg:px-14 lg:py-20 xl:px-20 dark:!border-[#1A1A1A]">
           {/* Subtle film grain texture */}
           <div
             aria-hidden="true"
@@ -69,14 +69,14 @@ export function BrandManifesto() {
             </p>
 
             <h2
-              className={`${editorialSerif.className} mt-6 text-[clamp(2.5rem,4.6vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:mt-8`}
+              className={`${editorialSerif.className} mt-4 text-[clamp(2.5rem,4.6vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:mt-6`}
             >
               Your fit speaks
               <br />
               before you do.
             </h2>
 
-            <div aria-hidden="true" className="my-6 h-px w-full !bg-[#dedbd3] dark:!bg-[#1F1F1F] sm:my-8" />
+            <div aria-hidden="true" className="mb-4 mt-5 h-px w-full !bg-[#dedbd3] dark:!bg-[#1F1F1F] sm:my-8" />
 
             {/* Desktop horizontal spec strip (sm+) */}
             <p className="hidden font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] !text-[#57534e] dark:!text-neutral-400 sm:block">
@@ -115,17 +115,22 @@ export function BrandManifesto() {
             </dl>
           </div>
 
-          {/* Mobile 2-column row: specs stacked on left, Genesis model on right; sm+: absolute right */}
-          <div className="my-6 grid grid-cols-[auto_1fr] items-center gap-4 sm:my-0 sm:block">
-            <ul className="space-y-3 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] !text-[#57534e] dark:!text-neutral-400 sm:hidden">
-              <li>250 GSM HEAVYWEIGHT</li>
-              <li>ZERO LOGOS</li>
-              <li>SMALL-BATCH DROPS</li>
-            </ul>
+          {/* Mobile 2-column row: specs + statement on left, Genesis model on right; sm+: absolute right */}
+          <div className="my-2 grid grid-cols-[1.1fr_0.9fr] items-center gap-3 sm:my-0 sm:block">
+            <div className="sm:hidden">
+              <ul className="space-y-2 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] !text-[#57534e] dark:!text-neutral-400">
+                <li>250 GSM HEAVYWEIGHT</li>
+                <li>ZERO LOGOS</li>
+                <li>SMALL-BATCH DROPS</li>
+              </ul>
+              <p className="mt-4 text-[12px] leading-relaxed !text-[#57534e] dark:!text-neutral-400">
+                Engineered from dense compact cotton and French terry with zero loud branding — built for those who let silhouette, weight, and presence speak first.
+              </p>
+            </div>
 
             <div
               aria-hidden="true"
-              className="pointer-events-none relative h-[240px] w-full sm:absolute sm:inset-y-6 sm:right-4 sm:my-0 sm:h-auto sm:w-[40%] sm:-z-20 lg:inset-y-8 lg:right-6 lg:w-[41%]"
+              className="pointer-events-none relative h-[220px] w-full sm:absolute sm:inset-y-6 sm:right-4 sm:my-0 sm:h-auto sm:w-[40%] sm:-z-20 lg:inset-y-8 lg:right-6 lg:w-[41%]"
             >
               <Image
                 src={manifestoBlackImage}
@@ -150,46 +155,41 @@ export function BrandManifesto() {
             </div>
           </div>
 
-          {/* Mobile-only statement + 3-col spec index below the visual */}
-          <div className="sm:hidden">
-            <p className="text-[13px] leading-relaxed !text-[#57534e] dark:!text-neutral-400">
-              Engineered from dense compact cotton and French terry with zero loud branding — built for those who let silhouette, weight, and presence speak first.
-            </p>
-            <dl className="mt-5 grid grid-cols-3 gap-3 border-y !border-[#dedbd3] py-3.5 dark:!border-[#1F1F1F]">
-              <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
-                  Weight
-                </dt>
-                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
-                  250–480 GSM
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
-                  Origin
-                </dt>
-                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
-                  Dhaka, BD
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
-                  Production
-                </dt>
-                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
-                  Small Batch
-                </dd>
-              </div>
-            </dl>
-          </div>
+          {/* Mobile-only 3-col spec index below the row */}
+          <dl className="mt-4 grid grid-cols-3 gap-3 border-y !border-[#dedbd3] py-3.5 dark:!border-[#1F1F1F] sm:hidden">
+            <div>
+              <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                Weight
+              </dt>
+              <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                250–480 GSM
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                Origin
+              </dt>
+              <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                Dhaka, BD
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                Production
+              </dt>
+              <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                Small Batch
+              </dd>
+            </div>
+          </dl>
 
-          <p className="relative z-10 mt-6 font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 sm:mt-16 sm:max-w-[56%] lg:mt-24">
+          <p className="relative z-10 mt-5 font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 sm:mt-12 sm:max-w-[56%] lg:mt-16">
             NOT FOR EVERYONE.
           </p>
         </div>
 
         {/* RIGHT COLUMN — THE INNER CIRCLE (40%) */}
-        <div className="flex flex-col justify-between px-6 py-24 sm:px-10 lg:px-12 lg:py-32 xl:px-16">
+        <div className="flex flex-col justify-between px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-20 xl:px-16">
           <div>
             <p className="inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.25em] !text-[#57534e] dark:!text-neutral-400">
               <span
@@ -199,14 +199,14 @@ export function BrandManifesto() {
               <span>PRIVATE ACCESS // LAUNCHPAD</span>
             </p>
 
-            <h3 className="mt-5 text-2xl font-extrabold uppercase tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:text-[1.75rem]">
+            <h3 className="mt-4 text-2xl font-extrabold uppercase tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:text-[1.75rem]">
               BE FIRST. STAY DIFFERENT.
             </h3>
 
             {/* Matte-Brushed Metallic Membership Card Artifact (0px radius) */}
             <div
               aria-hidden="true"
-              className="relative mt-8 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 sm:p-8"
+              className="relative mt-6 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 sm:p-8"
             >
               {/* Faint hairline geometric grid */}
               <div
@@ -235,7 +235,7 @@ export function BrandManifesto() {
             </div>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-7 sm:mt-10">
             {/* Boxless single bottom-border hairline form */}
             <form onSubmit={handleSubmit} noValidate>
               <label htmlFor="membership-email" className="sr-only">

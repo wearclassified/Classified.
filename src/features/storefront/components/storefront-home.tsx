@@ -127,9 +127,9 @@ export function StorefrontHome() {
           setQuickViewProduct(product);
         }}
       />
-      <main className="pb-16 lg:pb-0">
+      <main>
         <HeroSection />
-        <SectionReveal delayMs={80} className="pt-4 sm:pt-6">
+        <SectionReveal delayMs={80}>
           <CategorySection />
         </SectionReveal>
         <SectionReveal delayMs={40}>

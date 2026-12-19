@@ -387,7 +387,7 @@ export function EditorialShowcaseSection() {
       ref={sectionRef}
       id="editorial-lookbook"
       aria-labelledby="editorial-lookbook-heading"
-      className="relative isolate overflow-x-clip bg-[#080808] pb-12 pt-24 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-36"
+      className="relative isolate overflow-x-clip bg-[#080808] pb-10 pt-4 sm:pb-14 sm:pt-10 lg:pb-20 lg:pt-20"
     >
       <h2 id="editorial-lookbook-heading" className="sr-only">
         Classified Editorial Lookbook

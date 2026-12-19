@@ -353,7 +353,8 @@ nextjs-portal {
   inset-block: 2px;
   right: 0;
   display: inline-flex;
-  width: 44px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: flex-end;
   overflow: hidden;
@@ -382,6 +383,7 @@ nextjs-portal {
   width: 100%;
   align-items: center;
   justify-content: flex-end;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -392,7 +394,7 @@ nextjs-portal {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  padding-left: 20px;
+  padding-left: 0;
   text-align: left;
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -403,14 +405,15 @@ nextjs-portal {
   transform: translateX(12px);
   transition:
     opacity 220ms ease 40ms,
+    padding-left 220ms ease,
     transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .store-search-pill-icon {
   display: inline-flex;
-  width: 44px;
+  width: 40px;
   height: 40px;
-  flex: 0 0 44px;
+  flex: 0 0 40px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -468,6 +471,7 @@ nextjs-portal {
 }
 
 .store-search-trigger:focus-visible .store-search-pill-label {
+  padding-left: 20px;
   opacity: 1;
   transform: translateX(0);
 }
@@ -499,6 +503,7 @@ nextjs-portal {
   }
 
   .store-search-trigger:not([data-suppress-hover="true"]):hover .store-search-pill-label {
+    padding-left: 20px;
     opacity: 1;
     transform: translateX(0);
   }
@@ -754,27 +759,16 @@ nextjs-portal {
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  color: #ffffff;
+  color: #0a0a0a;
   font-size: 8px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: color 180ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 180ms ease;
 }
 
-.store-bottom-nav-item:focus-visible {
-  color: #03bf93;
-}
-
+.store-bottom-nav-item:focus-visible,
 .store-bottom-nav-item:active {
   color: #03bf93;
-  transform: scale(0.94);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .store-bottom-nav-item:hover {
-    color: #03bf93;
-    transform: translateY(-2px);
-  }
 }
 
 .store-quantity-action {
@@ -818,7 +812,7 @@ nextjs-portal {
 }
 
 /* Project-wide slightly rounded controls and cards */
-.storefront-shell input:not([type="checkbox"]):not([type="radio"]):not(.store-search-input),
+.storefront-shell input:not([type="checkbox"]):not([type="radio"]):not(.store-search-input):not(#membership-email),
 .storefront-shell select,
 .storefront-shell textarea {
   border-radius: 6px;
@@ -1110,8 +1104,11 @@ textarea:focus-visible {
 #create-account-form select:focus-visible,
 #create-account-form button:focus-visible,
 .store-search-input:focus-visible,
-.store-search-trigger:focus-visible {
+.store-search-trigger:focus-visible,
+#membership-email:focus,
+#membership-email:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 /* Light mode storefront overrides when html does not have .dark */
@@ -1200,10 +1197,9 @@ html.dark .storefront-shell footer.store-footer .logo-white {
 }
 
 html:not(.dark) .storefront-shell .store-bottom-nav-item {
-  color: #18181b;
+  color: #f5f5f5;
 }
 
-html:not(.dark) .storefront-shell .store-bottom-nav-item:hover,
 html:not(.dark) .storefront-shell .store-bottom-nav-item:focus-visible,
 html:not(.dark) .storefront-shell .store-bottom-nav-item:active {
   color: #03bf93;

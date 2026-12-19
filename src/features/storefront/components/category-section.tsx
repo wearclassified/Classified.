@@ -159,11 +159,11 @@ export function CategorySection() {
     <EditorialShowcaseGrid
       id="categories"
       ariaLabel="Classified. Standards"
-      className="pb-4 pt-8 sm:pb-6 sm:pt-10 lg:pb-8 lg:pt-12"
+      className="pb-4 pt-2 sm:pb-6 sm:pt-4 lg:pb-8 lg:pt-6"
       heading={
         <h2
           id="classified-standards-heading"
-          className="mb-7 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-9 sm:text-2xl lg:text-[1.75rem]"
+          className="mb-7 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-8 sm:text-2xl lg:text-[1.75rem]"
         >
           Classified. <span className="text-[#03bf93]">Standards</span>
         </h2>
