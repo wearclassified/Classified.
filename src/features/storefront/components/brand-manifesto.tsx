@@ -12,7 +12,8 @@ const editorialSerif = Cormorant_Garamond({
   preload: false,
 });
 
-const manifestoImage = "/images/manifesto-statue.webp";
+const manifestoBlackImage = "/images/manifesto-genesis-black.webp";
+const manifestoWhiteImage = "/images/manifesto-genesis-white.webp";
 
 type AccessStatus = "idle" | "submitting" | "success" | "error";
 
@@ -51,24 +52,31 @@ export function BrandManifesto() {
       >
         {/* LEFT COLUMN — THE MANIFESTO (60%) */}
         <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-24 sm:px-10 lg:border-b-0 lg:border-r lg:px-14 lg:py-32 xl:px-20 dark:!border-[#1A1A1A]">
-          {/* Right-edge blended monochrome statue (adapts to Light & Dark surfaces) */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-20 w-[72%] sm:w-[62%]">
+          {/* Right-edge transparent Genesis artwork (Black in Light mode, White in Dark mode) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-4 right-2 -z-20 w-[46%] sm:inset-y-6 sm:right-6 sm:w-[42%] lg:inset-y-8 lg:right-10 lg:w-[40%]"
+          >
             <Image
-              src={manifestoImage}
-              alt="Classified. monochrome statue artwork"
+              src={manifestoBlackImage}
+              alt="Classified. Genesis black artwork"
               fill
               loading="lazy"
               decoding="async"
               unoptimized
-              sizes="(max-width: 1024px) 72vw, 42vw"
-              className="object-cover object-center opacity-25 contrast-125 grayscale dark:opacity-50"
+              sizes="(max-width: 1024px) 46vw, 24vw"
+              className="object-contain object-right opacity-25 transition-opacity duration-300 dark:opacity-0 sm:opacity-75 lg:opacity-95"
             />
-            {/* Light mode vignette */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#f6f5f2] via-[#f6f5f2]/65 to-[#f6f5f2]/20 dark:hidden" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#f6f5f2] via-transparent to-[#f6f5f2]/75 dark:hidden" />
-            {/* Dark mode vignette */}
-            <div className="hidden absolute inset-0 bg-gradient-to-r from-[#080808] via-[#080808]/60 to-[#080808]/30 dark:block" />
-            <div className="hidden absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-[#080808]/75 dark:block" />
+            <Image
+              src={manifestoWhiteImage}
+              alt="Classified. Genesis white artwork"
+              fill
+              loading="lazy"
+              decoding="async"
+              unoptimized
+              sizes="(max-width: 1024px) 46vw, 24vw"
+              className="object-contain object-right opacity-0 transition-opacity duration-300 dark:opacity-25 dark:sm:opacity-75 dark:lg:opacity-95"
+            />
           </div>
 
           {/* Subtle film grain texture */}

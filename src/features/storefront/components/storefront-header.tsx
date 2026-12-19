@@ -276,7 +276,17 @@ export function StorefrontHeader({
             </div>
           </header>
 
-          {/* Full-Width Luxury Editorial Desktop Mega Dropdown */}
+          {/* Full-Width Blurred Backdrop when Mega Menu is Open */}
+          {activeMegaId ? (
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMegaMenu}
+              className="fixed inset-0 z-20 hidden cursor-pointer bg-black/45 backdrop-blur-md transition-opacity duration-200 lg:block"
+            />
+          ) : null}
+
+          {/* Centered Luxury Editorial Desktop Mega Dropdown */}
           {(() => {
             const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
             return (
@@ -286,14 +296,14 @@ export function StorefrontHeader({
                 }}
                 onMouseLeave={scheduleCloseMegaMenu}
                 aria-hidden={!activeItem}
-                className={`store-mega-panel absolute inset-x-0 top-full z-20 hidden w-full border-b transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
+                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
                   activeItem
                     ? "pointer-events-auto translate-y-0 opacity-100"
                     : "pointer-events-none -translate-y-1.5 opacity-0 !border-transparent"
                 }`}
               >
                 {activeItem ? (
-                  <div className="mx-auto w-full max-w-[1280px] px-8 pb-6 pt-8 xl:px-12">
+                  <div className="w-full px-8 pb-6 pt-8 xl:px-10">
                     {/* Editorial Headline & Subtitle */}
                     <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
                       <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
@@ -360,7 +370,7 @@ export function StorefrontHeader({
                             <Link
                               href={displayHref}
                               onClick={closeMegaMenu}
-                              className="group block overflow-hidden !bg-[#141414] dark:!bg-zinc-100"
+                              className="group block overflow-hidden rounded-xl !bg-[#141414] dark:!bg-zinc-100"
                             >
                               <div className="relative aspect-[16/9] w-full overflow-hidden">
                                 {imageCandidates.map((img) => {
@@ -439,7 +449,17 @@ export function StorefrontHeader({
             </div>
           </header>
 
-          {/* Full-Width Luxury Editorial Desktop Mega Dropdown */}
+          {/* Full-Width Blurred Backdrop when Mega Menu is Open */}
+          {activeMegaId ? (
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMegaMenu}
+              className="fixed inset-0 z-20 hidden cursor-pointer bg-black/45 backdrop-blur-md transition-opacity duration-200 lg:block"
+            />
+          ) : null}
+
+          {/* Centered Luxury Editorial Desktop Mega Dropdown */}
           {(() => {
             const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
             return (
@@ -449,14 +469,14 @@ export function StorefrontHeader({
                 }}
                 onMouseLeave={scheduleCloseMegaMenu}
                 aria-hidden={!activeItem}
-                className={`store-mega-panel absolute inset-x-0 top-full z-20 hidden w-full border-b transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
+                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
                   activeItem
                     ? "pointer-events-auto translate-y-0 opacity-100"
                     : "pointer-events-none -translate-y-1.5 opacity-0 !border-transparent"
                 }`}
               >
                 {activeItem ? (
-                  <div className="mx-auto w-full max-w-[1280px] px-8 pb-6 pt-8 xl:px-12">
+                  <div className="w-full px-8 pb-6 pt-8 xl:px-10">
                     {/* Editorial Headline & Subtitle */}
                     <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
                       <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
@@ -523,7 +543,7 @@ export function StorefrontHeader({
                             <Link
                               href={displayHref}
                               onClick={closeMegaMenu}
-                              className="group block overflow-hidden !bg-[#141414] dark:!bg-zinc-100"
+                              className="group block overflow-hidden rounded-xl !bg-[#141414] dark:!bg-zinc-100"
                             >
                               <div className="relative aspect-[16/9] w-full overflow-hidden">
                                 {imageCandidates.map((img) => {

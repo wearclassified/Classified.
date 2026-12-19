@@ -387,7 +387,7 @@ export function EditorialShowcaseSection() {
       ref={sectionRef}
       id="editorial-lookbook"
       aria-labelledby="editorial-lookbook-heading"
-      className="relative isolate overflow-x-clip bg-[#080808] py-12 sm:py-16 lg:py-24"
+      className="relative isolate overflow-x-clip bg-[#080808] pb-12 pt-24 sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-36"
     >
       <h2 id="editorial-lookbook-heading" className="sr-only">
         Classified Editorial Lookbook
@@ -529,16 +529,16 @@ export function EditorialShowcaseSection() {
               <p className="relative inline-block whitespace-nowrap">
                 <span
                   data-wordmark-text
-                  className="inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1px_#ffffff] sm:[-webkit-text-stroke:1.5px_#ffffff] lg:[-webkit-text-stroke:2px_#ffffff] [transform:scaleY(1.12)] text-[clamp(2.5rem,11.5vw,3.6rem)] font-black uppercase leading-[0.86] tracking-[0.02em] text-white sm:text-[clamp(3.6rem,11.8vw,5.6rem)] md:[transform:scaleY(1.18)] md:text-[clamp(4.4rem,11.2vw,10.6rem)] md:tracking-[0.025em]"
+                  className="inline-block origin-center bg-gradient-to-b from-[#0b5241] via-[#052c22] to-[#080808] bg-clip-text !text-transparent [-webkit-text-fill-color:transparent] [transform:scaleY(1.22)] text-[clamp(3.1rem,13.8vw,4.5rem)] font-black uppercase leading-[0.84] tracking-[0.02em] dark:from-[#03bf93] dark:via-[#074d3c] dark:to-[#0f0f0f] sm:text-[clamp(4.4rem,14.2vw,6.8rem)] md:[transform:scaleY(1.32)] md:text-[clamp(5.4rem,13.6vw,13.6rem)] md:tracking-[0.025em]"
                 >
-                  CLASSIFIED<span className="!text-[#03bf93] ![-webkit-text-stroke-color:#03bf93]">.</span>
+                  CLASSIFIED<span className="!text-[#03bf93] ![-webkit-text-fill-color:#03bf93]">.</span>
                 </span>
               </p>
             </div>
           </div>
 
-          {/* Layer 1 (z-10): 3-Card Lookbook Cluster (frames & inactive PNGs stay behind CLASSIFIED.) */}
-          <div className="relative z-10 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:pointer-events-auto md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]">
+          {/* Layer 1 (z-20): 3-Card Lookbook Cluster (solid opaque cards cleanly in front of CLASSIFIED. backdrop) */}
+          <div className="relative z-20 grid grid-cols-3 items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 md:pointer-events-auto md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[59%] md:gap-2.5 lg:w-[54%] lg:gap-4 xl:w-[52%]">
             {editorialLookCards.map((card, index) => {
               const activeIndex = hoveredIndex ?? tiltIndex ?? 0;
               const isActive = activeIndex === index;
@@ -561,18 +561,18 @@ export function EditorialShowcaseSection() {
                       e.preventDefault();
                       openSpotlight(index);
                     }}
-                    className={`group relative flex flex-col [perspective:900px] transition-all duration-500 ease-out focus-visible:outline-none ${
-                      isActive ? "-translate-y-1.5 scale-100 opacity-100" : "scale-[0.97] opacity-90"
+                    className={`group relative flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none ${
+                      isActive ? "-translate-y-2 scale-100 opacity-100" : "scale-[0.97] opacity-100"
                     }`}
                   >
                     <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[8px] sm:rounded-t-[11px]">
-                      {/* Deep dark-green studio backdrop matching Oversized Tees (tilts back in 3D when active) */}
+                      {/* Solid deep dark-green studio backdrop */}
                       <div
                         aria-hidden="true"
-                        className={`absolute inset-0 origin-bottom rounded-t-[8px] border border-b-0 shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition-all duration-500 ease-out sm:rounded-t-[11px] ${
+                        className={`absolute inset-0 rounded-t-[8px] border border-b-0 shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition-colors duration-300 ease-out sm:rounded-t-[11px] ${
                           isActive
-                            ? "border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)] [transform:perspective(900px)_rotateX(11deg)_translateZ(-14px)_scale(0.985)]"
-                            : "border-[#143d33]/70 bg-[radial-gradient(ellipse_at_50%_34%,#092a23_0%,#051c17_55%,#03110e_100%)]"
+                            ? "border-[#1c5245] bg-[radial-gradient(ellipse_at_50%_34%,#0c332b_0%,#06211b_55%,#03130f_100%)]"
+                            : "border-[#143d33] bg-[radial-gradient(ellipse_at_50%_34%,#092a23_0%,#051c17_55%,#03110e_100%)]"
                         }`}
                       />
 
@@ -605,14 +605,8 @@ export function EditorialShowcaseSection() {
                       </div>
                     </div>
 
-                    {/* Clean White Lookbook Footer (tilts back in 3D with the card when active) */}
-                    <div
-                      className={`relative origin-top rounded-b-[8px] bg-white px-1.5 py-1.5 text-left shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out min-[390px]:px-2 sm:rounded-b-[11px] sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3 ${
-                        isActive
-                          ? "[transform:perspective(900px)_rotateX(11deg)_translateZ(-14px)_scale(0.985)]"
-                          : ""
-                      }`}
-                    >
+                    {/* Clean White Lookbook Footer */}
+                    <div className="relative rounded-b-[8px] bg-white px-1.5 py-1.5 text-left shadow-[0_12px_28px_rgba(0,0,0,0.45)] min-[390px]:px-2 sm:rounded-b-[11px] sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3">
                       <p className="truncate text-[8.5px] font-extrabold tracking-tight text-[#0a0a0a] min-[390px]:text-[9.5px] sm:text-[10.5px] lg:text-[13px]">
                         {card.title}
                       </p>
@@ -644,16 +638,16 @@ export function EditorialShowcaseSection() {
                   className="relative will-change-[transform,opacity]"
                 >
                   <div
-                    className={`flex flex-col [perspective:900px] transition-all duration-500 ease-out ${
-                      isActive ? "-translate-y-1.5 scale-100" : "scale-[0.97]"
+                    className={`flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isActive ? "-translate-y-2 scale-100" : "scale-[0.97]"
                     }`}
                   >
                     <div className="relative aspect-[3/3.65] w-full overflow-visible [clip-path:inset(-120%_-40%_2px_-40%)]">
                       <div
-                        className={`pointer-events-none absolute inset-x-0 bottom-0 origin-bottom transition-all duration-500 ease-out ${
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 origin-bottom transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "-top-[17%] opacity-100 [transform:perspective(900px)_rotateX(-3deg)_translate3d(0,0,32px)_scale(1.10)] sm:-top-[19%] md:-top-[21%]"
-                            : "top-[4%] opacity-0"
+                            ? "-top-[17%] opacity-100 scale-[1.08] sm:-top-[19%] md:-top-[21%]"
+                            : "top-[4%] opacity-0 scale-100"
                         }`}
                       >
                         <Image

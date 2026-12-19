@@ -141,8 +141,8 @@ export function LatestDropsSection({
   }, []);
 
   return (
-    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip py-10 sm:py-14">
-      <div className="relative mb-6 flex items-center justify-center sm:mb-8">
+    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip pb-8 pt-4 sm:pb-10 sm:pt-6">
+      <div className="relative mb-5 flex items-center justify-center sm:mb-6">
         <h2
           id="latest-drops-heading"
           className="text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:text-2xl lg:text-[1.75rem]"
@@ -186,7 +186,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="card-green-hover group flex w-[68vw] min-w-[210px] max-w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-none border border-zinc-200/90 bg-white transition-colors duration-300 dark:border-[#222222] dark:bg-[#0c0c0c] sm:w-[44vw] md:w-[36vw] lg:w-[calc((100%-3rem)/3)] lg:min-w-0 lg:max-w-none xl:w-[calc((100%-4.5rem)/4)]"
+              className="card-green-hover group flex w-[68vw] min-w-[210px] max-w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200/90 !bg-transparent transition-colors duration-300 dark:border-[#222222] dark:!bg-transparent sm:w-[44vw] md:w-[36vw] lg:w-[calc((100%-3rem)/3)] lg:min-w-0 lg:max-w-none xl:w-[calc((100%-4.5rem)/4)]"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">

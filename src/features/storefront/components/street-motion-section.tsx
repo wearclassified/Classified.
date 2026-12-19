@@ -356,7 +356,7 @@ export function StreetMotionSection() {
         >
           {loopedSlides.map((slide, index) => {
             const cardClass =
-              "group relative aspect-[9/16] w-[42vw] shrink-0 overflow-hidden rounded-2xl border border-[#242424] bg-[#101010] sm:w-[220px] md:w-[245px] lg:w-[270px]";
+              "group relative aspect-[9/16] w-[48vw] shrink-0 overflow-hidden rounded-2xl border border-[#242424] bg-[#101010] sm:w-[32vw] md:w-[24vw] lg:w-[18.8vw]";
             const media = slide.isVideo ? (
               <AutoPlayReelVideo src={slide.src} poster={slide.poster} />
             ) : (
