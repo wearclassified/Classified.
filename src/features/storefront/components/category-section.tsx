@@ -30,7 +30,7 @@ const SHOWCASE_CARD_CLASSNAME =
   "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
 
 const THEME_AWARE_CARD_CLASSNAME =
-  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-white text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57] dark:border-[#262626] dark:bg-[#080808]";
+  "group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden bg-white text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57] dark:bg-[#080808]";
 
 /**
  * Full-bleed 4:5 portrait editorial card shared across category and
@@ -62,7 +62,7 @@ export function EditorialShowcaseCard({
         decoding="async"
         unoptimized
         sizes={sizes}
-        className={`rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`}
+        className={`${themeAwareBg ? "" : "rounded-lg "}object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`}
       />
 
       {/* Top & bottom readability scrims (skipped on themeAwareBg to avoid whitish wash) */}
@@ -79,14 +79,14 @@ export function EditorialShowcaseCard({
 
       {/* Top Centered Extended Display Title */}
       <span
-        className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-1.5 top-3 z-10 text-center font-extrabold uppercase tracking-[0.02em] sm:inset-x-2 sm:top-4 ${
+        className={`${categoryDisplayFont.className} pointer-events-none absolute inset-x-2 z-10 text-center uppercase sm:inset-x-3 ${
           themeAwareBg
-            ? "text-[#0a0a0a] [text-shadow:0_1px_8px_rgba(255,255,255,0.95)] dark:text-white dark:[text-shadow:0_2px_10px_rgba(0,0,0,0.9)]"
-            : "text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
-        } ${
-          allowTitleWrap
-            ? "text-balance leading-[1.15] text-[clamp(0.62rem,2.6vw,0.96rem)] sm:text-[clamp(0.84rem,2vw,1.08rem)] lg:text-[clamp(0.74rem,0.98vw,1.02rem)]"
-            : "whitespace-nowrap text-[clamp(0.7rem,3.05vw,1.08rem)] sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]"
+            ? "top-3.5 text-[11px] font-bold tracking-[0.18em] text-[#0a0a0a] transition-colors duration-200 group-hover:text-[#03bf93] dark:text-[#f5f5f5] sm:top-4 sm:text-xs"
+            : `top-3 font-extrabold tracking-[0.02em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:top-4 ${
+                allowTitleWrap
+                  ? "text-balance leading-[1.15] text-[clamp(0.62rem,2.6vw,0.96rem)] sm:text-[clamp(0.84rem,2vw,1.08rem)] lg:text-[clamp(0.74rem,0.98vw,1.02rem)]"
+                  : "whitespace-nowrap text-[clamp(0.7rem,3.05vw,1.08rem)] sm:text-[clamp(0.95rem,2.3vw,1.18rem)] lg:text-[clamp(0.84rem,1.12vw,1.15rem)]"
+              }`
         }`}
       >
         {title}
@@ -95,10 +95,10 @@ export function EditorialShowcaseCard({
       {/* Optional Bottom Promo Banner */}
       {promoLabel ? (
         <span
-          className={`pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)] ${
+          className={`pointer-events-none absolute inset-x-2 z-10 whitespace-nowrap text-center uppercase ${
             themeAwareBg
-              ? "[text-shadow:0_1px_6px_rgba(0,0,0,0.35)] dark:[text-shadow:0_2px_10px_rgba(0,0,0,0.9)]"
-              : "drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
+              ? "bottom-3 text-[10px] font-semibold tracking-[0.2em] text-[#03bf93] sm:bottom-3.5 sm:text-[11px]"
+              : "bottom-1.5 text-[clamp(1.22rem,5.7vw,2.05rem)] font-black leading-[0.86] tracking-[-0.04em] text-[#03bf93] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)]"
           }`}
         >
           {promoLabel}
@@ -142,10 +142,10 @@ export function EditorialShowcaseGrid({
     <section
       id={id}
       aria-label={ariaLabel}
-      className={`mx-auto w-full px-2 sm:px-6 lg:px-16 ${className}`}
+      className={`mx-auto w-full px-4 sm:px-8 lg:px-16 ${className}`}
     >
       {heading}
-      <div className="grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-8">{children}</div>
     </section>
   );
 }
@@ -159,10 +159,11 @@ export function CategorySection() {
     <EditorialShowcaseGrid
       id="categories"
       ariaLabel="Classified. Standards"
+      className="py-10 sm:py-14 lg:py-16"
       heading={
         <h2
           id="classified-standards-heading"
-          className="mb-5 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-7 sm:text-2xl lg:text-[1.75rem]"
+          className="mb-7 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-9 sm:text-2xl lg:text-[1.75rem]"
         >
           Classified. <span className="text-[#03bf93]">Standards</span>
         </h2>

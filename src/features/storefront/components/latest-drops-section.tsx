@@ -141,8 +141,8 @@ export function LatestDropsSection({
   }, []);
 
   return (
-    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip pb-4 pt-7 sm:pb-6 sm:pt-10">
-      <div className="relative mb-5 flex items-center justify-center sm:mb-7">
+    <section id="latest-drops" aria-labelledby="latest-drops-heading" className="store-container overflow-x-clip py-10 sm:py-14">
+      <div className="relative mb-6 flex items-center justify-center sm:mb-8">
         <h2
           id="latest-drops-heading"
           className="text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:text-2xl lg:text-[1.75rem]"
@@ -176,7 +176,7 @@ export function LatestDropsSection({
 
       <div
         ref={trackRef}
-        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:gap-5 lg:px-0"
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:gap-6 lg:px-0"
       >
         {products.map((product) => {
           const isWishlisted = wishlist.has(product.id);
@@ -186,7 +186,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="card-green-hover group flex w-[42.5vw] min-w-[162px] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-colors duration-300 dark:border-[#262626] dark:bg-[#0e0e0e] dark:shadow-none sm:w-[36vw] md:w-[29vw] lg:w-[calc((100%-3.75rem)/4)] lg:min-w-0 lg:max-w-none"
+              className="card-green-hover group flex w-[68vw] min-w-[210px] max-w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-none border border-zinc-200/90 bg-white transition-colors duration-300 dark:border-[#222222] dark:bg-[#0c0c0c] sm:w-[44vw] md:w-[36vw] lg:w-[calc((100%-3rem)/3)] lg:min-w-0 lg:max-w-none xl:w-[calc((100%-4.5rem)/4)]"
             >
               {/* Framed Product Media */}
               <div className="p-2 pb-0 sm:p-2.5 sm:pb-0">

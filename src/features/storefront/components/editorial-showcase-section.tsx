@@ -395,7 +395,7 @@ export function EditorialShowcaseSection() {
 
       <div className="store-container">
         {selectedCard ? (
-          <div className="grid grid-cols-[0.9fr_1.1fr] items-center gap-2.5 py-3 sm:grid-cols-2 sm:gap-8 md:grid-cols-[0.95fr_1.05fr] md:gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:py-8">
+          <div className="mx-auto grid max-w-6xl grid-cols-[0.9fr_1.1fr] items-center gap-3 py-4 sm:grid-cols-2 sm:gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-10 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12 lg:py-8">
             {/* Left Grid: 3D Flipping Selected Card (FLIP-morphed directly from clicked card) */}
             <div className="flex justify-center md:justify-start">
               <div
@@ -445,9 +445,12 @@ export function EditorialShowcaseSection() {
             {/* Right Grid: Product Spotlight Details & Controls */}
             <div
               key={`${selectedCard.id}-details`}
-              className="flex min-w-0 flex-col items-start justify-center text-left lg:pl-4"
+              className="flex min-w-0 flex-col items-start justify-center text-left"
             >
-              <p className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(14.5px,4.4vw,21px)] font-black uppercase leading-[1.08] tracking-[0.015em] text-white sm:mb-0 sm:gap-x-2.5 sm:text-3xl sm:leading-[1.05] lg:mb-2 lg:text-5xl lg:leading-[1.02] xl:text-[3.5rem]">
+              <p className="mb-1 font-mono text-[clamp(7px,1.9vw,8.5px)] font-semibold uppercase tracking-[0.18em] text-[#03bf93] [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.12s_both] motion-reduce:animate-none sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-xs lg:tracking-[0.24em]">
+                Lookbook Spotlight
+              </p>
+              <p className="mb-1 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(14px,4.2vw,20px)] font-black uppercase leading-[1.08] tracking-[0.015em] text-white sm:gap-x-2.5 sm:text-2xl sm:leading-[1.06] lg:mb-2 lg:text-4xl lg:leading-[1.04] xl:text-[2.75rem]">
                 <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2.5">
                   <span className="inline-block [animation:editorial-panel-fade-in_0.5s_cubic-bezier(0.22,1,0.36,1)_0.18s_both] motion-reduce:animate-none">
                     The
@@ -460,11 +463,7 @@ export function EditorialShowcaseSection() {
                   Archive Edition
                 </span>
               </p>
-
-              <p className="mt-0.5 font-mono text-[clamp(7px,1.9vw,8.5px)] font-semibold uppercase tracking-[0.16em] text-[#03bf93] [animation:editorial-panel-fade-in_0.55s_cubic-bezier(0.22,1,0.36,1)_0.14s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-[10px] sm:tracking-[0.22em] lg:mt-2 lg:text-[13px] lg:tracking-[0.24em]">
-                Lookbook Spotlight
-              </p>
-              <h3 className="mt-0.5 text-[clamp(11.5px,3.3vw,14.5px)] font-extrabold uppercase leading-[1.05] tracking-[-0.02em] text-white [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] motion-reduce:animate-none sm:mt-1.5 sm:text-3xl lg:mt-3 lg:text-5xl xl:text-[3.5rem]">
+              <h3 className="mt-1 text-[clamp(12px,3.3vw,15px)] font-bold uppercase leading-[1.1] tracking-[-0.015em] text-white [animation:editorial-panel-fade-in_0.55s_cubic-bezier(0.22,1,0.36,1)_0.22s_both] motion-reduce:animate-none sm:mt-2 sm:text-2xl lg:mt-2 lg:text-3xl xl:text-[2.25rem]">
                 {selectedProduct?.name ?? selectedCard.title}
               </h3>
               <p className="mt-0.5 text-[clamp(7.5px,2.1vw,9px)] font-medium uppercase tracking-[0.12em] text-[#9ca3af] [animation:editorial-panel-fade-in_0.6s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] motion-reduce:animate-none sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:mt-1.5 lg:text-base lg:tracking-[0.16em]">
@@ -520,17 +519,17 @@ export function EditorialShowcaseSection() {
           </div>
         ) : (
         <div className="relative pt-10 pb-3 sm:pt-12 md:pt-8 md:pb-24 lg:pt-12 lg:pb-32 xl:pb-36">
-          {/* Layer 2 (z-20): Centered Italic Oversized Denica Wordmark */}
-          <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-20 max-md:-translate-y-1/2 md:static">
+          {/* Layer 0 (z-[5]): Controlled Backdrop Wordmark (stays behind lookbook cards) */}
+          <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-[5] max-md:-translate-y-1/2 md:static">
             <div
               ref={wordmarkRef}
               aria-hidden="true"
-              className="pointer-events-none relative z-20 flex w-full will-change-[transform,opacity] select-none justify-center"
+              className="pointer-events-none relative z-[5] flex w-full will-change-[transform,opacity] select-none justify-center opacity-85"
             >
               <p className="relative inline-block whitespace-nowrap">
                 <span
                   data-wordmark-text
-                  className="inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1.5px_#ffffff] sm:[-webkit-text-stroke:2.5px_#ffffff] lg:[-webkit-text-stroke:3.5px_#ffffff] [transform:scaleY(1.3)] text-[clamp(3.15rem,14.5vw,4.6rem)] font-black uppercase leading-[0.84] tracking-[0.02em] text-white sm:text-[clamp(4.6rem,14.8vw,7.4rem)] md:[transform:scaleY(1.38)] md:text-[clamp(5.6rem,14.4vw,14.2rem)] md:tracking-[0.025em]"
+                  className="inline-block origin-center [paint-order:stroke_fill] [-webkit-text-stroke:1px_#ffffff] sm:[-webkit-text-stroke:1.5px_#ffffff] lg:[-webkit-text-stroke:2px_#ffffff] [transform:scaleY(1.12)] text-[clamp(2.5rem,11.5vw,3.6rem)] font-black uppercase leading-[0.86] tracking-[0.02em] text-white sm:text-[clamp(3.6rem,11.8vw,5.6rem)] md:[transform:scaleY(1.18)] md:text-[clamp(4.4rem,11.2vw,10.6rem)] md:tracking-[0.025em]"
                 >
                   CLASSIFIED<span className="!text-[#03bf93] ![-webkit-text-stroke-color:#03bf93]">.</span>
                 </span>

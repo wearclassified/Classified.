@@ -7,6 +7,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
 import { storeCategories, type StoreProduct } from "../data/catalog";
+import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
 
@@ -31,13 +32,6 @@ type StorefrontHeaderProps = {
   onQuickView: (product: StoreProduct) => void;
 };
 
-const navigation = [
-  { label: "Collections", href: "/shop/" },
-  { label: "New Drops", href: "/shop/#new-arrivals" },
-  { label: "Members", href: "/membership/" },
-  { label: "About", href: "/about/" },
-];
-
 export function StorefrontHeader({
   cartCount,
   searchOpen,
@@ -49,26 +43,41 @@ export function StorefrontHeader({
   onSearchClose,
   onQuickView,
 }: StorefrontHeaderProps) {
-  const [shopOpen, setShopOpen] = useState(false);
+  const [activeMegaId, setActiveMegaId] = useState<MegaNavId | null>(null);
+  const [hoveredLink, setHoveredLink] = useState<MegaNavLink | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const shopCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerContainerRef = useRef<HTMLDivElement>(null);
 
-  const openShopMenu = () => {
-    if (shopCloseTimerRef.current) {
-      clearTimeout(shopCloseTimerRef.current);
-      shopCloseTimerRef.current = null;
+  const openMegaMenu = (id: MegaNavId) => {
+    if (megaCloseTimerRef.current) {
+      clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
     }
-    setShopOpen(true);
+    setActiveMegaId((prev) => {
+      if (prev !== id) setHoveredLink(null);
+      return id;
+    });
   };
 
-  const scheduleCloseShopMenu = () => {
-    if (shopCloseTimerRef.current) clearTimeout(shopCloseTimerRef.current);
-    shopCloseTimerRef.current = setTimeout(() => {
-      setShopOpen(false);
-    }, 120);
+  const scheduleCloseMegaMenu = () => {
+    if (megaCloseTimerRef.current) clearTimeout(megaCloseTimerRef.current);
+    megaCloseTimerRef.current = setTimeout(() => {
+      setActiveMegaId(null);
+      setHoveredLink(null);
+    }, 140);
+  };
+
+  const closeMegaMenu = () => {
+    if (megaCloseTimerRef.current) {
+      clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
+    }
+    setActiveMegaId(null);
+    setHoveredLink(null);
   };
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
@@ -115,9 +124,29 @@ export function StorefrontHeader({
     : "border border-transparent bg-transparent shadow-none";
 
   useEffect(() => {
+    if (!activeMegaId) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (headerContainerRef.current && !headerContainerRef.current.contains(event.target as Node)) {
+        closeMegaMenu();
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        closeMegaMenu();
+      }
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeMegaId]);
+
+  useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       if (searchOpen) {
-        setShopOpen(false);
+        closeMegaMenu();
         setSearchPhase("open");
         return;
       }
@@ -152,7 +181,7 @@ export function StorefrontHeader({
     <>
       <div className="sticky top-0 z-40 w-full -mb-14 lg:-mb-[72px]">
         <TopAnnouncementBar />
-        <div className="relative z-30">
+        <div ref={headerContainerRef} className="relative z-30">
           {showSearchBackdrop ? (
             <button
               type="button"
@@ -179,92 +208,32 @@ export function StorefrontHeader({
 
               <nav
                 aria-label="Main navigation"
+                onMouseLeave={scheduleCloseMegaMenu}
                 className={`pointer-events-auto relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-all duration-300 ${pillCardClass}`}
               >
-                <div
-                  className="flex h-full items-center"
-                  onMouseEnter={openShopMenu}
-                  onMouseLeave={scheduleCloseShopMenu}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={shopOpen}
-                    aria-haspopup="true"
-                    onClick={() => setShopOpen((open) => !open)}
-                    className="store-nav-link inline-flex items-center"
-                  >
-                    Shop
-                  </button>
-                </div>
-                {navigation.map((item) => (
-                  <Link key={item.label} href={item.href} className="store-nav-link">
-                    {item.label}
-                  </Link>
-                ))}
-                {shopOpen ? (
-                  <div
-                    onMouseEnter={openShopMenu}
-                    onMouseLeave={scheduleCloseShopMenu}
-                    className="absolute left-1/2 top-[calc(100%+10px)] z-40 w-[min(92vw,760px)] -translate-x-1/2 rounded-2xl border border-zinc-200 bg-white/95 p-5 text-black shadow-2xl backdrop-blur-xl dark:border-[#262626] dark:bg-[#0c0c0c]/95 dark:text-[#f5f5f5]"
-                  >
-                    <div className="grid grid-cols-4 gap-4">
-                      {storeCategories.map((category) => (
-                        <div key={category.id} className="group flex flex-col">
-                          <Link
-                            href={`/collections/${category.id}/`}
-                            onClick={() => setShopOpen(false)}
-                            className="block overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 transition-colors group-hover:border-[#03bf93] dark:border-[#262626] dark:bg-[#141414]"
-                          >
-                            <div className="relative aspect-[4/3] w-full overflow-hidden">
-                              <Image
-                                src={category.image}
-                                alt={category.imageAlt}
-                                fill
-                                unoptimized
-                                sizes="180px"
-                                className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                              />
-                            </div>
-                          </Link>
-                          <Link
-                            href={`/collections/${category.id}/`}
-                            onClick={() => setShopOpen(false)}
-                            className="mt-2.5 text-xs font-bold uppercase tracking-[0.12em] !text-[#0a0a0a] transition-colors hover:!text-[#03bf93] dark:!text-white dark:hover:!text-[#03bf93]"
-                          >
-                            {category.name}
-                          </Link>
-                          {category.subcategories ? (
-                            <ul className="mt-1.5 space-y-1">
-                              {category.subcategories.slice(0, 4).map((sub) => (
-                                <li key={sub.id}>
-                                  <Link
-                                    href={`/collections/${category.id}/#${sub.id}`}
-                                    onClick={() => setShopOpen(false)}
-                                    className="block truncate text-[11px] text-zinc-600 transition-colors hover:text-black dark:text-[#a1a1aa] dark:hover:text-white"
-                                  >
-                                    {sub.name}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-[#262626]">
-                      <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-[#737373]">
-                        Drop 01 · Engineered Heavyweight Streetwear
-                      </span>
-                      <Link
-                        href="/shop/"
-                        onClick={() => setShopOpen(false)}
-                        className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#03bf93] transition-opacity hover:opacity-80"
-                      >
-                        View All Collections →
-                      </Link>
-                    </div>
-                  </div>
-                ) : null}
+                {megaNavigation.map((item) => {
+                  const isActive = activeMegaId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-expanded={isActive}
+                      aria-haspopup="true"
+                      onMouseEnter={() => openMegaMenu(item.id)}
+                      onFocus={() => openMegaMenu(item.id)}
+                      onClick={() => setActiveMegaId((prev) => (prev === item.id ? null : item.id))}
+                      onKeyDown={(event) => {
+                        if (event.key === "ArrowDown") {
+                          event.preventDefault();
+                          openMegaMenu(item.id);
+                        }
+                      }}
+                      className="store-nav-link cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </nav>
 
               <div className="store-desktop-actions pointer-events-auto flex h-11 w-full items-center justify-end gap-2">
@@ -294,7 +263,7 @@ export function StorefrontHeader({
                     type="button"
                     aria-label="Account — log in"
                     onClick={() => {
-                      setShopOpen(false);
+                      closeMegaMenu();
                       onSearchCloseRef.current();
                       setLoginOpen(true);
                     }}
@@ -306,6 +275,143 @@ export function StorefrontHeader({
               </div>
             </div>
           </header>
+
+          {/* Full-Width Luxury Editorial Desktop Mega Dropdown */}
+          {(() => {
+            const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
+            return (
+              <div
+                onMouseEnter={() => {
+                  if (activeMegaId) openMegaMenu(activeMegaId);
+                }}
+                onMouseLeave={scheduleCloseMegaMenu}
+                aria-hidden={!activeItem}
+                className={`store-mega-panel absolute inset-x-0 top-full z-20 hidden w-full border-b transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
+                  activeItem
+                    ? "pointer-events-auto translate-y-0 opacity-100"
+                    : "pointer-events-none -translate-y-1.5 opacity-0 !border-transparent"
+                }`}
+              >
+                {activeItem ? (
+                  <div className="mx-auto w-full max-w-[1280px] px-8 pb-6 pt-8 xl:px-12">
+                    {/* Editorial Headline & Subtitle */}
+                    <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
+                      <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
+                        {activeItem.headline}
+                      </h2>
+                      <p className="mt-1 text-xs tracking-[0.02em] !text-[#a1a1aa] dark:!text-zinc-600">
+                        {activeItem.subtitle}
+                      </p>
+                    </div>
+
+                    {/* Three-Section Layout: 25% / 25% / 50% with consistent height */}
+                    <div className="grid min-h-[250px] grid-cols-[1fr_1fr_2fr] items-start gap-10 xl:gap-12">
+                      {activeItem.columns.map((column) => {
+                        const links = getAvailableLinks(column.links);
+                        return (
+                          <div key={column.title}>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!text-zinc-500">
+                              {column.title}
+                            </p>
+                            <ul className="mt-4 space-y-2.5">
+                              {links.map((link) => (
+                                <li key={link.label}>
+                                  <Link
+                                    href={link.href}
+                                    onClick={closeMegaMenu}
+                                    onMouseEnter={() => setHoveredLink(link)}
+                                    onMouseLeave={() => setHoveredLink(null)}
+                                    onFocus={() => setHoveredLink(link)}
+                                    className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+
+                      {/* Right Section (50%): Sharp Rectangular Editorial Visual (smooth crossfade on hover) */}
+                      {(() => {
+                        const displayImage = hoveredLink?.previewImage ?? activeItem.featuredImage;
+                        const displayTitle = hoveredLink?.previewTitle ?? activeItem.featuredTitle;
+                        const displayHref = hoveredLink?.href ?? activeItem.ctaHref;
+
+                        const imageCandidates = Array.from(
+                          new Map(
+                            [
+                              { src: activeItem.featuredImage, alt: activeItem.featuredImageAlt },
+                              ...activeItem.columns.flatMap((col) =>
+                                getAvailableLinks(col.links)
+                                  .filter((l) => Boolean(l.previewImage))
+                                  .map((l) => ({
+                                    src: l.previewImage!,
+                                    alt: l.previewAlt ?? activeItem.featuredImageAlt,
+                                  })),
+                              ),
+                            ].map((entry) => [entry.src, entry]),
+                          ).values(),
+                        );
+
+                        return (
+                          <div className="flex flex-col">
+                            <Link
+                              href={displayHref}
+                              onClick={closeMegaMenu}
+                              className="group block overflow-hidden !bg-[#141414] dark:!bg-zinc-100"
+                            >
+                              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                                {imageCandidates.map((img) => {
+                                  const isCurrent = img.src === displayImage;
+                                  return (
+                                    <Image
+                                      key={img.src}
+                                      src={img.src}
+                                      alt={img.alt}
+                                      fill
+                                      loading="eager"
+                                      decoding="async"
+                                      unoptimized
+                                      sizes="(max-width: 1280px) 45vw, 580px"
+                                      className={`object-cover object-center transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                                        isCurrent
+                                          ? "z-10 scale-100 opacity-100 group-hover:scale-[1.025]"
+                                          : "pointer-events-none z-0 scale-[1.02] opacity-0"
+                                      }`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </Link>
+                            <div className="mt-3 flex items-baseline justify-between gap-4">
+                              <span className="text-sm font-semibold tracking-[-0.01em] transition-opacity duration-200 !text-white dark:!text-[#0a0a0a]">
+                                {displayTitle}
+                              </span>
+                              <Link
+                                href={activeItem.ctaHref}
+                                onClick={closeMegaMenu}
+                                className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 hover:after:scale-x-100"
+                              >
+                                {activeItem.ctaLabel}
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Bottom Signature */}
+                    <div className="mt-7 flex items-center justify-between border-t !border-[#262626] pt-4 text-[10px] font-medium uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!border-zinc-200 dark:!text-zinc-500">
+                      <span>CLASSIFIED. / NOT FOR EVERYONE.</span>
+                      <span className="font-mono">{activeItem.indexLabel}</span>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })()}
 
           <header
             data-scrolled={isScrolled ? "true" : "false"}
@@ -332,6 +438,143 @@ export function StorefrontHeader({
               />
             </div>
           </header>
+
+          {/* Full-Width Luxury Editorial Desktop Mega Dropdown */}
+          {(() => {
+            const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
+            return (
+              <div
+                onMouseEnter={() => {
+                  if (activeMegaId) openMegaMenu(activeMegaId);
+                }}
+                onMouseLeave={scheduleCloseMegaMenu}
+                aria-hidden={!activeItem}
+                className={`store-mega-panel absolute inset-x-0 top-full z-20 hidden w-full border-b transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:block ${
+                  activeItem
+                    ? "pointer-events-auto translate-y-0 opacity-100"
+                    : "pointer-events-none -translate-y-1.5 opacity-0 !border-transparent"
+                }`}
+              >
+                {activeItem ? (
+                  <div className="mx-auto w-full max-w-[1280px] px-8 pb-6 pt-8 xl:px-12">
+                    {/* Editorial Headline & Subtitle */}
+                    <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
+                      <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
+                        {activeItem.headline}
+                      </h2>
+                      <p className="mt-1 text-xs tracking-[0.02em] !text-[#a1a1aa] dark:!text-zinc-600">
+                        {activeItem.subtitle}
+                      </p>
+                    </div>
+
+                    {/* Three-Section Layout: 25% / 25% / 50% with consistent height */}
+                    <div className="grid min-h-[250px] grid-cols-[1fr_1fr_2fr] items-start gap-10 xl:gap-12">
+                      {activeItem.columns.map((column) => {
+                        const links = getAvailableLinks(column.links);
+                        return (
+                          <div key={column.title}>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!text-zinc-500">
+                              {column.title}
+                            </p>
+                            <ul className="mt-4 space-y-2.5">
+                              {links.map((link) => (
+                                <li key={link.label}>
+                                  <Link
+                                    href={link.href}
+                                    onClick={closeMegaMenu}
+                                    onMouseEnter={() => setHoveredLink(link)}
+                                    onMouseLeave={() => setHoveredLink(null)}
+                                    onFocus={() => setHoveredLink(link)}
+                                    className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+
+                      {/* Right Section (50%): Sharp Rectangular Editorial Visual (smooth crossfade on hover) */}
+                      {(() => {
+                        const displayImage = hoveredLink?.previewImage ?? activeItem.featuredImage;
+                        const displayTitle = hoveredLink?.previewTitle ?? activeItem.featuredTitle;
+                        const displayHref = hoveredLink?.href ?? activeItem.ctaHref;
+
+                        const imageCandidates = Array.from(
+                          new Map(
+                            [
+                              { src: activeItem.featuredImage, alt: activeItem.featuredImageAlt },
+                              ...activeItem.columns.flatMap((col) =>
+                                getAvailableLinks(col.links)
+                                  .filter((l) => Boolean(l.previewImage))
+                                  .map((l) => ({
+                                    src: l.previewImage!,
+                                    alt: l.previewAlt ?? activeItem.featuredImageAlt,
+                                  })),
+                              ),
+                            ].map((entry) => [entry.src, entry]),
+                          ).values(),
+                        );
+
+                        return (
+                          <div className="flex flex-col">
+                            <Link
+                              href={displayHref}
+                              onClick={closeMegaMenu}
+                              className="group block overflow-hidden !bg-[#141414] dark:!bg-zinc-100"
+                            >
+                              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                                {imageCandidates.map((img) => {
+                                  const isCurrent = img.src === displayImage;
+                                  return (
+                                    <Image
+                                      key={img.src}
+                                      src={img.src}
+                                      alt={img.alt}
+                                      fill
+                                      loading="eager"
+                                      decoding="async"
+                                      unoptimized
+                                      sizes="(max-width: 1280px) 45vw, 580px"
+                                      className={`object-cover object-center transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                                        isCurrent
+                                          ? "z-10 scale-100 opacity-100 group-hover:scale-[1.025]"
+                                          : "pointer-events-none z-0 scale-[1.02] opacity-0"
+                                      }`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </Link>
+                            <div className="mt-3 flex items-baseline justify-between gap-4">
+                              <span className="text-sm font-semibold tracking-[-0.01em] transition-opacity duration-200 !text-white dark:!text-[#0a0a0a]">
+                                {displayTitle}
+                              </span>
+                              <Link
+                                href={activeItem.ctaHref}
+                                onClick={closeMegaMenu}
+                                className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 hover:after:scale-x-100"
+                              >
+                                {activeItem.ctaLabel}
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Bottom Signature */}
+                    <div className="mt-7 flex items-center justify-between border-t !border-[#262626] pt-4 text-[10px] font-medium uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!border-zinc-200 dark:!text-zinc-500">
+                      <span>CLASSIFIED. / NOT FOR EVERYONE.</span>
+                      <span className="font-mono">{activeItem.indexLabel}</span>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })()}
         </div>
       </div>
 
@@ -394,8 +637,8 @@ export function StorefrontHeader({
                   </Link>
                 </div>
               ))}
-              {navigation.map((item) => (
-                <div key={item.label} className="py-1">
+              {megaNavigation.map((item) => (
+                <div key={item.id} className="py-1">
                   <Link
                     href={item.href}
                     onClick={closeMobileMenu}

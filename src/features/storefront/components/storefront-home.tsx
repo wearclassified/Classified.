@@ -26,9 +26,6 @@ const StreetMotionSection = dynamic(() =>
 const BrandManifesto = dynamic(() =>
   import("./brand-manifesto").then((m) => m.BrandManifesto),
 );
-const MembershipSection = dynamic(() =>
-  import("./membership-section").then((m) => m.MembershipSection),
-);
 const StorefrontFooter = dynamic(() =>
   import("./storefront-footer").then((m) => m.StorefrontFooter),
 );
@@ -149,9 +146,6 @@ export function StorefrontHome() {
         </SectionReveal>
         <SectionReveal delayMs={40}>
           <BrandManifesto />
-        </SectionReveal>
-        <SectionReveal delayMs={40}>
-          <MembershipSection />
         </SectionReveal>
       </main>
       <SectionReveal delayMs={20}>

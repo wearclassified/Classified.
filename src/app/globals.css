@@ -1372,3 +1372,15 @@ html:not(.dark) .storefront-shell .group:active .group-card-green-hover {
     animation: none;
   }
 }
+
+html:not(.dark) .storefront-shell .store-mega-panel {
+  background-color: #080808;
+  border-color: #262626;
+  color: #f5f5f5;
+}
+
+html.dark .storefront-shell .store-mega-panel {
+  background-color: #ffffff;
+  border-color: #e4e4e7;
+  color: #0a0a0a;
+}
