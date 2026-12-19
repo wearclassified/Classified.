@@ -51,34 +51,7 @@ export function BrandManifesto() {
         className="mx-auto grid w-full grid-cols-1 lg:grid-cols-[1.5fr_1fr]"
       >
         {/* LEFT COLUMN — THE MANIFESTO (60%) */}
-        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-24 sm:px-10 lg:border-b-0 lg:border-r lg:px-14 lg:py-32 xl:px-20 dark:!border-[#1A1A1A]">
-          {/* Right-edge transparent Genesis artwork (Black in Light mode, White in Dark mode) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-4 right-2 -z-20 w-[46%] sm:inset-y-6 sm:right-6 sm:w-[42%] lg:inset-y-8 lg:right-10 lg:w-[40%]"
-          >
-            <Image
-              src={manifestoBlackImage}
-              alt="Classified. Genesis black artwork"
-              fill
-              loading="lazy"
-              decoding="async"
-              unoptimized
-              sizes="(max-width: 1024px) 46vw, 24vw"
-              className="object-contain object-right opacity-25 transition-opacity duration-300 dark:opacity-0 sm:opacity-75 lg:opacity-95"
-            />
-            <Image
-              src={manifestoWhiteImage}
-              alt="Classified. Genesis white artwork"
-              fill
-              loading="lazy"
-              decoding="async"
-              unoptimized
-              sizes="(max-width: 1024px) 46vw, 24vw"
-              className="object-contain object-right opacity-0 transition-opacity duration-300 dark:opacity-25 dark:sm:opacity-75 dark:lg:opacity-95"
-            />
-          </div>
-
+        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-16 sm:px-10 sm:py-24 lg:border-b-0 lg:border-r lg:px-14 lg:py-32 xl:px-20 dark:!border-[#1A1A1A]">
           {/* Subtle film grain texture */}
           <div
             aria-hidden="true"
@@ -90,27 +63,127 @@ export function BrandManifesto() {
             }}
           />
 
-          <div>
+          <div className="relative z-10 sm:max-w-[56%] lg:max-w-[55%]">
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] !text-[#78716c] dark:!text-neutral-500">
               01 // THE MANIFESTO
             </p>
 
             <h2
-              className={`${editorialSerif.className} mt-8 max-w-2xl text-[clamp(2.65rem,5.4vw,4.85rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white`}
+              className={`${editorialSerif.className} mt-6 text-[clamp(2.5rem,4.6vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:mt-8`}
             >
               Your fit speaks
               <br />
               before you do.
             </h2>
 
-            <div aria-hidden="true" className="my-8 h-px w-full max-w-lg !bg-[#dedbd3] dark:!bg-[#1F1F1F] sm:my-10" />
+            <div aria-hidden="true" className="my-6 h-px w-full !bg-[#dedbd3] dark:!bg-[#1F1F1F] sm:my-8" />
 
-            <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] !text-[#57534e] dark:!text-neutral-400">
+            {/* Desktop horizontal spec strip (sm+) */}
+            <p className="hidden font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] !text-[#57534e] dark:!text-neutral-400 sm:block">
               250 GSM HEAVYWEIGHT &nbsp;&mdash;&nbsp; ZERO LOGOS &nbsp;&mdash;&nbsp; SMALL-BATCH DROPS
             </p>
+
+            <p className="hidden max-w-md text-[13px] leading-relaxed !text-[#57534e] dark:!text-neutral-400 sm:mt-6 sm:block">
+              Engineered from dense compact cotton and French terry with zero loud branding — built for those who let silhouette, weight, and presence speak first.
+            </p>
+
+            <dl className="hidden grid-cols-3 gap-4 border-y !border-[#dedbd3] py-4 dark:!border-[#1F1F1F] sm:mt-8 sm:grid">
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.22em] !text-[#78716c] dark:!text-neutral-500">
+                  Weight
+                </dt>
+                <dd className="mt-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  250–480 GSM
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.22em] !text-[#78716c] dark:!text-neutral-500">
+                  Origin
+                </dt>
+                <dd className="mt-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  Dhaka, BD
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.22em] !text-[#78716c] dark:!text-neutral-500">
+                  Production
+                </dt>
+                <dd className="mt-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  Small Batch
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <p className="mt-16 font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 lg:mt-24">
+          {/* Mobile 2-column row: specs stacked on left, Genesis model on right; sm+: absolute right */}
+          <div className="my-6 grid grid-cols-[auto_1fr] items-center gap-4 sm:my-0 sm:block">
+            <ul className="space-y-3 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] !text-[#57534e] dark:!text-neutral-400 sm:hidden">
+              <li>250 GSM HEAVYWEIGHT</li>
+              <li>ZERO LOGOS</li>
+              <li>SMALL-BATCH DROPS</li>
+            </ul>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative h-[240px] w-full sm:absolute sm:inset-y-6 sm:right-4 sm:my-0 sm:h-auto sm:w-[40%] sm:-z-20 lg:inset-y-8 lg:right-6 lg:w-[41%]"
+            >
+              <Image
+                src={manifestoBlackImage}
+                alt="Classified. Genesis black artwork"
+                fill
+                loading="lazy"
+                decoding="async"
+                unoptimized
+                sizes="(max-width: 639px) 55vw, (max-width: 1024px) 40vw, 24vw"
+                className="object-contain object-right opacity-95 transition-opacity duration-300 dark:opacity-0"
+              />
+              <Image
+                src={manifestoWhiteImage}
+                alt="Classified. Genesis white artwork"
+                fill
+                loading="lazy"
+                decoding="async"
+                unoptimized
+                sizes="(max-width: 639px) 55vw, (max-width: 1024px) 40vw, 24vw"
+                className="object-contain object-right opacity-0 transition-opacity duration-300 dark:opacity-95"
+              />
+            </div>
+          </div>
+
+          {/* Mobile-only statement + 3-col spec index below the visual */}
+          <div className="sm:hidden">
+            <p className="text-[13px] leading-relaxed !text-[#57534e] dark:!text-neutral-400">
+              Engineered from dense compact cotton and French terry with zero loud branding — built for those who let silhouette, weight, and presence speak first.
+            </p>
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-y !border-[#dedbd3] py-3.5 dark:!border-[#1F1F1F]">
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                  Weight
+                </dt>
+                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  250–480 GSM
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                  Origin
+                </dt>
+                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  Dhaka, BD
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] !text-[#78716c] dark:!text-neutral-500">
+                  Production
+                </dt>
+                <dd className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] !text-[#0a0a0a] dark:!text-neutral-200">
+                  Small Batch
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <p className="relative z-10 mt-6 font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 sm:mt-16 sm:max-w-[56%] lg:mt-24">
             NOT FOR EVERYONE.
           </p>
         </div>
@@ -133,7 +206,7 @@ export function BrandManifesto() {
             {/* Matte-Brushed Metallic Membership Card Artifact (0px radius) */}
             <div
               aria-hidden="true"
-              className="relative mt-8 flex aspect-[1.68/1] w-full max-w-[380px] flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-6"
+              className="relative mt-8 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 sm:p-8"
             >
               {/* Faint hairline geometric grid */}
               <div
@@ -148,7 +221,7 @@ export function BrandManifesto() {
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.065)_48%,transparent_72%)]" />
 
               <span
-                className={`${editorialSerif.className} relative z-10 text-xl font-semibold tracking-[-0.02em] !text-neutral-300`}
+                className={`${editorialSerif.className} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300`}
               >
                 Classified.
               </span>

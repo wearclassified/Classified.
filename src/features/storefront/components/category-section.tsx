@@ -181,7 +181,9 @@ export function CategorySection() {
           imageClassName={
             category.id === "tees"
               ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"
-              : "object-center group-hover:scale-[1.045]"
+              : category.id === "pants"
+                ? "origin-bottom scale-[0.86] object-bottom group-hover:scale-[0.90]"
+                : "object-center group-hover:scale-[1.045]"
           }
         />
       ))}
