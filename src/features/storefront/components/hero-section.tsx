@@ -85,7 +85,7 @@ export function HeroSection() {
       aria-label="Classified featured look"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[72svh] w-full flex-col justify-between overflow-hidden bg-[#f5f5f3] px-4 pb-5 pt-18 text-[#0a0a0a] transition-colors duration-300 dark:bg-[#080808] dark:text-[#f5f5f5] sm:min-h-[84svh] sm:px-8 sm:pb-8 sm:pt-24 lg:min-h-[92svh] lg:px-12"
+      className="relative flex min-h-[72svh] w-full flex-col justify-between overflow-hidden bg-[#F6F5F2] px-4 pb-5 pt-18 text-[#0a0a0a] transition-colors duration-300 dark:bg-[#080808] dark:text-[#f5f5f5] sm:min-h-[84svh] sm:px-8 sm:pb-8 sm:pt-24 lg:min-h-[92svh] lg:px-12"
     >
       {/* Top spacer for balanced vertical framing */}
       <div className="h-1 sm:h-3" aria-hidden="true" />
@@ -106,16 +106,16 @@ export function HeroSection() {
               >
                 <text
                   x="700"
-                  y="206"
+                  y="194"
                   textAnchor="middle"
                   textLength="1388"
-                  lengthAdjust="spacingAndGlyphs"
+                  lengthAdjust="spacing"
                   className="fill-[#0c0c0c] font-black uppercase dark:fill-[#f5f5f5]"
                   style={{
                     fontFamily: "var(--font-geist-sans), 'Impact', 'Arial Narrow', sans-serif",
-                    fontSize: "238px",
+                    fontSize: "194px",
                     fontWeight: 900,
-                    letterSpacing: "-0.03em",
+                    letterSpacing: "0.02em",
                   }}
                 >
                   CLASSIFIED.

@@ -206,28 +206,36 @@ export function BrandManifesto() {
             {/* Matte-Brushed Metallic Membership Card Artifact (0px radius) */}
             <div
               aria-hidden="true"
-              className="relative mt-6 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 sm:p-8"
+              className="relative mt-6 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 dark:!border-zinc-200 dark:bg-[linear-gradient(135deg,#ffffff_0%,#f4f4f5_52%,#ffffff_100%)] sm:p-8"
             >
               {/* Faint hairline geometric grid */}
               <div
-                className="pointer-events-none absolute inset-0 opacity-60"
+                className="pointer-events-none absolute inset-0 opacity-60 dark:hidden"
                 style={{
                   backgroundImage:
                     "linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)",
                   backgroundSize: "28px 28px",
                 }}
               />
+              <div
+                className="pointer-events-none hidden absolute inset-0 opacity-70 dark:block"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px)",
+                  backgroundSize: "28px 28px",
+                }}
+              />
               {/* Subtle metallic sheen */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.065)_48%,transparent_72%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.065)_48%,transparent_72%)] dark:bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.6)_48%,transparent_72%)]" />
 
               <span
-                className={`${editorialSerif.className} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300`}
+                className={`${editorialSerif.className} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300 dark:!text-[#0a0a0a]`}
               >
                 Classified.
               </span>
 
               <div className="relative z-10 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] !text-neutral-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] !text-neutral-500 dark:!text-zinc-500">
                   KEY NO. 001 / 200
                 </span>
                 <span className="h-1.5 w-1.5 rounded-none bg-[#14B8A6]/80" />

@@ -73,9 +73,6 @@ const editorialLookCards: EditorialLookCard[] = [
   },
 ];
 
-const WORDMARK_ENTER_DISTANCE_Y = 92;
-const WORDMARK_EXIT_DISTANCE_Y = -125;
-
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
@@ -259,86 +256,103 @@ export function EditorialShowcaseSection() {
     }
 
     let rafId = 0;
-    let currentCenterRatio = 0.5;
-    let targetCenterRatio = 0.5;
+    let lastTime = 0;
+    let currentBottomRatio = 0.5;
+    let targetBottomRatio = 0.5;
+    let currentTopRatio = 0.1;
+    let targetTopRatio = 0.1;
 
-    const readCenterRatio = () => {
+    const readRatios = () => {
       const rect = section.getBoundingClientRect();
       const viewportH = window.innerHeight || 1;
-      return (rect.top + rect.height / 2) / viewportH;
+      return {
+        bottomRatio: rect.bottom / viewportH,
+        topRatio: rect.top / viewportH,
+      };
     };
 
-    const applyScrollParallax = (centerRatio: number) => {
-      const isDesktopOrTablet = window.innerWidth >= 768;
-      const scaleX = isDesktopOrTablet ? 1 : 0.55;
-      const scaleY = isDesktopOrTablet ? 1 : 0.55;
+    const applyScrollParallax = (bottomRatio: number, topRatio: number) => {
+      const vw = window.innerWidth || 1024;
+      const isDesktopOrTablet = vw >= 768;
+      // Restrained luxury travel distance so cards glide with poise instead of whipping across the screen
+      const slideDistanceX = isDesktopOrTablet ? 180 : 96;
 
-      // Enter completes by the time the section center reaches middle of screen (centerRatio: 1.12 -> 0.52)
-      const enterProgress = clamp01((1.12 - centerRatio) / 0.6);
-      // Exit begins once the user scrolls further down past center plateau (centerRatio: 0.44 -> -0.18)
-      const exitProgress = clamp01((0.44 - centerRatio) / 0.62);
+      // Large resting plateau while scrolling with mouse wheel:
+      // Enter finishes early at bottomRatio = 0.78; exit waits until topRatio passes -0.24.
+      const enterProgress = clamp01((1.04 - bottomRatio) / 0.26);
+      const exitProgress = clamp01((-0.24 - topRatio) / 0.28);
 
-      if (wordmarkRef.current) {
-        const enterEased = 1 - Math.pow(1 - enterProgress, 2.2);
-        const exitEased = Math.pow(exitProgress, 1.25);
-
-        const y =
-          (1 - enterEased) * WORDMARK_ENTER_DISTANCE_Y * scaleY +
-          exitEased * WORDMARK_EXIT_DISTANCE_Y * scaleY;
-        const opacity = clamp01(enterEased * 1.15) * clamp01(1 - exitProgress * 1.25);
-
-        wordmarkRef.current.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        wordmarkRef.current.style.opacity = opacity.toFixed(3);
-      }
-
-      editorialLookCards.forEach((card, index) => {
+      editorialLookCards.forEach((_, index) => {
         const el = cardRefs.current[index];
         if (!el) return;
 
-        const cardEnterRaw = windowProgress(enterProgress, card.enterStart, card.enterEnd);
-        const cardExitRaw = windowProgress(exitProgress, card.exitStart, card.exitEnd);
+        // Tight editorial stagger: Card 0 (0.00->0.66), Card 1 (0.12->0.78), Card 2 (0.24->0.90)
+        const enterStart = index * 0.12;
+        const enterEnd = 0.66 + index * 0.12;
+        // Reverse stagger on exit so cards never cross or overlap
+        const exitStart = (2 - index) * 0.12;
+        const exitEnd = 0.66 + (2 - index) * 0.12;
 
-        const enterEased = 1 - Math.pow(1 - cardEnterRaw, 2.2);
-        const exitEased = Math.pow(cardExitRaw, 1.25);
+        const cardEnterRaw = windowProgress(enterProgress, enterStart, enterEnd);
+        const cardExitRaw = windowProgress(exitProgress, exitStart, exitEnd);
 
-        // Slide IN from right to left ((1 - enterEased) * +distance -> 0), then OUT left to right (0 -> +distance)
-        const x = ((1 - enterEased) + exitEased) * card.slideDistanceX * scaleX;
-        const opacity = clamp01(enterEased * 1.2) * clamp01(1 - cardExitRaw * 1.2);
+        const enterEased = 1 - Math.pow(1 - cardEnterRaw, 3);
+        const exitEased = Math.pow(cardExitRaw, 2.2);
 
-        el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+        const x = ((1 - enterEased) + exitEased) * slideDistanceX;
+        const scale = 0.96 + 0.04 * enterEased - 0.03 * exitEased;
+        const opacity = clamp01(cardEnterRaw / 0.45) * clamp01((1 - cardExitRaw) / 0.45);
+
+        el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.pointerEvents = opacity < 0.08 ? "none" : "";
 
         const overlayEl = overlayCardRefs.current[index];
         if (overlayEl) {
-          overlayEl.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+          overlayEl.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
           overlayEl.style.opacity = opacity.toFixed(3);
         }
       });
     };
 
-    const tick = () => {
-      currentCenterRatio += (targetCenterRatio - currentCenterRatio) * 0.18;
-      if (Math.abs(targetCenterRatio - currentCenterRatio) <= 0.0008) {
-        currentCenterRatio = targetCenterRatio;
-        applyScrollParallax(currentCenterRatio);
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 0.016;
+      lastTime = now;
+
+      const alpha = 1 - Math.exp(-9 * dt);
+      currentBottomRatio += (targetBottomRatio - currentBottomRatio) * alpha;
+      currentTopRatio += (targetTopRatio - currentTopRatio) * alpha;
+      if (
+        Math.abs(targetBottomRatio - currentBottomRatio) <= 0.0005 &&
+        Math.abs(targetTopRatio - currentTopRatio) <= 0.0005
+      ) {
+        currentBottomRatio = targetBottomRatio;
+        currentTopRatio = targetTopRatio;
+        applyScrollParallax(currentBottomRatio, currentTopRatio);
         rafId = 0;
+        lastTime = 0;
         return;
       }
-      applyScrollParallax(currentCenterRatio);
+      applyScrollParallax(currentBottomRatio, currentTopRatio);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const scheduleUpdate = () => {
-      targetCenterRatio = readCenterRatio();
+      const next = readRatios();
+      targetBottomRatio = next.bottomRatio;
+      targetTopRatio = next.topRatio;
       if (!rafId) {
+        lastTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    targetCenterRatio = readCenterRatio();
-    currentCenterRatio = targetCenterRatio;
-    applyScrollParallax(currentCenterRatio);
+    const initial = readRatios();
+    targetBottomRatio = initial.bottomRatio;
+    currentBottomRatio = initial.bottomRatio;
+    targetTopRatio = initial.topRatio;
+    currentTopRatio = initial.topRatio;
+    applyScrollParallax(currentBottomRatio, currentTopRatio);
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });
@@ -519,21 +533,60 @@ export function EditorialShowcaseSection() {
           </div>
         ) : (
         <div className="relative pt-10 pb-3 sm:pt-12 md:pt-8 md:pb-24 lg:pt-12 lg:pb-32 xl:pb-36">
-          {/* Layer 0 (z-[5]): Controlled Backdrop Wordmark (stays behind lookbook cards) */}
-          <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-[5] max-md:-translate-y-1/2 md:static">
+          {/* Layer 0 (z-[25]): Backdrop Wordmark (sits between z-20 lookbook cards and z-30 active PNG cutout) */}
+          <div className="pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-[44%] max-md:z-[25] max-md:-translate-y-1/2 md:relative md:z-[25]">
             <div
               ref={wordmarkRef}
               aria-hidden="true"
-              className="pointer-events-none relative z-[5] flex w-full will-change-[transform,opacity] select-none justify-center opacity-85"
+              className="pointer-events-none relative z-[25] flex w-full select-none justify-center"
             >
-              <p className="relative inline-block whitespace-nowrap">
-                <span
-                  data-wordmark-text
-                  className="inline-block origin-center bg-gradient-to-b from-[#0b5241] via-[#052c22] to-[#080808] bg-clip-text !text-transparent [-webkit-text-fill-color:transparent] [transform:scaleY(1.22)] text-[clamp(3.1rem,13.8vw,4.5rem)] font-black uppercase leading-[0.84] tracking-[0.02em] dark:from-[#03bf93] dark:via-[#074d3c] dark:to-[#0f0f0f] sm:text-[clamp(4.4rem,14.2vw,6.8rem)] md:[transform:scaleY(1.32)] md:text-[clamp(5.4rem,13.6vw,13.6rem)] md:tracking-[0.025em]"
+              <svg
+                data-wordmark-text
+                viewBox="0 0 1200 185"
+                className="block h-auto w-full overflow-visible"
+                preserveAspectRatio="xMidYMax meet"
+              >
+                <defs>
+                  <linearGradient id="editorial-wordmark-shimmer" x1="0" y1="0" x2="1" y2="0.15">
+                    <stop offset="0%" stopColor="#86ffe0" stopOpacity="0" />
+                    <stop offset="42%" stopColor="#86ffe0" stopOpacity="0" />
+                    <stop offset="50%" stopColor="#a7ffea" stopOpacity="0.48" />
+                    <stop offset="58%" stopColor="#86ffe0" stopOpacity="0" />
+                    <stop offset="100%" stopColor="#86ffe0" stopOpacity="0" />
+                    <animateTransform
+                      attributeName="gradientTransform"
+                      type="translate"
+                      from="-1 0"
+                      to="2 0"
+                      dur="6.5s"
+                      repeatCount="indefinite"
+                    />
+                  </linearGradient>
+                </defs>
+                <text
+                  x="600"
+                  y="162"
+                  textAnchor="middle"
+                  textLength="1190"
+                  lengthAdjust="spacing"
+                  className="fill-[#06392F] font-black uppercase dark:fill-[#03bf93]"
+                  style={{ fontSize: "176px", fontWeight: 900, letterSpacing: "0.01em" }}
                 >
-                  CLASSIFIED<span className="!text-[#03bf93] ![-webkit-text-fill-color:#03bf93]">.</span>
-                </span>
-              </p>
+                  CLASSIFIED.
+                </text>
+                <text
+                  x="600"
+                  y="162"
+                  textAnchor="middle"
+                  textLength="1190"
+                  lengthAdjust="spacing"
+                  fill="url(#editorial-wordmark-shimmer)"
+                  className="font-black uppercase"
+                  style={{ fontSize: "176px", fontWeight: 900, letterSpacing: "0.01em" }}
+                >
+                  CLASSIFIED.
+                </text>
+              </svg>
             </div>
           </div>
 
