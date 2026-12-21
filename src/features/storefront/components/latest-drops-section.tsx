@@ -186,7 +186,7 @@ export function LatestDropsSection({
           return (
             <article
               key={product.id}
-              className="card-green-hover group flex w-[calc((100%-0.75rem)/2)] min-w-0 max-w-none shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200/90 !bg-transparent transition-colors duration-300 dark:border-[#222222] dark:!bg-transparent sm:w-[44vw] md:w-[36vw] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]"
+              className="card-green-hover group flex w-[calc((100%-0.75rem)/2)] min-w-0 max-w-none shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200/90 !bg-transparent transition-colors duration-300 dark:border-[#222222] dark:!bg-transparent sm:w-[44vw] md:w-[36vw] lg:w-[calc((100%-4.5rem)/4)] xl:w-[calc((100%-6rem)/5)]"
             >
               {/* Framed Product Media */}
               <div className="p-1.5 pb-0 sm:p-2.5 sm:pb-0">

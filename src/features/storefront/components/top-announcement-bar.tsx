@@ -7,8 +7,8 @@ import { StoreIcon } from "./store-icon";
 type AnnouncementItem = {
   id: string;
   lead: string;
+  separator?: string;
   highlight: string;
-  suffix?: string;
   href: string;
 };
 
@@ -21,17 +21,39 @@ const announcements: AnnouncementItem[] = [
   {
     id: "black-friday",
     lead: "Black Friday Sale Is Live",
-    highlight: "Flat 50% Off 🔥",
+    separator: "|",
+    highlight: "Flat 50% Off",
     href: "/shop/",
   },
   {
     id: "free-delivery",
     lead: "Free Delivery on Orders Over",
     highlight: "৳5,000",
-    suffix: "🚚",
     href: "/faq/",
   },
 ];
+
+function renderAnnouncementCopy(item: AnnouncementItem, interactive = false) {
+  return (
+    <p
+      className={`flex items-center justify-center whitespace-nowrap text-[9.5px] font-bold uppercase tracking-[0.09em] text-white min-[390px]:text-[10px] min-[390px]:tracking-[0.14em] sm:text-[11.5px] sm:tracking-[0.2em] ${
+        interactive ? "transition-colors group-hover:text-zinc-200" : ""
+      }`}
+    >
+      <span>{item.lead}</span>
+      {item.separator ? (
+        <span className="mx-1.5 font-normal text-zinc-600 sm:mx-2">{item.separator}</span>
+      ) : null}
+      <span
+        className={`text-[#03bf93] ${item.separator ? "" : "ml-1"} ${
+          interactive ? "transition-colors group-hover:text-[#00ffb3]" : ""
+        }`}
+      >
+        {item.highlight}
+      </span>
+    </p>
+  );
+}
 
 function readHiddenUntil(): number | null {
   if (typeof window === "undefined") return null;
@@ -70,6 +92,7 @@ export function TopAnnouncementBar() {
 
   const triggerReappear = useCallback(() => {
     writeHiddenUntil(null);
+    delete document.documentElement.dataset.topBar;
     setAnimateHeight(true);
     setReappearCycle((c) => c + 1);
     setPhase("visible");
@@ -78,13 +101,21 @@ export function TopAnnouncementBar() {
   // Check persisted 1-hour dismissal on mount without animating initial snap-hide
   useEffect(() => {
     const hiddenUntil = readHiddenUntil();
-    if (!hiddenUntil) return;
+    if (!hiddenUntil) {
+      delete document.documentElement.dataset.topBar;
+      return;
+    }
 
     const remaining = hiddenUntil - Date.now();
     if (remaining > 0) {
-      setAnimateHeight(false);
-      setPhase("hidden");
+      document.documentElement.dataset.topBar = "hidden";
+      const frame = window.requestAnimationFrame(() => {
+        setAnimateHeight(false);
+        setPhase("hidden");
+      });
+      return () => window.cancelAnimationFrame(frame);
     } else {
+      delete document.documentElement.dataset.topBar;
       writeHiddenUntil(null);
     }
   }, []);
@@ -162,6 +193,12 @@ export function TopAnnouncementBar() {
     setPhase("closing");
   };
 
+  useEffect(() => {
+    if (phase === "hidden") {
+      document.documentElement.dataset.topBar = "hidden";
+    }
+  }, [phase]);
+
   const active = announcements[currentIndex];
   const previous = prevIndex !== null ? announcements[prevIndex] : null;
   const isCollapsed = phase === "closing" || phase === "hidden";
@@ -172,7 +209,13 @@ export function TopAnnouncementBar() {
       aria-hidden={isCollapsed}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={`relative z-50 w-full overflow-hidden bg-[#000000] text-white select-none selection:bg-[#03bf93] selection:text-black ${
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsPaused(false);
+        }
+      }}
+      className={`relative z-50 w-full overflow-hidden bg-[#000000] text-white select-none ${
         animateHeight
           ? "transition-[height,opacity,border-color] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
           : ""
@@ -195,21 +238,7 @@ export function TopAnnouncementBar() {
             aria-hidden="true"
             className="announcement-out pointer-events-none absolute inset-y-0 left-3 right-9 flex items-center justify-center sm:inset-x-12"
           >
-            <p className="flex items-center justify-center whitespace-nowrap text-[9.5px] font-bold uppercase tracking-[0.09em] text-white min-[390px]:text-[10px] min-[390px]:tracking-[0.14em] sm:text-[11.5px] sm:tracking-[0.2em]">
-              {previous.id === "black-friday" ? (
-                <>
-                  <span>{previous.lead}</span>
-                  <span className="mx-1.5 text-zinc-600 font-normal sm:mx-2">|</span>
-                  <span className="text-[#03bf93]">{previous.highlight}</span>
-                </>
-              ) : (
-                <>
-                  <span>{previous.lead}</span>
-                  <span className="ml-1 text-[#03bf93]">{previous.highlight}</span>
-                  {previous.suffix ? <span className="ml-1.5">{previous.suffix}</span> : null}
-                </>
-              )}
-            </p>
+            {renderAnnouncementCopy(previous)}
           </div>
         ) : null}
 
@@ -225,21 +254,7 @@ export function TopAnnouncementBar() {
             tabIndex={isCollapsed ? -1 : undefined}
             className="group inline-flex items-center justify-center transition-opacity hover:opacity-90"
           >
-            <p className="flex items-center justify-center whitespace-nowrap text-[9.5px] font-bold uppercase tracking-[0.09em] text-white transition-colors group-hover:text-zinc-200 min-[390px]:text-[10px] min-[390px]:tracking-[0.14em] sm:text-[11.5px] sm:tracking-[0.2em]">
-              {active.id === "black-friday" ? (
-                <>
-                  <span>{active.lead}</span>
-                  <span className="mx-1.5 text-zinc-600 font-normal sm:mx-2">|</span>
-                  <span className="text-[#03bf93] transition-colors group-hover:text-[#00ffb3]">{active.highlight}</span>
-                </>
-              ) : (
-                <>
-                  <span>{active.lead}</span>
-                  <span className="ml-1 text-[#03bf93] transition-colors group-hover:text-[#00ffb3]">{active.highlight}</span>
-                  {active.suffix ? <span className="ml-1.5">{active.suffix}</span> : null}
-                </>
-              )}
-            </p>
+            {renderAnnouncementCopy(active, true)}
           </Link>
         </div>
 
@@ -248,7 +263,7 @@ export function TopAnnouncementBar() {
           type="button"
           onClick={handleClose}
           tabIndex={isCollapsed ? -1 : undefined}
-          aria-label="Dismiss announcement for 1 hour"
+          aria-label="Dismiss announcement"
           className="store-glass-option absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 active:scale-90 sm:right-3"
         >
           <StoreIcon name="close" size={14} />

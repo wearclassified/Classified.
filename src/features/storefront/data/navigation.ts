@@ -110,7 +110,7 @@ export const megaNavigation: MegaNavItem[] = [
           },
           {
             label: "Shop by Fabric",
-            href: "/collections/tees/#heavyweight",
+            href: "/collections/tees/",
             previewImage: "/images/subcategory-acid-wash.webp",
             previewAlt: "Classified enzyme-washed 280 GSM cotton fabric",
             previewTitle: "280–480 GSM Fabrics.",
@@ -170,14 +170,14 @@ export const megaNavigation: MegaNavItem[] = [
         links: [
           {
             label: "Previous Drops",
-            href: "/#editorial-lookbook",
+            href: "/#classified-streetwear-gyro",
             previewImage: "/images/editorial-look-1.webp",
             previewAlt: "Classified archive lookbook release",
             previewTitle: "Archive Edition 01.",
           },
           {
             label: "Drop Archive",
-            href: "/#editorial-lookbook",
+            href: "/#classified-streetwear-gyro",
             previewImage: "/images/editorial-look-2.webp",
             previewAlt: "Classified archive boxy tee edition",
             previewTitle: "The Archive Vault.",
@@ -258,21 +258,21 @@ export const megaNavigation: MegaNavItem[] = [
     id: "editorial",
     indexLabel: "04 — 06",
     label: "Editorial",
-    href: "/#editorial-lookbook",
+    href: "/#classified-streetwear-gyro",
     headline: "Through Our Lens.",
     subtitle: "Streetwear beyond the garment.",
     featuredTitle: "In Motion.",
     featuredImage: "/images/campaign-dhaka.webp",
     featuredImageAlt: "Classified Dhaka street lookbook campaign",
     ctaLabel: "View editorial",
-    ctaHref: "/#editorial-lookbook",
+    ctaHref: "/#classified-streetwear-gyro",
     columns: [
       {
         title: "Visual Stories",
         links: [
           {
             label: "Lookbooks",
-            href: "/#editorial-lookbook",
+            href: "/#classified-streetwear-gyro",
             previewImage: "/images/editorial-look-1.webp",
             previewAlt: "Classified Archive Edition lookbook",
             previewTitle: "Archive Lookbook.",
@@ -298,7 +298,7 @@ export const megaNavigation: MegaNavItem[] = [
         links: [
           {
             label: "Style Stories",
-            href: "/#editorial-lookbook",
+            href: "/#classified-streetwear-gyro",
             previewImage: "/images/editorial-look-2.webp",
             previewAlt: "Classified style story silhouette",
             previewTitle: "Silhouette Studies.",
@@ -312,7 +312,7 @@ export const megaNavigation: MegaNavItem[] = [
           },
           {
             label: "Shop the Look",
-            href: "/#editorial-lookbook",
+            href: "/#classified-streetwear-gyro",
             previewImage: "/images/editorial-look-3.webp",
             previewAlt: "Classified complete lookbook outfit",
             previewTitle: "Complete The Look.",

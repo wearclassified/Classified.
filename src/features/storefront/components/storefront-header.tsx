@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
-import { storeCategories, type StoreProduct } from "../data/catalog";
+import type { StoreProduct } from "../data/catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
@@ -45,7 +45,6 @@ export function StorefrontHeader({
 }: StorefrontHeaderProps) {
   const [activeMegaId, setActiveMegaId] = useState<MegaNavId | null>(null);
   const [hoveredLink, setHoveredLink] = useState<MegaNavLink | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -262,14 +261,25 @@ export function StorefrontHeader({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [searchPhase]);
 
-  const closeMobileMenu = () => setMobileMenuOpen(false);
   const showSearchBackdrop = searchPhase !== "closed";
 
   return (
     <>
       <div className="sticky top-0 z-40 w-full -mb-14 lg:-mb-[72px]">
         <TopAnnouncementBar />
-        <div ref={headerContainerRef} className="relative z-30">
+        <div
+          ref={headerContainerRef}
+          className="relative z-30"
+          onBlurCapture={(event) => {
+            if (
+              activeMegaId &&
+              event.relatedTarget &&
+              !event.currentTarget.contains(event.relatedTarget as Node)
+            ) {
+              closeMegaMenu();
+            }
+          }}
+        >
           {showSearchBackdrop ? (
             <button
               type="button"
@@ -309,7 +319,7 @@ export function StorefrontHeader({
                   data-visible="false"
                   className="store-nav-indicator"
                 />
-                {megaNavigation.map((item) => {
+                {megaNavigation.map((item, idx) => {
                   const isActive = activeMegaId === item.id;
                   return (
                     <button
@@ -320,6 +330,7 @@ export function StorefrontHeader({
                       type="button"
                       aria-expanded={isActive}
                       aria-haspopup="true"
+                      aria-controls="store-mega-panel"
                       data-active={isActive ? "true" : "false"}
                       onMouseEnter={() => {
                         moveNavIndicator(item.id);
@@ -341,6 +352,20 @@ export function StorefrontHeader({
                         if (event.key === "ArrowDown") {
                           event.preventDefault();
                           openMegaMenu(item.id, true);
+                          requestAnimationFrame(() => {
+                            document
+                              .querySelector<HTMLAnchorElement>("#store-mega-panel a")
+                              ?.focus();
+                          });
+                        } else if (event.key === "ArrowRight") {
+                          event.preventDefault();
+                          const next = megaNavigation[(idx + 1) % megaNavigation.length];
+                          navButtonRefs.current[next.id]?.focus();
+                        } else if (event.key === "ArrowLeft") {
+                          event.preventDefault();
+                          const prev =
+                            megaNavigation[(idx - 1 + megaNavigation.length) % megaNavigation.length];
+                          navButtonRefs.current[prev.id]?.focus();
                         }
                       }}
                       className="store-nav-link z-10 cursor-pointer"
@@ -397,7 +422,7 @@ export function StorefrontHeader({
               type="button"
               aria-label="Close navigation menu"
               onClick={closeMegaMenu}
-              className="fixed inset-0 z-20 hidden cursor-pointer bg-black/45 backdrop-blur-sm transition-opacity duration-150 lg:block"
+              className="mega-backdrop-enter fixed inset-0 z-20 hidden cursor-pointer bg-black/45 backdrop-blur-sm lg:block"
             />
           ) : null}
 
@@ -406,19 +431,20 @@ export function StorefrontHeader({
             const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
             return (
               <div
+                id="store-mega-panel"
                 onMouseEnter={() => {
                   if (activeMegaId) openMegaMenu(activeMegaId, true);
                 }}
                 onMouseLeave={scheduleCloseMegaMenu}
                 aria-hidden={!activeItem}
-                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none lg:block ${
+                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-[''] motion-reduce:transition-none lg:block ${
                   activeItem
-                    ? "pointer-events-auto translate-y-0 opacity-100"
-                    : "pointer-events-none -translate-y-1 opacity-0 !border-transparent"
+                    ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+                    : "pointer-events-none -translate-y-1.5 scale-[0.99] opacity-0 !border-transparent"
                 }`}
               >
                 {activeItem ? (
-                  <div className="w-full px-8 pb-6 pt-8 xl:px-10">
+                  <div key={activeItem.id} className="mega-content-enter w-full px-8 pb-6 pt-8 xl:px-10">
                     {/* Editorial Headline & Subtitle */}
                     <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
                       <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
@@ -445,9 +471,8 @@ export function StorefrontHeader({
                                     href={link.href}
                                     onClick={closeMegaMenu}
                                     onMouseEnter={() => setHoveredLink(link)}
-                                    onMouseLeave={() => setHoveredLink(null)}
                                     onFocus={() => setHoveredLink(link)}
-                                    className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-150 hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
+                                    className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
                                   >
                                     {link.label}
                                   </Link>
@@ -460,8 +485,12 @@ export function StorefrontHeader({
 
                       {/* Right Section (50%): Sharp Rectangular Editorial Visual */}
                       {(() => {
-                        const displayImage = hoveredLink?.previewImage ?? activeItem.featuredImage;
-                        const displayAlt = hoveredLink?.previewAlt ?? activeItem.featuredImageAlt;
+                        const overlayImage =
+                          hoveredLink?.previewImage &&
+                          hoveredLink.previewImage !== activeItem.featuredImage
+                            ? hoveredLink.previewImage
+                            : null;
+                        const overlayAlt = hoveredLink?.previewAlt ?? activeItem.featuredImageAlt;
                         const displayTitle = hoveredLink?.previewTitle ?? activeItem.featuredTitle;
                         const displayHref = hoveredLink?.href ?? activeItem.ctaHref;
 
@@ -474,26 +503,41 @@ export function StorefrontHeader({
                             >
                               <div className="relative aspect-[16/9] w-full overflow-hidden">
                                 <Image
-                                  key={displayImage}
-                                  src={displayImage}
-                                  alt={displayAlt}
+                                  src={activeItem.featuredImage}
+                                  alt={activeItem.featuredImageAlt}
                                   fill
                                   loading="eager"
                                   decoding="async"
                                   unoptimized
                                   sizes="(max-width: 1280px) 45vw, 580px"
-                                  className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+                                  className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
                                 />
+                                {overlayImage ? (
+                                  <Image
+                                    key={overlayImage}
+                                    src={overlayImage}
+                                    alt={overlayAlt}
+                                    fill
+                                    loading="eager"
+                                    decoding="async"
+                                    unoptimized
+                                    sizes="(max-width: 1280px) 45vw, 580px"
+                                    className="mega-img-enter object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
+                                  />
+                                ) : null}
                               </div>
                             </Link>
                             <div className="mt-3 flex items-baseline justify-between gap-4">
-                              <span className="text-sm font-semibold tracking-[-0.01em] !text-white dark:!text-[#0a0a0a]">
+                              <span
+                                key={displayTitle}
+                                className="mega-img-enter text-sm font-semibold tracking-[-0.01em] !text-white dark:!text-[#0a0a0a]"
+                              >
                                 {displayTitle}
                               </span>
                               <Link
                                 href={activeItem.ctaHref}
                                 onClick={closeMegaMenu}
-                                className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-150 hover:after:scale-x-100"
+                                className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
                               >
                                 {activeItem.ctaLabel}
                               </Link>
@@ -565,63 +609,6 @@ export function StorefrontHeader({
             </button>
             <LoginForm onLoginSuccess={() => setLoginOpen(false)} />
           </div>
-        </div>
-      ) : null}
-
-      {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-[70] lg:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="absolute inset-0 bg-black/70"
-            onClick={closeMobileMenu}
-          />
-          <nav
-            aria-label="Mobile navigation"
-            className="store-drawer-panel absolute inset-y-0 left-0 flex w-[min(86vw,380px)] flex-col border-r border-[#292929] bg-[#101010] px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-5"
-          >
-            <div className="flex items-center justify-between border-b border-[#292929] pb-5">
-              <BrandLogo className="text-2xl text-[#f5f5f5]" />
-              <button type="button" className="store-header-action" onClick={closeMobileMenu} aria-label="Close menu">
-                <StoreIcon name="close" />
-              </button>
-            </div>
-            <p className="mt-8 text-[10px] font-medium uppercase tracking-[0.25em] text-[#737373]">
-              Explore
-            </p>
-            <div className="mt-3 flex flex-col divide-y divide-[#292929]">
-              {storeCategories.map((category) => (
-                <div key={category.id} className="py-1">
-                  <Link
-                    href={`/collections/${category.id}/`}
-                    onClick={closeMobileMenu}
-                    className="store-glass-option -mx-3 block rounded-full px-3 py-3 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]"
-                  >
-                    {category.name}
-                  </Link>
-                </div>
-              ))}
-              {megaNavigation.map((item) => (
-                <div key={item.id} className="py-1">
-                  <Link
-                    href={item.href}
-                    onClick={closeMobileMenu}
-                    className="store-glass-option -mx-3 block rounded-full px-3 py-3 text-sm uppercase tracking-[0.12em] text-[#f5f5f5]"
-                  >
-                    {item.label}
-                  </Link>
-                </div>
-              ))}
-            </div>
-            <Link
-              href="/login/"
-              onClick={closeMobileMenu}
-              className="mt-auto flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#555] text-xs font-semibold uppercase tracking-[0.12em] text-white"
-            >
-              <StoreIcon name="user" size={17} />
-              Account
-            </Link>
-          </nav>
         </div>
       ) : null}
     </>
@@ -811,7 +798,7 @@ function HeaderAction({
     <button type="button" aria-label={label} onClick={onClick} className="store-header-action relative">
       {children}
       {count ? (
-        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f5f5f5] px-1 text-[9px] font-bold text-[#080808]">
+        <span className="store-cart-badge absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f5f5f5] px-1 text-[9px] font-bold text-[#080808]">
           {count > 9 ? "9+" : count}
         </span>
       ) : null}

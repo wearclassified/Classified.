@@ -205,10 +205,10 @@ nextjs-portal {
   pointer-events: none;
   transform: translate3d(var(--nav-ind-x, 0px), 0, 0) scale(var(--nav-ind-scale, 0.95));
   transition:
-    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 100ms ease-out,
-    background-color 140ms ease;
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out,
+    background-color 180ms ease;
   will-change: transform, opacity;
 }
 
@@ -233,7 +233,7 @@ nextjs-portal {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transition: color 140ms ease-out;
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .store-nav-link[data-active="true"] {
@@ -1098,7 +1098,21 @@ nextjs-portal {
   }
 }
 
+html[data-top-bar="hidden"] aside[aria-label="Store Announcements"] {
+  height: 0 !important;
+  opacity: 0 !important;
+  border-bottom-width: 0 !important;
+  pointer-events: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .top-bar-land,
+  .top-bar-slide-up,
+  .announcement-in,
+  .announcement-out {
+    animation: none;
+  }
+
   .store-hero-image,
   .search-dropdown-in,
   .search-dropdown-out {
@@ -1367,6 +1381,16 @@ html.dark .storefront-shell .store-header[data-scrolled="true"] .logo-white {
   fill: #000000 !important;
 }
 
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-cart-badge {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-cart-badge {
+  background-color: #000000;
+  color: #ffffff;
+}
+
 html:not(.dark) .storefront-shell .card-green-hover:hover,
 html:not(.dark) .storefront-shell .card-green-hover:active,
 html:not(.dark) .storefront-shell .group:hover .group-card-green-hover,
@@ -1407,6 +1431,55 @@ html:not(.dark) .storefront-shell .group:active .group-card-green-hover {
 @media (prefers-reduced-motion: reduce) {
   .hero-wordmark-enter,
   .hero-model-enter {
+    animation: none;
+  }
+}
+
+@keyframes mega-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mega-content-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mega-img-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mega-backdrop-enter {
+  animation: mega-backdrop-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mega-content-enter {
+  animation: mega-content-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mega-img-enter {
+  animation: mega-img-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-backdrop-enter,
+  .mega-content-enter,
+  .mega-img-enter {
     animation: none;
   }
 }

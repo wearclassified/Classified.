@@ -49,7 +49,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head />
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=Number(localStorage.getItem('classified_top_bar_hidden_until'));if(t>Date.now())document.documentElement.dataset.topBar='hidden';}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-dvh overflow-x-hidden antialiased" suppressHydrationWarning>
         <ThemeInitializer />
         <div suppressHydrationWarning className="flex min-h-dvh min-w-0 flex-col bg-white text-zinc-900 transition-colors duration-500 ease-out motion-reduce:transition-none dark:bg-black dark:text-zinc-100">
