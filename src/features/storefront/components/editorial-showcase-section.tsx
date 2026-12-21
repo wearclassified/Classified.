@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { storeProducts } from "../data/catalog";
+import { formatCurrencyPrice, useCurrency } from "../currency";
+import { StoreIcon } from "./store-icon";
 import "./streetwear-showcase.css";
 
 const BODY_ASSETS = {
@@ -35,6 +39,8 @@ const FITS: Record<
 const PRODUCTS: Record<
   ProductKey,
   {
+    productId: string;
+    href: string;
     name: string;
     title: string;
     meta: string;
@@ -44,27 +50,33 @@ const PRODUCTS: Record<
   }
 > = {
   hoodie: {
+    productId: "signature-hoodie",
+    href: "/product/signature-hoodie/",
     name: "Signature Hoodie",
     title: "SIGNATURE HOODIE",
-    meta: "White · Oversized fit",
+    meta: "460 GSM Fleece",
     caption: "Oversized pullover",
     description:
       "A relaxed hood, generous sleeves and kangaroo pocket. Finished with the Classified. chest print.",
     extra: "WHITE · Relaxed pullover silhouette · Front kangaroo pocket",
   },
   black: {
+    productId: "core-oversized-tee",
+    href: "/product/core-oversized-tee/",
     name: "Genesis T-shirt",
     title: "GENESIS T-SHIRT",
-    meta: "230–240 GSM · Sample target",
+    meta: "280 GSM Cotton",
     caption: "Boxy drop shoulder",
     description:
       "A structured boxy silhouette with dropped shoulders and a clean Classified. chest print.",
     extra: "BLACK · Boxy drop shoulder · Target fabric: 100% combed compact cotton single jersey",
   },
   cargo: {
+    productId: "utility-cargo-pant",
+    href: "/product/utility-cargo-pant/",
     name: "Utility Cargo",
     title: "UTILITY CARGO PANTS",
-    meta: "Stone beige · Wide leg",
+    meta: "Drop 01 · Soon",
     caption: "Wide-leg utility",
     description:
       "Relaxed wide-leg utility silhouette, oversized cargo pockets and an easy, structured drape.",
@@ -82,40 +94,34 @@ const TRANSPARENT_PIXEL =
  */
 export function EditorialShowcaseSection() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const currency = useCurrency();
+  const [activeKey, setActiveKey] = useState<ProductKey | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
     const stage = root.querySelector<HTMLElement>(".cg-stage");
+    const fit = root.querySelector<HTMLElement>(".cg-fit");
     const word = root.querySelector<HTMLElement>(".cg-word-back");
     const detail = root.querySelector<HTMLElement>(".cg-detail");
     const destination = root.querySelector<HTMLElement>(".cg-destination");
     const back = root.querySelector<HTMLButtonElement>(".cg-back");
-    const view = root.querySelector<HTMLButtonElement>(".cg-view");
-    const extra = root.querySelector<HTMLElement>(".cg-extra");
     const nameEl = root.querySelector<HTMLElement>(".cg-caption-name");
     const captionMeta = root.querySelector<HTMLElement>(".cg-caption-meta");
-    const productTitle = root.querySelector<HTMLElement>(".cg-product-title");
-    const meta = root.querySelector<HTMLElement>(".cg-product-meta");
-    const description = root.querySelector<HTMLElement>(".cg-product-description");
     const media = root.querySelector<HTMLElement>(".cg-card-media");
     const modelLayer = root.querySelector<HTMLElement>(".cg-model-layer");
     const modelOver = root.querySelector<HTMLElement>(".cg-model-over");
 
     if (
       !stage ||
+      !fit ||
       !word ||
       !detail ||
       !destination ||
       !back ||
-      !view ||
-      !extra ||
       !nameEl ||
       !captionMeta ||
-      !productTitle ||
-      !meta ||
-      !description ||
       !media ||
       !modelLayer ||
       !modelOver
@@ -203,27 +209,13 @@ export function EditorialShowcaseSection() {
       if (width > 0) stage.style.setProperty("--sx", String((stage.clientWidth * 0.955) / width));
     };
 
-    const heroHeight = () => {
-      const width = stage.clientWidth;
-      return Math.ceil(width <= 540 ? width / 1.72 : Math.max(width / 2.45, 280));
-    };
-
-    const detailHeight = () => Math.max(heroHeight(), Math.ceil(detail.scrollHeight));
-
-    const setDetailHeight = () => {
-      if (selected && !busy && !detail.hidden) stage.style.height = `${detailHeight()}px`;
-    };
-
     const typeObserver = new ResizeObserver(resizeType);
-    const detailObserver = new ResizeObserver(setDetailHeight);
     typeObserver.observe(stage);
-    detailObserver.observe(detail);
 
     if (document.fonts) {
       document.fonts.ready.then(() => {
         if (!unmounted) {
           resizeType();
-          setDetailHeight();
         }
       });
     }
@@ -238,7 +230,7 @@ export function EditorialShowcaseSection() {
       }
       const elapsed = lastFrame === null ? 16.67 : clamp(timestamp - lastFrame, 8, 50);
       lastFrame = timestamp;
-      const smoothing = 1 - Math.exp(-elapsed / 92);
+      const smoothing = 1 - Math.exp(-elapsed / 65);
       outputX += (targetX - outputX) * smoothing;
       outputY += (targetY - outputY) * smoothing;
       if (Math.abs(targetX - outputX) < 0.002) outputX = targetX;
@@ -297,18 +289,47 @@ export function EditorialShowcaseSection() {
       steer(deadzone(x) / 20, deadzone(y) / 20);
     };
 
+    let orientationAttached = false;
+    let permissionRequested = false;
+
+    const attachOrientation = () => {
+      if (orientationAttached || unmounted) return;
+      orientationAttached = true;
+      window.addEventListener("deviceorientation", orientation, { passive: true });
+    };
+
     if (
       typeof window.DeviceOrientationEvent !== "undefined" &&
-      window.matchMedia("(pointer: coarse)").matches &&
       !paused
     ) {
       const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
         requestPermission?: () => Promise<"granted" | "denied">;
       };
       if (typeof api.requestPermission !== "function") {
-        window.addEventListener("deviceorientation", orientation, { passive: true });
+        attachOrientation();
       }
     }
+
+    const requestGyroOnGesture = async () => {
+      if (orientationAttached || permissionRequested || paused || unmounted) return;
+      if (typeof window.DeviceOrientationEvent === "undefined") return;
+      const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+        requestPermission?: () => Promise<"granted" | "denied">;
+      };
+      if (typeof api.requestPermission !== "function") {
+        attachOrientation();
+        return;
+      }
+      permissionRequested = true;
+      try {
+        const result = await api.requestPermission();
+        if (result === "granted" && !unmounted) {
+          attachOrientation();
+        }
+      } catch {
+        // Fallback touch-drag parallax remains active
+      }
+    };
 
     const pointer = (e: PointerEvent) => {
       if (paused || busy || selected) return;
@@ -333,6 +354,10 @@ export function EditorialShowcaseSection() {
       }
     };
 
+    const onGyroGesture = () => {
+      void requestGyroOnGesture();
+    };
+
     const endPointer = () => {
       touchStart = null;
       if (!tiltActive && !selected && !busy) steer(0, 0);
@@ -351,7 +376,68 @@ export function EditorialShowcaseSection() {
       if (document.hidden) reset();
     };
 
+    let scrollRaf = 0;
+    let scrollLastTime = 0;
+    let curFromBottom = 1;
+    let curFromTop = 1;
+    let tgtFromBottom = 1;
+    let tgtFromTop = 1;
+
+    const readViewportVisibility = () => {
+      const r = root.getBoundingClientRect();
+      const vh = Math.max(window.innerHeight || 1, 1);
+      return {
+        fromBottom: clamp((1.06 - r.top / vh) / 0.36, 0, 1),
+        fromTop: clamp((r.bottom / vh + 0.06) / 0.36, 0, 1),
+      };
+    };
+
+    const applyRevealFrame = (fromBottom: number, fromTop: number) => {
+      if (reduce.matches) {
+        fit.style.opacity = "1";
+        fit.style.transform = "none";
+        return;
+      }
+      const visibility = Math.min(fromBottom, fromTop);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * visibility);
+      const direction = fromBottom <= fromTop ? 1 : -1;
+      const translateY = direction * (1 - eased) * 28;
+      fit.style.opacity = eased.toFixed(3);
+      fit.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+    };
+
+    const tickScrollReveal = (now: number) => {
+      scrollRaf = 0;
+      if (unmounted) return;
+      const dt = scrollLastTime ? Math.min(0.05, Math.max(0.001, (now - scrollLastTime) / 1000)) : 0.016;
+      scrollLastTime = now;
+      const alpha = 1 - Math.exp(-13 * dt);
+      curFromBottom += (tgtFromBottom - curFromBottom) * alpha;
+      curFromTop += (tgtFromTop - curFromTop) * alpha;
+      if (
+        Math.abs(tgtFromBottom - curFromBottom) <= 0.001 &&
+        Math.abs(tgtFromTop - curFromTop) <= 0.001
+      ) {
+        curFromBottom = tgtFromBottom;
+        curFromTop = tgtFromTop;
+        applyRevealFrame(curFromBottom, curFromTop);
+        scrollLastTime = 0;
+        return;
+      }
+      applyRevealFrame(curFromBottom, curFromTop);
+      scrollRaf = requestAnimationFrame(tickScrollReveal);
+    };
+
     const onScroll = () => {
+      const next = readViewportVisibility();
+      tgtFromBottom = next.fromBottom;
+      tgtFromTop = next.fromTop;
+      if (!scrollRaf && !reduce.matches) {
+        scrollLastTime = performance.now();
+        scrollRaf = requestAnimationFrame(tickScrollReveal);
+      } else if (reduce.matches) {
+        applyRevealFrame(1, 1);
+      }
       if (paused || selected || busy) return;
       const r = stage.getBoundingClientRect();
       stage.style.setProperty(
@@ -364,33 +450,30 @@ export function EditorialShowcaseSection() {
       );
     };
 
+    const initialReveal = readViewportVisibility();
+    curFromBottom = initialReveal.fromBottom;
+    tgtFromBottom = initialReveal.fromBottom;
+    curFromTop = initialReveal.fromTop;
+    tgtFromTop = initialReveal.fromTop;
+    applyRevealFrame(curFromBottom, curFromTop);
+
     stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointermove", pointer, { passive: true });
     stage.addEventListener("pointerleave", endPointer, { passive: true });
     stage.addEventListener("pointercancel", endPointer, { passive: true });
     stage.addEventListener("pointerup", onPointerUp, { passive: true });
+    stage.addEventListener("touchend", onGyroGesture, { passive: true });
+    stage.addEventListener("click", onGyroGesture, { passive: true });
     window.addEventListener("orientationchange", onOrientationChange, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
     const fillProduct = (key: ProductKey) => {
       const item = PRODUCTS[key];
       nameEl.textContent = item.name;
       captionMeta.textContent = item.caption;
-      productTitle.textContent = item.title;
-      meta.textContent = item.meta;
-      description.textContent = item.description;
-      extra.replaceChildren();
-      const mobileDescription = document.createElement("span");
-      mobileDescription.className = "cg-extra-mobile-description";
-      mobileDescription.textContent = `${item.description} `;
-      const specifications = document.createElement("span");
-      specifications.textContent = item.extra;
-      extra.appendChild(mobileDescription);
-      extra.appendChild(specifications);
-      extra.hidden = true;
-      view.setAttribute("aria-expanded", "false");
-      view.innerHTML = 'VIEW PRODUCT <span aria-hidden="true">↗</span>';
+      setActiveKey(key);
     };
 
     const animateEl = (
@@ -411,15 +494,13 @@ export function EditorialShowcaseSection() {
       });
     };
 
-    const FLIGHT = 780;
-    const REVEAL = 650;
+    const FLIGHT = 460;
+    const REVEAL = 360;
 
     const fly = async (
       img: HTMLImageElement,
       first: DOMRect,
       last: DOMRect,
-      oldHeight: number,
-      newHeight: number,
     ) => {
       img.style.transformOrigin = "0 0";
       const sx = last.width > 0 ? first.width / last.width : 1;
@@ -429,11 +510,8 @@ export function EditorialShowcaseSection() {
       const y = first.top + first.height / 2 - last.top - (last.height * scale) / 2;
       const from = `translate3d(${x}px,${y}px,0) scale(${scale})`;
       const to = "translate3d(0,0,0) scale(1)";
-      const easing = "cubic-bezier(.24,.79,.17,1)";
-      await Promise.all([
-        animateEl(stage, [{ height: `${oldHeight}px` }, { height: `${newHeight}px` }], FLIGHT, easing),
-        animateEl(img, [{ transform: from }, { transform: to }], FLIGHT, easing),
-      ]);
+      const easing = "cubic-bezier(.22,1,.36,1)";
+      await animateEl(img, [{ transform: from }, { transform: to }], FLIGHT, easing);
       img.style.transformOrigin = "";
     };
 
@@ -485,10 +563,8 @@ export function EditorialShowcaseSection() {
       modelReady = await portraits[key].ready;
       if (unmounted) return;
       const first = img.getBoundingClientRect();
-      const oldHeight = stage.getBoundingClientRect().height;
       selected = { button, img, key };
       fillProduct(key);
-      stage.style.height = `${oldHeight}px`;
       detail.hidden = false;
       detail.setAttribute("aria-label", `${PRODUCTS[key].name} product spotlight`);
       garments.forEach((b) => {
@@ -499,12 +575,10 @@ export function EditorialShowcaseSection() {
       if (modelReady) createBody(key);
       destination.appendChild(img);
       img.alt = PRODUCTS[key].name;
-      const newHeight = detailHeight();
-      stage.style.height = `${newHeight}px`;
       const last = img.getBoundingClientRect();
       detail.getBoundingClientRect();
       detail.classList.add("cg-show");
-      await fly(img, first, last, oldHeight, newHeight);
+      await fly(img, first, last);
       if (unmounted) return;
       if (modelReady) {
         media.classList.add("cg-model-revealed");
@@ -513,7 +587,6 @@ export function EditorialShowcaseSection() {
         if (unmounted) return;
       }
       busy = false;
-      setDetailHeight();
       back.focus({ preventScroll: true });
     };
 
@@ -523,11 +596,10 @@ export function EditorialShowcaseSection() {
       const { button, img } = selected;
       if (modelReady) {
         media.classList.remove("cg-model-revealed");
-        await pause(520);
+        await pause(260);
         if (unmounted) return;
       }
       const first = img.getBoundingClientRect();
-      const oldHeight = stage.getBoundingClientRect().height;
       detail.classList.remove("cg-show");
       stage.classList.add("cg-returning");
       stage.classList.remove("cg-detail-active");
@@ -535,20 +607,16 @@ export function EditorialShowcaseSection() {
       button.classList.add("cg-flight-active");
       button.appendChild(img);
       img.alt = "";
-      stage.style.height = "";
-      const newHeight = stage.getBoundingClientRect().height;
       button.style.top = `${button.offsetTop}px`;
-      stage.style.height = `${newHeight}px`;
       const last = img.getBoundingClientRect();
-      await fly(img, first, last, oldHeight, newHeight);
+      await fly(img, first, last);
       if (unmounted) return;
       button.style.top = "";
-      stage.style.height = "";
       button.classList.remove("cg-flight-active");
       stage.classList.remove("cg-returning");
       detail.hidden = true;
       clearBody();
-      extra.hidden = true;
+      setActiveKey(null);
       garments.forEach((b) => {
         b.disabled = false;
         b.setAttribute("aria-expanded", "false");
@@ -568,15 +636,6 @@ export function EditorialShowcaseSection() {
     });
 
     const onBackClick = () => void close();
-    const onViewClick = () => {
-      if (busy || !selected) return;
-      extra.hidden = !extra.hidden;
-      view.setAttribute("aria-expanded", String(!extra.hidden));
-      view.innerHTML = extra.hidden
-        ? 'VIEW PRODUCT <span aria-hidden="true">↗</span>'
-        : 'HIDE DETAILS <span aria-hidden="true">↑</span>';
-      setDetailHeight();
-    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && selected) {
         e.preventDefault();
@@ -585,30 +644,36 @@ export function EditorialShowcaseSection() {
     };
 
     back.addEventListener("click", onBackClick);
-    view.addEventListener("click", onViewClick);
     root.addEventListener("keydown", onKeyDown);
 
     return () => {
       unmounted = true;
       themeObserver.disconnect();
       typeObserver.disconnect();
-      detailObserver.disconnect();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(scrollRaf);
       window.removeEventListener("deviceorientation", orientation);
       window.removeEventListener("orientationchange", onOrientationChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       stage.removeEventListener("pointerdown", onPointerDown);
       stage.removeEventListener("pointermove", pointer);
       stage.removeEventListener("pointerleave", endPointer);
       stage.removeEventListener("pointercancel", endPointer);
       stage.removeEventListener("pointerup", onPointerUp);
+      stage.removeEventListener("touchend", onGyroGesture);
+      stage.removeEventListener("click", onGyroGesture);
       garmentHandlers.forEach(([b, handler]) => b.removeEventListener("click", handler));
       back.removeEventListener("click", onBackClick);
-      view.removeEventListener("click", onViewClick);
       root.removeEventListener("keydown", onKeyDown);
     };
   }, []);
+
+  const activeProduct = activeKey ? PRODUCTS[activeKey] : null;
+  const activeStoreProduct = activeProduct
+    ? storeProducts.find((item) => item.id === activeProduct.productId) ?? null
+    : null;
 
   return (
     <div id="classified-streetwear-gyro" ref={rootRef}>
@@ -687,28 +752,68 @@ export function EditorialShowcaseSection() {
                 <span className="cg-caption-meta" />
               </div>
             </div>
-            <div className="cg-detail-copy">
-              <div className="cg-spotlight-label">LOOKBOOK SPOTLIGHT</div>
-              <div className="cg-edition">
-                THE CLASSIFIED<span>.</span>
-                <br />
-                ARCHIVE EDITION
-              </div>
-              <div className="cg-product-title" />
-              <div className="cg-product-meta" />
-              <p className="cg-product-description" />
-              <div className="cg-extra" id="cg-extra" hidden />
-              <div className="cg-detail-actions">
+            <div className="cg-detail-copy flex min-w-0 flex-col items-start justify-center text-left">
+              <p className="mb-1 font-mono text-[clamp(7px,1.9vw,8.5px)] font-semibold uppercase tracking-[0.18em] text-[#03bf93] sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-xs lg:tracking-[0.24em]">
+                Lookbook Spotlight
+              </p>
+              <p className="mb-1 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(14px,4.2vw,20px)] font-black uppercase leading-[1.08] tracking-[0.015em] text-zinc-950 dark:text-white sm:gap-x-2.5 sm:text-2xl sm:leading-[1.06] lg:mb-2 lg:text-4xl lg:leading-[1.04] xl:text-[2.75rem]">
+                <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2.5">
+                  <span>The</span>
+                  <span>
+                    Classified<span className="text-[#03bf93]">.</span>
+                  </span>
+                </span>
+                <span className="inline-block whitespace-nowrap">Archive Edition</span>
+              </p>
+              <h3 className="mt-1 text-[clamp(12px,3.3vw,15px)] font-bold uppercase leading-[1.1] tracking-[-0.015em] text-zinc-950 dark:text-white sm:mt-2 sm:text-2xl lg:mt-2 lg:text-3xl xl:text-[2.25rem]">
+                {activeStoreProduct?.name ?? activeProduct?.title ?? ""}
+              </h3>
+              <p className="mt-0.5 text-[clamp(7.5px,2.1vw,9px)] font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-[#9ca3af] sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:mt-1.5 lg:text-base lg:tracking-[0.16em]">
+                {activeProduct?.meta ?? ""}
+              </p>
+
+              {activeStoreProduct ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-3 lg:mt-5 lg:gap-4">
+                  {activeStoreProduct.comingSoon || typeof activeStoreProduct.price !== "number" ? (
+                    <span className="rounded-full border border-[#03bf93]/50 bg-[#03bf93]/10 px-2.5 py-0.5 font-mono text-[clamp(8px,2.4vw,10px)] font-semibold uppercase tracking-[0.12em] text-[#03bf93] sm:px-3 sm:py-1 sm:text-xs sm:tracking-[0.14em] lg:px-4 lg:py-1.5 lg:text-sm">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <>
+                      <span className="text-[clamp(11px,3.3vw,14px)] font-extrabold text-zinc-950 dark:text-white sm:text-xl lg:text-3xl">
+                        {formatCurrencyPrice(activeStoreProduct.price, currency)}
+                      </span>
+                      {typeof activeStoreProduct.originalPrice === "number" ? (
+                        <span className="text-[clamp(9px,2.5vw,11px)] text-zinc-500 line-through dark:text-[#6b7280] sm:text-sm lg:text-lg">
+                          {formatCurrencyPrice(activeStoreProduct.originalPrice, currency)}
+                        </span>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              ) : null}
+
+              {activeStoreProduct?.description ?? activeProduct?.description ? (
+                <p className="mt-1.5 max-w-xl text-[clamp(8px,2.2vw,9.5px)] leading-[1.32] text-zinc-600 dark:text-[#b3b3b3] sm:mt-3 sm:text-sm sm:leading-relaxed lg:mt-5 lg:max-w-2xl lg:text-[17px] lg:leading-[1.65]">
+                  {activeStoreProduct?.description ?? activeProduct?.description}
+                </p>
+              ) : null}
+
+              <div className="cg-detail-actions mt-2 flex flex-nowrap items-center gap-1.5 sm:mt-5 sm:gap-3 lg:mt-8 lg:gap-4">
+                <Link
+                  href={activeProduct?.href ?? "/shop/"}
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#03bf93] px-[clamp(7px,2vw,13px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-extrabold uppercase tracking-[0.08em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
+                >
+                  View Product
+                  <StoreIcon name="arrow-right" size={11} className="sm:h-4 sm:w-4" />
+                </Link>
+
                 <button
                   type="button"
-                  className="cg-view cursor-interaction"
-                  aria-expanded="false"
-                  aria-controls="cg-extra"
+                  className="cg-back cursor-interaction inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-[clamp(7px,1.9vw,11px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-bold uppercase tracking-[0.08em] text-zinc-800 transition-colors hover:border-[#03bf93] hover:text-zinc-950 dark:border-[#2a2a2a] dark:bg-[#121212] dark:text-[#d4d4d4] dark:hover:border-[#03bf93] dark:hover:text-white sm:gap-2 sm:px-4 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-5 lg:py-3.5 lg:text-sm"
                 >
-                  VIEW PRODUCT <span aria-hidden="true">↗</span>
-                </button>
-                <button type="button" className="cg-back cursor-interaction">
-                  <span aria-hidden="true">←</span> BACK
+                  <StoreIcon name="arrow-right" size={10} className="rotate-180 sm:h-4 sm:w-4" />
+                  Back
                 </button>
               </div>
             </div>
