@@ -194,6 +194,32 @@ nextjs-portal {
   padding-inline: 1rem;
 }
 
+.store-nav-indicator {
+  position: absolute;
+  inset-block: 3px;
+  left: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--nav-ind-x, 0px), 0, 0) scale(var(--nav-ind-scale, 0.95));
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 100ms ease-out,
+    background-color 140ms ease;
+  will-change: transform, opacity;
+}
+
+.store-nav-indicator[data-visible="true"] {
+  opacity: 1;
+}
+
+.store-nav-sliding .store-nav-link::before {
+  display: none;
+}
+
 .store-nav-link {
   position: relative;
   isolation: isolate;
@@ -207,7 +233,18 @@ nextjs-portal {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transition: color 180ms ease;
+  transition: color 140ms ease-out;
+}
+
+.store-nav-link[data-active="true"] {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-nav-indicator,
+  .store-nav-link {
+    transition: none;
+  }
 }
 
 .store-nav-link::before {
@@ -278,11 +315,11 @@ nextjs-portal {
   background-color: var(--store-glass-bg);
   backdrop-filter: var(--store-glass-blur);
   opacity: 0;
-  transform: scale(0.7);
+  transform: scale(0.82);
   transition:
-    opacity 180ms ease,
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms ease;
+    opacity 130ms ease-out,
+    transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease;
 }
 
 .store-header-action:focus-visible {
@@ -364,10 +401,10 @@ nextjs-portal {
   box-shadow: none;
   cursor: pointer;
   transition:
-    width 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 300ms ease,
-    border-color 300ms ease,
-    box-shadow 300ms ease;
+    width 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .store-header[data-scrolled="true"] .store-search-pill {
@@ -1218,12 +1255,14 @@ html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav
   color: #e4e4e7;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-indicator,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link::before,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action::before {
   background-color: rgb(255 255 255 / 0.14);
   backdrop-filter: none;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link[data-active="true"],
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:focus-visible,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="true"] .store-header-action:hover,
@@ -1257,12 +1296,14 @@ html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-na
   color: #000000;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-indicator,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link::before,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action::before {
   background-color: #000000;
   backdrop-filter: none;
 }
 
+html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link[data-active="true"],
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link:hover,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-nav-link:focus-visible,
 html:not(.dark) .storefront-shell .store-header[data-scrolled="false"] .store-header-action:hover,
@@ -1297,12 +1338,14 @@ html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link 
   color: #000000;
 }
 
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-indicator,
 html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link::before,
 html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action::before {
   background-color: #000000;
   backdrop-filter: none;
 }
 
+html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link[data-active="true"],
 html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:hover,
 html.dark .storefront-shell .store-header[data-scrolled="true"] .store-nav-link:focus-visible,
 html.dark .storefront-shell .store-header[data-scrolled="true"] .store-header-action:hover,

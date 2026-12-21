@@ -1,11 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Sofia_Sans_Extra_Condensed } from "next/font/google";
 import Link from "next/link";
 import { storeProducts } from "../data/catalog";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
 import "./streetwear-showcase.css";
+
+const streetwearDisplay = Sofia_Sans_Extra_Condensed({
+  subsets: ["latin"],
+  weight: "900",
+  style: "italic",
+  display: "swap",
+  preload: false,
+  variable: "--font-streetwear-display",
+});
 
 const BODY_ASSETS = {
   hoodie: "/streetwear/signature-hoodie-model.webp",
@@ -47,6 +57,9 @@ const PRODUCTS: Record<
     caption: string;
     description: string;
     extra: string;
+    color: string;
+    fitLabel: string;
+    editionNote: string;
   }
 > = {
   hoodie: {
@@ -59,6 +72,9 @@ const PRODUCTS: Record<
     description:
       "A relaxed hood, generous sleeves and kangaroo pocket. Finished with the Classified. chest print.",
     extra: "WHITE · Relaxed pullover silhouette · Front kangaroo pocket",
+    color: "White",
+    fitLabel: "Relaxed Fit",
+    editionNote: "Sizes S–XL · Limited batch",
   },
   black: {
     productId: "core-oversized-tee",
@@ -70,6 +86,9 @@ const PRODUCTS: Record<
     description:
       "A structured boxy silhouette with dropped shoulders and a clean Classified. chest print.",
     extra: "BLACK · Boxy drop shoulder · Target fabric: 100% combed compact cotton single jersey",
+    color: "Black",
+    fitLabel: "Boxy Drop",
+    editionNote: "Sizes S–XL · Limited batch",
   },
   cargo: {
     productId: "utility-cargo-pant",
@@ -81,6 +100,9 @@ const PRODUCTS: Record<
     description:
       "Relaxed wide-leg utility silhouette, oversized cargo pockets and an easy, structured drape.",
     extra: "STONE BEIGE · Relaxed wide leg · Multi-pocket utility design",
+    color: "Stone Beige",
+    fitLabel: "Wide-Leg",
+    editionNote: "Drop 01 · Small batch",
   },
 };
 
@@ -206,18 +228,19 @@ export function EditorialShowcaseSection() {
 
     const resizeType = () => {
       const width = word.offsetWidth;
-      if (width > 0) stage.style.setProperty("--sx", String((stage.clientWidth * 0.955) / width));
+      if (width > 0) stage.style.setProperty("--sx", String((stage.clientWidth * 0.93) / width));
     };
 
     const typeObserver = new ResizeObserver(resizeType);
     typeObserver.observe(stage);
+    typeObserver.observe(word);
 
+    const onFontsLoaded = () => {
+      if (!unmounted) resizeType();
+    };
     if (document.fonts) {
-      document.fonts.ready.then(() => {
-        if (!unmounted) {
-          resizeType();
-        }
-      });
+      document.fonts.ready.then(onFontsLoaded);
+      document.fonts.addEventListener?.("loadingdone", onFontsLoaded);
     }
     resizeType();
     setMotion();
@@ -738,6 +761,7 @@ export function EditorialShowcaseSection() {
       unmounted = true;
       themeObserver.disconnect();
       typeObserver.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", onFontsLoaded);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(scrollRaf);
       window.removeEventListener("deviceorientation", orientation);
@@ -764,7 +788,11 @@ export function EditorialShowcaseSection() {
     : null;
 
   return (
-    <div id="classified-streetwear-gyro" ref={rootRef}>
+    <div
+      id="classified-streetwear-gyro"
+      ref={rootRef}
+      className={`${streetwearDisplay.variable} pb-6 pt-0 sm:pb-8 lg:pb-8`}
+    >
       <div className="cg-fit">
         <section
           className="cg-stage"
@@ -840,68 +868,121 @@ export function EditorialShowcaseSection() {
                 <span className="cg-caption-meta" />
               </div>
             </div>
-            <div className="cg-detail-copy flex min-w-0 flex-col items-start justify-center text-left">
-              <p className="mb-1 font-mono text-[clamp(7px,1.9vw,8.5px)] font-semibold uppercase tracking-[0.18em] text-[#03bf93] sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-xs lg:tracking-[0.24em]">
-                Lookbook Spotlight
-              </p>
-              <p className="mb-1 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(14px,4.2vw,20px)] font-black uppercase leading-[1.08] tracking-[0.015em] text-zinc-950 dark:text-white sm:gap-x-2.5 sm:text-2xl sm:leading-[1.06] lg:mb-2 lg:text-4xl lg:leading-[1.04] xl:text-[2.75rem]">
-                <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2.5">
-                  <span>The</span>
-                  <span>
-                    Classified<span className="text-[#03bf93]">.</span>
-                  </span>
-                </span>
-                <span className="inline-block whitespace-nowrap">Archive Edition</span>
-              </p>
-              <h3 className="mt-1 text-[clamp(12px,3.3vw,15px)] font-bold uppercase leading-[1.1] tracking-[-0.015em] text-zinc-950 dark:text-white sm:mt-2 sm:text-2xl lg:mt-2 lg:text-3xl xl:text-[2.25rem]">
-                {activeStoreProduct?.name ?? activeProduct?.title ?? ""}
-              </h3>
-              <p className="mt-0.5 text-[clamp(7.5px,2.1vw,9px)] font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-[#9ca3af] sm:mt-1 sm:text-xs sm:tracking-[0.14em] lg:mt-1.5 lg:text-base lg:tracking-[0.16em]">
-                {activeProduct?.meta ?? ""}
-              </p>
-
-              {activeStoreProduct ? (
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-3 lg:mt-5 lg:gap-4">
-                  {activeStoreProduct.comingSoon || typeof activeStoreProduct.price !== "number" ? (
-                    <span className="rounded-full border border-[#03bf93]/50 bg-[#03bf93]/10 px-2.5 py-0.5 font-mono text-[clamp(8px,2.4vw,10px)] font-semibold uppercase tracking-[0.12em] text-[#03bf93] sm:px-3 sm:py-1 sm:text-xs sm:tracking-[0.14em] lg:px-4 lg:py-1.5 lg:text-sm">
-                      Coming Soon
-                    </span>
-                  ) : (
-                    <>
-                      <span className="text-[clamp(11px,3.3vw,14px)] font-extrabold text-zinc-950 dark:text-white sm:text-xl lg:text-3xl">
-                        {formatCurrencyPrice(activeStoreProduct.price, currency)}
-                      </span>
-                      {typeof activeStoreProduct.originalPrice === "number" ? (
-                        <span className="text-[clamp(9px,2.5vw,11px)] text-zinc-500 line-through dark:text-[#6b7280] sm:text-sm lg:text-lg">
-                          {formatCurrencyPrice(activeStoreProduct.originalPrice, currency)}
-                        </span>
-                      ) : null}
-                    </>
-                  )}
-                </div>
-              ) : null}
-
-              {activeStoreProduct?.description ?? activeProduct?.description ? (
-                <p className="mt-1.5 max-w-xl text-[clamp(8px,2.2vw,9.5px)] leading-[1.32] text-zinc-600 dark:text-[#b3b3b3] sm:mt-3 sm:text-sm sm:leading-relaxed lg:mt-5 lg:max-w-2xl lg:text-[17px] lg:leading-[1.65]">
-                  {activeStoreProduct?.description ?? activeProduct?.description}
+            <div className="cg-detail-copy flex w-full min-w-0 flex-col items-start justify-between self-stretch font-sans text-left sm:justify-center sm:self-center">
+              <div className="w-full">
+                <p className="mb-1.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#03bf93] sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-[11px] lg:tracking-[0.24em]">
+                  Lookbook Spotlight
                 </p>
-              ) : null}
+                <p className="flex flex-wrap items-baseline gap-x-1.5 text-[clamp(16px,4.6vw,22px)] font-extrabold uppercase leading-[1.04] tracking-[-0.025em] text-zinc-950 dark:text-white sm:gap-x-2 sm:text-2xl lg:text-4xl lg:leading-[1.04] xl:text-[2.6rem]">
+                  <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2">
+                    <span>The</span>
+                    <span>
+                      Classified<span className="text-[#03bf93]">.</span>
+                    </span>
+                  </span>
+                  <span className="inline-block whitespace-nowrap">Archive Edition</span>
+                </p>
+              </div>
 
-              <div className="cg-detail-actions mt-2 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:flex-nowrap sm:gap-3 lg:mt-8 lg:gap-4">
+              <div aria-hidden="true" className="h-px w-full bg-zinc-200 dark:bg-[#222222] sm:my-4 lg:my-5" />
+
+              <div className="w-full">
+                <h3 className="text-[clamp(13.5px,3.8vw,16.5px)] font-bold uppercase leading-tight tracking-[0.04em] text-zinc-950 dark:text-white sm:text-lg lg:text-2xl xl:text-[1.75rem]">
+                  {activeProduct?.title ?? activeStoreProduct?.name ?? ""}
+                </h3>
+                <p className="mt-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-[#8f8f8f] sm:text-[10px] lg:mt-1.5 lg:text-xs lg:tracking-[0.16em]">
+                  {activeProduct?.meta ?? ""}
+                </p>
+
+                {activeStoreProduct ? (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3.5 sm:gap-2.5 lg:mt-5 lg:gap-3">
+                    {activeStoreProduct.comingSoon || typeof activeStoreProduct.price !== "number" ? (
+                      <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2.5 py-1 font-mono text-[8.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#028a6a] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-3 sm:text-[10px] lg:px-3.5 lg:py-1.5 lg:text-[11px]">
+                        Coming Soon
+                      </span>
+                    ) : (
+                      <>
+                        <span className="text-[14.5px] font-semibold tracking-[-0.01em] text-zinc-950 tabular-nums dark:text-white sm:text-lg lg:text-2xl">
+                          {formatCurrencyPrice(activeStoreProduct.price, currency)}
+                        </span>
+                        {typeof activeStoreProduct.originalPrice === "number" ? (
+                          <span className="text-[11px] font-normal text-zinc-400 line-through tabular-nums dark:text-[#666666] sm:text-xs lg:text-base">
+                            {formatCurrencyPrice(activeStoreProduct.originalPrice, currency)}
+                          </span>
+                        ) : null}
+                        {typeof activeStoreProduct.originalPrice === "number" &&
+                        activeStoreProduct.originalPrice > activeStoreProduct.price ? (
+                          <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2 py-0.5 font-mono text-[8px] font-semibold uppercase leading-none tracking-[0.12em] text-[#028a6a] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:text-[9px]">
+                            {Math.round(
+                              ((activeStoreProduct.originalPrice - activeStoreProduct.price) /
+                                activeStoreProduct.originalPrice) *
+                                100,
+                            )}
+                            % OFF
+                          </span>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                ) : null}
+
+                {activeProduct?.description ? (
+                  <p className="mt-2.5 max-w-md text-[11px] leading-[1.48] text-zinc-600 dark:text-[#a8a8a8] sm:mt-3.5 sm:text-sm sm:leading-relaxed lg:mt-4 lg:max-w-lg lg:text-[15.5px] lg:leading-[1.6]">
+                    {activeProduct.description}
+                  </p>
+                ) : null}
+
+                {activeProduct ? (
+                  <dl className="mt-2.5 grid w-full grid-cols-2 gap-x-3 border-t border-zinc-200 pt-2 dark:border-[#222222] sm:mt-4 sm:max-w-md sm:grid-cols-3 sm:gap-x-4 sm:pt-3 lg:mt-5 lg:max-w-lg lg:pt-4">
+                    <div className="min-w-0">
+                      <dt className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-zinc-400 dark:text-[#6e6e6e] sm:text-[9px]">
+                        Color
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.06em] text-zinc-800 dark:text-[#d4d4d4] sm:text-[11px]">
+                        {activeProduct.color}
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-zinc-400 dark:text-[#6e6e6e] sm:text-[9px]">
+                        Fit
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.06em] text-zinc-800 dark:text-[#d4d4d4] sm:text-[11px]">
+                        {activeProduct.fitLabel}
+                      </dd>
+                    </div>
+                    <div className="hidden min-w-0 sm:block">
+                      <dt className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-zinc-400 dark:text-[#6e6e6e] sm:text-[9px]">
+                        Release
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.06em] text-zinc-800 dark:text-[#d4d4d4] sm:text-[11px]">
+                        {activeProduct.editionNote}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : null}
+
+                {activeProduct ? (
+                  <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-400 dark:text-[#737373] sm:hidden">
+                    {activeProduct.editionNote}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="cg-detail-actions flex w-full items-center gap-2 sm:mt-5 sm:w-auto sm:flex-nowrap sm:gap-2.5 lg:mt-7 lg:gap-3">
                 <Link
                   href={activeProduct?.href ?? "/shop/"}
-                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#03bf93] px-[clamp(7px,2vw,13px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-extrabold uppercase tracking-[0.08em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#03bf93] px-3 text-[9.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:h-10 sm:flex-none sm:gap-2 sm:px-5 sm:text-[10.5px] sm:tracking-[0.16em] lg:h-11 lg:px-6 lg:text-xs"
                 >
-                  View Product
-                  <StoreIcon name="arrow-right" size={11} className="sm:h-4 sm:w-4" />
+                  <span>View Product</span>
+                  <StoreIcon name="arrow-right" size={12} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 </Link>
 
                 <button
                   type="button"
-                  className="cg-back cursor-interaction inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-[clamp(7px,1.9vw,11px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-bold uppercase tracking-[0.08em] text-zinc-800 transition-colors hover:border-[#03bf93] hover:text-zinc-950 dark:border-[#2a2a2a] dark:bg-[#121212] dark:text-[#d4d4d4] dark:hover:border-[#03bf93] dark:hover:text-white sm:gap-2 sm:px-4 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-5 lg:py-3.5 lg:text-sm"
+                  className="cg-back cursor-interaction inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-300 bg-transparent px-3 text-[9.5px] font-semibold uppercase leading-none tracking-[0.14em] text-zinc-800 transition-colors hover:border-[#03bf93] hover:text-zinc-950 dark:border-[#2e2e2e] dark:text-[#d4d4d4] dark:hover:border-[#03bf93] dark:hover:text-white sm:h-10 sm:gap-2 sm:px-4 sm:text-[10.5px] sm:tracking-[0.16em] lg:h-11 lg:px-5 lg:text-xs"
                 >
-                  <StoreIcon name="arrow-right" size={10} className="rotate-180 sm:h-4 sm:w-4" />
-                  Back
+                  <StoreIcon name="arrow-right" size={12} className="h-3 w-3 rotate-180 sm:h-3.5 sm:w-3.5" />
+                  <span>Back</span>
                 </button>
               </div>
             </div>

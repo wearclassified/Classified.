@@ -96,7 +96,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
         hasMobileBottomNav ? "pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-0"
       }`}
     >
-      <div className="relative z-10 mx-auto w-full px-5 pb-2 pt-10 sm:px-8 sm:pt-12 lg:px-10 lg:pt-14 xl:px-12 xl:pt-16">
+      <div className="relative z-10 mx-auto w-full px-5 pb-2 pt-10 sm:px-8 sm:pt-14 lg:px-10 lg:pt-16 xl:px-12">
         {/* Top Row: Brand on left, Preferences & 4 Link Columns on right */}
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-start lg:gap-8 xl:gap-14">
           <div className="w-full max-w-sm lg:max-w-xs xl:max-w-sm">

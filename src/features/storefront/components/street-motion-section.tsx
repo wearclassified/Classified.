@@ -332,7 +332,7 @@ export function StreetMotionSection() {
     <section
       id="street-motion"
       aria-labelledby="street-motion-heading"
-      className="overflow-hidden border-t border-[#1e1e1e] bg-[#080808] pb-4 pt-7 sm:pb-6 sm:pt-10"
+      className="overflow-hidden border-t border-[#1e1e1e] bg-[#080808] py-10 sm:py-14 lg:py-16"
     >
       <div className="store-container mb-5 text-center sm:mb-7">
         <h2

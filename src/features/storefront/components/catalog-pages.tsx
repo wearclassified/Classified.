@@ -39,7 +39,7 @@ export function ShopPage() {
     : storeCategories.reduce((sum, category) => sum + (category.subcategories?.length ?? 0), 0);
 
   return (
-    <div className="pb-20 sm:pb-28">
+    <div className="pb-12 sm:pb-16 lg:pb-20">
       <CollectionGraphicBanner
         title={activeCategory ? activeCategory.name : "Shop All"}
         stylesCount={totalStylesCount}
@@ -218,7 +218,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
     setSelectedPath([...trail.map((item) => item.id), id]);
 
   return (
-    <div className="pb-20 sm:pb-28">
+    <div className="pb-12 sm:pb-16 lg:pb-20">
       <CollectionGraphicBanner
         title={activeSubcategory ? activeSubcategory.name : category.name}
         stylesCount={currentCards.length}
@@ -311,7 +311,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const relatedProducts = storeProducts.filter((p) => p.id !== product.id).slice(0, 3);
 
   return (
-    <div className="store-container pb-20 pt-6 sm:pb-28 sm:pt-10">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       {/* Breadcrumb */}
       <p className="mb-6 text-[10px] uppercase tracking-[0.2em] text-[#8f8f8f]">
         <Link href="/shop/" className="hover:text-white">Catalogue</Link>
@@ -514,7 +514,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
 
       {/* Complete The Look / Related Products */}
       {relatedProducts.length > 0 && (
-        <div className="mt-20 border-t border-[#262626] pt-14">
+        <div className="mt-10 border-t border-[#262626] pt-10 sm:mt-14 sm:pt-14 lg:mt-16 lg:pt-16">
           <p className="text-[10px] uppercase tracking-[0.25em] text-[#888]">Styling Direction</p>
           <h2 className="mt-2 text-2xl font-bold uppercase tracking-tight text-white">
             Complete The Look

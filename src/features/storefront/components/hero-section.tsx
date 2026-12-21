@@ -85,7 +85,7 @@ export function HeroSection() {
       aria-label="Classified featured look"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[72svh] w-full flex-col justify-between overflow-hidden bg-[#F6F5F2] px-4 pb-5 pt-18 text-[#0a0a0a] transition-colors duration-300 dark:bg-[#080808] dark:text-[#f5f5f5] sm:min-h-[84svh] sm:px-8 sm:pb-8 sm:pt-24 lg:min-h-[92svh] lg:px-12"
+      className="relative flex min-h-[72svh] w-full flex-col justify-between overflow-hidden bg-[#F6F5F2] px-4 pb-6 pt-18 text-[#0a0a0a] transition-colors duration-300 dark:bg-[#080808] dark:text-[#f5f5f5] sm:min-h-[84svh] sm:px-8 sm:pb-8 sm:pt-24 lg:min-h-[92svh] lg:px-12 lg:pb-10"
     >
       {/* Top spacer for balanced vertical framing */}
       <div className="h-1 sm:h-3" aria-hidden="true" />

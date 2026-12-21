@@ -36,7 +36,7 @@ export function MembershipSection() {
       aria-labelledby="membership-heading"
       className="border-t border-[#e4e2dc] !bg-[#f6f5f2] !text-[#0a0a0a] dark:border-[#1f1f1f] dark:!bg-[#0e0e0e] dark:!text-[#f5f5f5]"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-16 lg:px-12">
+      <div className="mx-auto w-full max-w-[1280px] px-5 py-10 sm:px-8 sm:py-14 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-16 lg:px-12 lg:py-16">
         <div className="max-w-xl">
           <p className="text-[10px] font-semibold uppercase tracking-[0.26em] !text-[#03bf93]">
             Exclusive Access

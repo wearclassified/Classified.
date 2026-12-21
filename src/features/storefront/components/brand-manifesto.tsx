@@ -51,7 +51,7 @@ export function BrandManifesto() {
         className="mx-auto grid w-full grid-cols-1 lg:grid-cols-[1.5fr_1fr]"
       >
         {/* LEFT COLUMN — THE MANIFESTO (60%) */}
-        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-10 sm:px-10 sm:py-14 lg:border-b-0 lg:border-r lg:px-14 lg:py-20 xl:px-20 dark:!border-[#1A1A1A]">
+        <div className="relative isolate flex flex-col justify-between overflow-hidden border-b !border-[#e4e2dc] px-6 py-10 sm:px-10 sm:py-14 lg:border-b-0 lg:border-r lg:px-14 lg:py-16 xl:px-20 dark:!border-[#1A1A1A]">
           {/* Subtle film grain texture */}
           <div
             aria-hidden="true"
@@ -189,7 +189,7 @@ export function BrandManifesto() {
         </div>
 
         {/* RIGHT COLUMN — THE INNER CIRCLE (40%) */}
-        <div className="flex flex-col justify-between px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-20 xl:px-16">
+        <div className="flex flex-col justify-between px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 xl:px-16">
           <div>
             <p className="inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.25em] !text-[#57534e] dark:!text-neutral-400">
               <span

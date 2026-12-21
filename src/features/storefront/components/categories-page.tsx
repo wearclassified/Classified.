@@ -11,7 +11,7 @@ import { getAvailableLinks, megaNavigation } from "../data/navigation";
  */
 export function CategoriesPage() {
   return (
-    <div className="store-container pb-16 pt-6 sm:pb-24 sm:pt-10">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       {/* Header */}
       <header className="mb-8 border-b border-zinc-200 pb-6 dark:border-[#1f1f1f] sm:mb-10 sm:pb-8">
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500 dark:text-neutral-500">
@@ -85,7 +85,7 @@ export function CategoriesPage() {
       </section>
 
       {/* Mega Menu Sections (Card Grid) */}
-      <section aria-labelledby="categories-sections-heading" className="mt-12 sm:mt-16">
+      <section aria-labelledby="categories-sections-heading" className="mt-10 sm:mt-14 lg:mt-16">
         <div className="mb-4 flex items-center justify-between sm:mb-5">
           <h2
             id="categories-sections-heading"

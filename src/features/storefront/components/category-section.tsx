@@ -92,13 +92,13 @@ export function EditorialShowcaseCard({
         {title}
       </span>
 
-      {/* Optional Bottom Promo Banner */}
+      {/* Optional Bottom Promo Label */}
       {promoLabel ? (
         <span
-          className={`pointer-events-none absolute inset-x-1 bottom-1.5 z-10 whitespace-nowrap text-center text-[clamp(1.22rem,5.7vw,2.05rem)] font-black uppercase leading-[0.86] tracking-[-0.04em] text-[#03bf93] sm:bottom-2.5 lg:text-[clamp(1.3rem,2.1vw,2.05rem)] ${
+          className={`pointer-events-none absolute bottom-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[8.5px] font-medium uppercase leading-none tracking-[0.18em] backdrop-blur-sm sm:bottom-3 sm:px-3 sm:py-1 sm:text-[10px] ${
             themeAwareBg
-              ? "[text-shadow:0_1px_6px_rgba(0,0,0,0.35)] dark:[text-shadow:0_2px_10px_rgba(0,0,0,0.9)]"
-              : "drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
+              ? "border-black/10 bg-white/80 text-[#028a6a] dark:border-white/15 dark:bg-black/65 dark:text-[#03bf93]"
+              : "border-white/15 bg-black/60 text-[#03bf93]"
           }`}
         >
           {promoLabel}
@@ -128,7 +128,7 @@ export function EditorialShowcaseCard({
 export function EditorialShowcaseGrid({
   id,
   ariaLabel,
-  className = "pt-7 sm:pt-10",
+  className = "py-6 sm:py-8 lg:py-10",
   heading,
   children,
 }: {
@@ -159,7 +159,7 @@ export function CategorySection() {
     <EditorialShowcaseGrid
       id="categories"
       ariaLabel="Classified. Standards"
-      className="pb-4 pt-2 sm:pb-6 sm:pt-4 lg:pb-8 lg:pt-6"
+      className="py-6 sm:py-8 lg:py-10"
       heading={
         <h2
           id="classified-standards-heading"

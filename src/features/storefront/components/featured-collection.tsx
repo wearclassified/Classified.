@@ -23,7 +23,7 @@ export function FeaturedCollection({
   onShowAll,
 }: FeaturedCollectionProps) {
   return (
-    <section id="featured" className="store-container pb-12 pt-6 sm:pb-16 sm:pt-8">
+    <section id="featured" className="store-container py-10 sm:py-14 lg:py-16">
       <div className="mb-5 flex items-end justify-between gap-4 border-b border-[#363636] pb-3">
         <div>
           <p className="mb-2 text-[9px] uppercase tracking-[0.23em] text-[#858585]">

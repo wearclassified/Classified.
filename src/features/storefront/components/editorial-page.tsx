@@ -31,7 +31,7 @@ export function EditorialPage({ slug }: { slug: string }) {
 // ---------------------------------------------------------------------------
 export function AboutPage() {
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       {/* Eyebrow and Headline */}
       <div className="max-w-3xl">
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">The Manifesto · EST. 2024</p>
@@ -67,7 +67,7 @@ export function AboutPage() {
       </div>
 
       {/* Brand Pillars */}
-      <div className="mt-16 border-t border-[#262626] pt-12 sm:mt-24 sm:pt-16">
+      <div className="mt-10 border-t border-[#262626] pt-10 sm:mt-14 sm:pt-14 lg:mt-16 lg:pt-16">
         <p className="text-[9px] uppercase tracking-[0.25em] text-[#888]">Core Principles</p>
         <h2 className="mt-3 text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
           Built With Uncompromising Intention
@@ -107,7 +107,7 @@ export function AboutPage() {
       </div>
 
       {/* The Unboxing Ritual */}
-      <div className="mt-16 border-t border-[#262626] pt-12 sm:mt-24 sm:pt-16">
+      <div className="mt-10 border-t border-[#262626] pt-10 sm:mt-14 sm:pt-14 lg:mt-16 lg:pt-16">
         <p className="text-[9px] uppercase tracking-[0.25em] text-[#888]">Craft & Presentation</p>
         <h2 className="mt-3 text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
           The Unboxing Experience
@@ -196,7 +196,7 @@ export function AboutPage() {
       </div>
 
       {/* CTA Bottom */}
-      <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#262626] pt-8 sm:mt-24">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#262626] pt-8 sm:mt-14 lg:mt-16">
         <div>
           <h3 className="text-xl font-bold uppercase tracking-tight text-white">
             Experience Drop 01
@@ -231,7 +231,7 @@ export function SizeGuidePage() {
   const round = (val: number) => (unit === "cm" ? Math.round(val * factor) : val);
 
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       <div className="max-w-3xl border-b border-[#333] pb-8">
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">Fit Consultation</p>
         <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">
@@ -473,7 +473,7 @@ export function SizeGuidePage() {
 // ---------------------------------------------------------------------------
 export function ShippingReturnsPage() {
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       <div className="max-w-3xl border-b border-[#333] pb-8">
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">Order Logistics</p>
         <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">
@@ -687,7 +687,7 @@ export function FaqPage() {
   const currentFaqs = faqs[activeCategory];
 
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       <div className="max-w-3xl border-b border-[#333] pb-8">
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">Help &amp; Answers</p>
         <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">
@@ -753,7 +753,7 @@ export function FaqPage() {
       </div>
 
       {/* Still need help */}
-      <div className="mt-16 border-t border-[#262626] pt-8">
+      <div className="mt-10 border-t border-[#262626] pt-8 sm:mt-14 lg:mt-16">
         <p className="text-xs text-[#888]">
           Have a specific question not covered here? Reach out to our concierge directly via our{" "}
           <Link href="/contact/" className="text-white underline hover:text-[#0B6B57]">
@@ -779,7 +779,7 @@ export function ContactPage() {
   }
 
   return (
-    <div className="store-container grid gap-12 pb-20 pt-10 sm:pb-28 sm:pt-16 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+    <div className="store-container grid gap-12 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:pb-20 lg:pt-16">
       <div>
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">Direct Concierge</p>
         <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">
@@ -933,7 +933,7 @@ export function LegalPage({ type }: { type: "privacy" | "terms" }) {
   const isPrivacy = type === "privacy";
 
   return (
-    <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
+    <div className="store-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
       <div className="max-w-3xl border-b border-[#333] pb-8">
         <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a9a9a]">Legal Governance</p>
         <h1 className="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-5xl">

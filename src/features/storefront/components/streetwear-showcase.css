@@ -1,5 +1,4 @@
 
-@font-face{font-family:CGDisplay;src:url('/streetwear/streetwear-display.woff') format('woff');font-weight:700;font-style:italic;font-display:swap}
 #classified-streetwear-gyro{width:100%;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 #classified-streetwear-gyro *{box-sizing:border-box}
 #classified-streetwear-gyro .cg-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:10px}
@@ -9,23 +8,23 @@
 #classified-streetwear-gyro .cg-fit{width:100%;max-width:100%;container-type:inline-size;transition:max-width 320ms ease}
 #classified-streetwear-gyro .cg-fit[data-layout="mobile"]{max-width:390px}
 #classified-streetwear-gyro .cg-stage{
-  --cg-bg:#070908;--cg-ink:#f4f2ec;--cg-green:#08755a;--cg-solid:#00543e;
-  --cg-ground:rgba(28,43,35,.45);--cg-shadow:rgba(0,0,0,.72);--cg-panel:#151917;--cg-border:#34413a;
+  --cg-bg:#070908;--cg-ink:#f4f2ec;--cg-green:#08755a;--cg-solid:#058060;
+  --cg-ground:rgba(28,43,35,.45);--cg-shadow:rgba(0,0,0,.72);--cg-panel:#111111;--cg-border:#262626;
   --px:0;--py:0;--scroll:0;--sx:1;
   color:var(--cg-ink);background:transparent;
   position:relative;width:100%;height:clamp(620px,48cqw,720px);overflow:hidden;isolation:isolate;touch-action:pan-y;
   transition:background-color 300ms ease,color 300ms ease;
 }
 #classified-streetwear-gyro .cg-stage[data-theme="light"]{
-  --cg-bg:#f1efe9;--cg-ink:#101210;--cg-green:#005346;--cg-solid:#005346;
-  --cg-ground:rgba(85,91,79,.16);--cg-shadow:rgba(20,30,20,.24);--cg-panel:#fffdf8;--cg-border:#d6d9d1;
+  --cg-bg:#f1efe9;--cg-ink:#101210;--cg-green:#005346;--cg-solid:#005e4e;
+  --cg-ground:rgba(85,91,79,.16);--cg-shadow:rgba(20,30,20,.24);--cg-panel:#ffffff;--cg-border:#e4e4e7;
 }
 #classified-streetwear-gyro .cg-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 #classified-streetwear-gyro .cg-ground{position:absolute;z-index:0;left:25%;right:18%;height:15%;bottom:3%;background:radial-gradient(ellipse,var(--cg-shadow) 0%,transparent 70%);opacity:var(--cg-ground-op,.65);filter:blur(6px);transform:translate3d(calc(var(--px)*-6px),var(--cg-ground-y,0px),0);pointer-events:none}
 #classified-streetwear-gyro .cg-word{
   position:absolute;top:49%;left:50%;white-space:nowrap;
-  font-family:CGDisplay,Impact,'Arial Narrow',sans-serif;font-weight:700;font-style:italic;
-  font-size:32cqw;line-height:.86;letter-spacing:-.025em;
+  font-family:var(--font-streetwear-display),Impact,'Arial Narrow',sans-serif;font-weight:900;font-style:italic;
+  font-size:34cqw;line-height:.84;letter-spacing:.025em;
   transform:translate(-50%,-50%) translate3d(calc(var(--px)*-10px),calc(var(--py)*-6px + var(--cg-word-y,0px)),0) scale(var(--cg-word-scale,1)) scaleX(var(--sx));
   pointer-events:none;user-select:none;will-change:transform,opacity;
 }
@@ -38,9 +37,9 @@
 #classified-streetwear-gyro .cg-manifesto{font-size:clamp(10px,1.2cqw,13px);letter-spacing:.22em;font-weight:600;white-space:nowrap}
 #classified-streetwear-gyro .cg-stage.cg-paused .cg-float{animation-play-state:paused}
 #classified-streetwear-gyro .cg-stage.cg-paused .cg-garment,#classified-streetwear-gyro .cg-stage.cg-paused .cg-word{will-change:auto}
-#classified-streetwear-gyro .cg-word-back{z-index:1;color:var(--cg-solid);-webkit-text-stroke:clamp(.65px,.21cqw,1.6px) var(--cg-solid);opacity:var(--cg-word-op,1)}
+#classified-streetwear-gyro .cg-word-back{z-index:1;color:var(--cg-solid);-webkit-text-stroke:0;opacity:var(--cg-word-op,1)}
 #classified-streetwear-gyro .cg-word-front{z-index:5;color:transparent;-webkit-text-stroke:0 transparent;opacity:var(--cg-word-op,1)}
-#classified-streetwear-gyro .cg-word-front .cg-through{color:var(--cg-solid);-webkit-text-stroke:clamp(.65px,.21cqw,1.6px) var(--cg-solid)}
+#classified-streetwear-gyro .cg-word-front .cg-through{color:var(--cg-solid);-webkit-text-stroke:0}
 #classified-streetwear-gyro .cg-hoodie{z-index:4;left:4%;top:25%;width:28.5%;opacity:var(--cg-hoodie-op,1);transform:translate3d(calc(var(--px)*9px),calc(var(--py)*7px + var(--cg-hoodie-y,0px)),0) scale(var(--cg-hoodie-scale,1)) rotate(calc(var(--px)*-.7deg))}
 #classified-streetwear-gyro .cg-black{z-index:3;left:33.5%;top:13%;width:31%;opacity:var(--cg-black-op,1);transform:translate3d(calc(var(--px)*15px),calc(var(--py)*9px + var(--cg-black-y,0px)),0) scale(var(--cg-black-scale,1)) rotate(calc(var(--px)*.7deg))}
 #classified-streetwear-gyro .cg-cargo{z-index:4;left:77%;top:13%;width:14%;opacity:var(--cg-cargo-op,1);transform:translate3d(calc(var(--px)*6px),calc(var(--py)*5px + var(--cg-cargo-y,0px)),0) scale(var(--cg-cargo-scale,1)) rotate(calc(var(--px)*-.4deg))}
@@ -57,9 +56,9 @@
   #classified-streetwear-gyro .cg-cargo{top:20%}
 }
 @container (max-width:540px){
-  #classified-streetwear-gyro .cg-stage{height:clamp(320px,82cqw,380px);--cg-solid:#005840}
-  #classified-streetwear-gyro .cg-stage[data-theme="light"]{--cg-solid:#005346}
-  #classified-streetwear-gyro .cg-word{top:49%;font-size:33cqw;letter-spacing:-.025em;transform:translate(-50%,-50%) translate3d(calc(var(--px)*-2px),calc(var(--py)*-2px + var(--cg-word-y,0px)*0.65),0) scale(var(--cg-word-scale,1)) scaleX(var(--sx))}
+  #classified-streetwear-gyro .cg-stage{height:clamp(320px,82cqw,380px);--cg-solid:#058060}
+  #classified-streetwear-gyro .cg-stage[data-theme="light"]{--cg-solid:#005e4e}
+  #classified-streetwear-gyro .cg-word{top:49%;font-size:34.5cqw;letter-spacing:.025em;transform:translate(-50%,-50%) translate3d(calc(var(--px)*-2px),calc(var(--py)*-2px + var(--cg-word-y,0px)*0.65),0) scale(var(--cg-word-scale,1)) scaleX(var(--sx))}
   #classified-streetwear-gyro .cg-hoodie{left:3%;top:35%;width:32%;transform:translate3d(calc(var(--px)*5px),calc(var(--py)*4px + var(--cg-hoodie-y,0px)*0.65),0) scale(var(--cg-hoodie-scale,1)) rotate(calc(var(--px)*-.5deg))}
   #classified-streetwear-gyro .cg-black{left:32.5%;top:28%;width:35%;transform:translate3d(calc(var(--px)*7px),calc(var(--py)*5px + var(--cg-black-y,0px)*0.65),0) scale(var(--cg-black-scale,1)) rotate(calc(var(--px)*.5deg))}
   #classified-streetwear-gyro .cg-cargo{left:76%;top:28%;width:17%;transform:translate3d(calc(var(--px)*4px),calc(var(--py)*3px + var(--cg-cargo-y,0px)*0.65),0) scale(var(--cg-cargo-scale,1)) rotate(calc(var(--px)*-.3deg))}
@@ -109,11 +108,7 @@
 #classified-streetwear-gyro .cg-product-title{font-size:clamp(16px,2.7cqw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:0 0 6px}
 #classified-streetwear-gyro .cg-product-meta{font-size:clamp(10px,1.6cqw,14px);letter-spacing:.11em;text-transform:uppercase;font-weight:600;opacity:.66;margin:0 0 12px;line-height:1.3}
 #classified-streetwear-gyro .cg-product-description{font-size:clamp(13px,1.85cqw,17px);line-height:1.47;margin:0 0 15px;opacity:.88}
-#classified-streetwear-gyro .cg-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#classified-streetwear-gyro .cg-view,#classified-streetwear-gyro .cg-back{border-radius:8px;font:700 clamp(10px,1.3cqw,13px)/1.12 Arial,Helvetica,sans-serif;letter-spacing:.06em;white-space:nowrap;padding:11px 14px;min-height:44px}
-#classified-streetwear-gyro .cg-view{background:#087558;color:white;border:1px solid #087558}
-#classified-streetwear-gyro .cg-back{background:transparent;border:1px solid var(--cg-ink);color:var(--cg-ink)}
-#classified-streetwear-gyro .cg-view span,#classified-streetwear-gyro .cg-back span{margin-inline:1px}
+#classified-streetwear-gyro .cg-detail-actions{display:flex;align-items:center}
 #classified-streetwear-gyro .cg-extra{border-top:1px solid var(--cg-border);padding:9px 0 13px;margin:0 0 4px;font-size:clamp(12px,1.7cqw,14px);line-height:1.45;color:var(--cg-ink);opacity:.86}
 #classified-streetwear-gyro .cg-extra[hidden]{display:none}
 #classified-streetwear-gyro .cg-stage.cg-returning .cg-float{animation:none!important}
@@ -128,11 +123,8 @@
   #classified-streetwear-gyro .cg-product-title{font-size:clamp(13px,3.8cqw,17px);margin-bottom:5px}
   #classified-streetwear-gyro .cg-product-meta{font-size:10px;letter-spacing:.055em;margin-bottom:8px}
   #classified-streetwear-gyro .cg-product-description{font-size:11px;line-height:1.42;margin-bottom:10px}
-  #classified-streetwear-gyro .cg-detail-actions{gap:5px}
-  #classified-streetwear-gyro .cg-view,#classified-streetwear-gyro .cg-back{padding:8px 9px;border-radius:6px;font-size:10px;letter-spacing:.03em;min-height:36px}
   #classified-streetwear-gyro .cg-extra{font-size:11px;padding:7px 0 9px}
 }
-@media (pointer:coarse){#classified-streetwear-gyro .cg-view,#classified-streetwear-gyro .cg-back{min-height:44px}}
 @media (prefers-reduced-motion:reduce){#classified-streetwear-gyro .cg-detail-copy,#classified-streetwear-gyro .cg-card-caption,#classified-streetwear-gyro .cg-card-media::before{transition:none}}
 #classified-streetwear-gyro .cg-model-layer,#classified-streetwear-gyro .cg-model-over{
   position:absolute;inset:0;pointer-events:none;overflow:hidden;
@@ -251,22 +243,19 @@
 #classified-streetwear-gyro .cg-extra-mobile-description{display:none}
 @container(max-width:540px){
   #classified-streetwear-gyro .cg-detail{
-    height:100%;grid-template-columns:minmax(0,42%) minmax(0,1fr);
-    padding:9px 10px;gap:9px;align-items:center;
+    height:100%;grid-template-columns:minmax(0,41%) minmax(0,1fr);
+    padding:12px 14px;gap:14px;align-items:stretch;align-content:center;
   }
-  #classified-streetwear-gyro .cg-card-caption{height:62px;padding:6px 7px;gap:3px}
-  #classified-streetwear-gyro .cg-card-caption strong{font-size:12px;line-height:1.18}
-  #classified-streetwear-gyro .cg-card-caption span{font-size:10px;line-height:1.25}
+  #classified-streetwear-gyro .cg-card-caption{height:52px;padding:6px 9px;gap:2px}
+  #classified-streetwear-gyro .cg-card-caption strong{font-size:11.5px;line-height:1.18}
+  #classified-streetwear-gyro .cg-card-caption span{font-size:9.5px;line-height:1.25}
   #classified-streetwear-gyro .cg-spotlight-label{font-size:9px;line-height:1.15;margin:0 0 4px}
   #classified-streetwear-gyro .cg-edition{font-size:clamp(14px,3.8cqw,20px);line-height:1.02;margin-bottom:6px}
   #classified-streetwear-gyro .cg-product-title{font-size:clamp(12px,3.4cqw,17px);line-height:1.12;margin-bottom:4px}
   #classified-streetwear-gyro .cg-product-meta{font-size:10px;line-height:1.25;margin-bottom:6px}
   #classified-streetwear-gyro .cg-product-description{display:none}
   #classified-streetwear-gyro .cg-extra-mobile-description{display:block;margin-bottom:5px}
-  #classified-streetwear-gyro .cg-detail-actions{gap:5px}
-  #classified-streetwear-gyro .cg-view,#classified-streetwear-gyro .cg-back{padding:6px 8px;min-height:36px;white-space:nowrap;font-size:10px}
 }
-@media(pointer:coarse){#classified-streetwear-gyro .cg-view,#classified-streetwear-gyro .cg-back{min-height:44px}}
 
 #classified-streetwear-gyro .cg-tilt-status{font-size:11px;line-height:1.35;color:inherit;opacity:.75;margin:0 0 5px}
 #classified-streetwear-gyro .cg-tilt-status[hidden]{display:none}
