@@ -380,30 +380,120 @@ export function EditorialShowcaseSection() {
     let scrollLastTime = 0;
     let curFromBottom = 1;
     let curFromTop = 1;
+    let curOffset = 0;
     let tgtFromBottom = 1;
     let tgtFromTop = 1;
+    let tgtOffset = 0;
+
+    const easeInOutSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+    const staggerProgress = (v: number, start: number, end: number) =>
+      easeInOutSine(clamp((v - start) / Math.max(0.001, end - start), 0, 1));
 
     const readViewportVisibility = () => {
       const r = root.getBoundingClientRect();
       const vh = Math.max(window.innerHeight || 1, 1);
+      const center = r.top + r.height / 2;
       return {
-        fromBottom: clamp((1.06 - r.top / vh) / 0.36, 0, 1),
-        fromTop: clamp((r.bottom / vh + 0.06) / 0.36, 0, 1),
+        fromBottom: clamp((1.05 - r.top / vh) / 0.45, 0, 1),
+        fromTop: clamp((r.bottom / vh + 0.05) / 0.45, 0, 1),
+        offset: clamp((center - vh / 2) / Math.max(vh * 0.65, 1), -1, 1),
       };
     };
 
-    const applyRevealFrame = (fromBottom: number, fromTop: number) => {
+    const resetScrollParallax = () => {
+      const vars: Record<string, string> = {
+        "--cg-word-y": "0px",
+        "--cg-word-scale": "1",
+        "--cg-word-op": "1",
+        "--cg-mark-y": "0px",
+        "--cg-mark-op": "1",
+        "--cg-bottom-y": "0px",
+        "--cg-bottom-op": "1",
+        "--cg-ground-y": "0px",
+        "--cg-ground-op": "0.65",
+        "--cg-hoodie-y": "0px",
+        "--cg-hoodie-scale": "1",
+        "--cg-hoodie-op": "1",
+        "--cg-black-y": "0px",
+        "--cg-black-scale": "1",
+        "--cg-black-op": "1",
+        "--cg-cargo-y": "0px",
+        "--cg-cargo-scale": "1",
+        "--cg-cargo-op": "1",
+        "--cg-detail-y": "0px",
+        "--cg-detail-scale": "1",
+        "--cg-detail-op": "1",
+      };
+      for (const [k, v] of Object.entries(vars)) stage.style.setProperty(k, v);
+      fit.style.opacity = "1";
+      fit.style.transform = "none";
+    };
+
+    const applyRevealFrame = (fromBottom: number, fromTop: number, offset: number) => {
       if (reduce.matches) {
-        fit.style.opacity = "1";
-        fit.style.transform = "none";
+        resetScrollParallax();
         return;
       }
       const visibility = Math.min(fromBottom, fromTop);
-      const eased = 0.5 - 0.5 * Math.cos(Math.PI * visibility);
       const direction = fromBottom <= fromTop ? 1 : -1;
-      const translateY = direction * (1 - eased) * 28;
-      fit.style.opacity = eased.toFixed(3);
-      fit.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+      const baseEase = easeInOutSine(visibility);
+
+      // Keep outer wrapper clean and stable; drive depth & staggered reveal on inner layers
+      fit.style.opacity = "1";
+      fit.style.transform = "none";
+
+      // Background/foreground STREETWEAR. typography (deepest, slowest layer)
+      const wordV = staggerProgress(visibility, 0.0, 0.72);
+      const wordY = offset * 14 + direction * (1 - wordV) * 16;
+      const wordScale = 0.965 + 0.035 * wordV;
+      stage.style.setProperty("--cg-word-y", `${wordY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-word-scale", wordScale.toFixed(4));
+      stage.style.setProperty("--cg-word-op", wordV.toFixed(3));
+
+      // Editorial wordmark & manifesto (subtle mid-depth)
+      const markV = staggerProgress(visibility, 0.08, 0.78);
+      const markY = offset * 18 + direction * (1 - markV) * 14;
+      stage.style.setProperty("--cg-mark-y", `${markY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-mark-op", markV.toFixed(3));
+
+      const bottomV = staggerProgress(visibility, 0.14, 0.86);
+      const bottomY = offset * 10 + direction * (1 - bottomV) * 12;
+      stage.style.setProperty("--cg-bottom-y", `${bottomY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-bottom-op", bottomV.toFixed(3));
+
+      // Ground shadow
+      const groundV = staggerProgress(visibility, 0.10, 0.80);
+      stage.style.setProperty("--cg-ground-y", `${(offset * 8).toFixed(2)}px`);
+      stage.style.setProperty("--cg-ground-op", (0.65 * groundV).toFixed(3));
+
+      // Staggered garment cards with distinct foreground parallax speeds & subtle scale
+      const hoodieV = staggerProgress(visibility, 0.06, 0.76);
+      const hoodieY = offset * 26 + direction * (1 - hoodieV) * 24;
+      const hoodieScale = 0.94 + 0.06 * hoodieV;
+      stage.style.setProperty("--cg-hoodie-y", `${hoodieY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-hoodie-scale", hoodieScale.toFixed(4));
+      stage.style.setProperty("--cg-hoodie-op", hoodieV.toFixed(3));
+
+      const blackV = staggerProgress(visibility, 0.14, 0.86);
+      const blackY = offset * 36 + direction * (1 - blackV) * 28;
+      const blackScale = 0.93 + 0.07 * blackV;
+      stage.style.setProperty("--cg-black-y", `${blackY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-black-scale", blackScale.toFixed(4));
+      stage.style.setProperty("--cg-black-op", blackV.toFixed(3));
+
+      const cargoV = staggerProgress(visibility, 0.22, 0.96);
+      const cargoY = offset * 22 + direction * (1 - cargoV) * 20;
+      const cargoScale = 0.94 + 0.06 * cargoV;
+      stage.style.setProperty("--cg-cargo-y", `${cargoY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-cargo-scale", cargoScale.toFixed(4));
+      stage.style.setProperty("--cg-cargo-op", cargoV.toFixed(3));
+
+      // Spotlight detail view (if active while scrolling)
+      const detailY = offset * 16 + direction * (1 - baseEase) * 20;
+      const detailScale = 0.97 + 0.03 * baseEase;
+      stage.style.setProperty("--cg-detail-y", `${detailY.toFixed(2)}px`);
+      stage.style.setProperty("--cg-detail-scale", detailScale.toFixed(4));
+      stage.style.setProperty("--cg-detail-op", baseEase.toFixed(3));
     };
 
     const tickScrollReveal = (now: number) => {
@@ -411,20 +501,23 @@ export function EditorialShowcaseSection() {
       if (unmounted) return;
       const dt = scrollLastTime ? Math.min(0.05, Math.max(0.001, (now - scrollLastTime) / 1000)) : 0.016;
       scrollLastTime = now;
-      const alpha = 1 - Math.exp(-13 * dt);
+      const alpha = 1 - Math.exp(-12 * dt);
       curFromBottom += (tgtFromBottom - curFromBottom) * alpha;
       curFromTop += (tgtFromTop - curFromTop) * alpha;
+      curOffset += (tgtOffset - curOffset) * alpha;
       if (
         Math.abs(tgtFromBottom - curFromBottom) <= 0.001 &&
-        Math.abs(tgtFromTop - curFromTop) <= 0.001
+        Math.abs(tgtFromTop - curFromTop) <= 0.001 &&
+        Math.abs(tgtOffset - curOffset) <= 0.001
       ) {
         curFromBottom = tgtFromBottom;
         curFromTop = tgtFromTop;
-        applyRevealFrame(curFromBottom, curFromTop);
+        curOffset = tgtOffset;
+        applyRevealFrame(curFromBottom, curFromTop, curOffset);
         scrollLastTime = 0;
         return;
       }
-      applyRevealFrame(curFromBottom, curFromTop);
+      applyRevealFrame(curFromBottom, curFromTop, curOffset);
       scrollRaf = requestAnimationFrame(tickScrollReveal);
     };
 
@@ -432,22 +525,15 @@ export function EditorialShowcaseSection() {
       const next = readViewportVisibility();
       tgtFromBottom = next.fromBottom;
       tgtFromTop = next.fromTop;
+      tgtOffset = next.offset;
       if (!scrollRaf && !reduce.matches) {
         scrollLastTime = performance.now();
         scrollRaf = requestAnimationFrame(tickScrollReveal);
       } else if (reduce.matches) {
-        applyRevealFrame(1, 1);
+        applyRevealFrame(1, 1, 0);
       }
       if (paused || selected || busy) return;
-      const r = stage.getBoundingClientRect();
-      stage.style.setProperty(
-        "--scroll",
-        clamp(
-          (r.top + r.height / 2 - window.innerHeight / 2) / Math.max(window.innerHeight / 2, 1),
-          -1,
-          1,
-        ).toFixed(3),
-      );
+      stage.style.setProperty("--scroll", next.offset.toFixed(3));
     };
 
     const initialReveal = readViewportVisibility();
@@ -455,7 +541,9 @@ export function EditorialShowcaseSection() {
     tgtFromBottom = initialReveal.fromBottom;
     curFromTop = initialReveal.fromTop;
     tgtFromTop = initialReveal.fromTop;
-    applyRevealFrame(curFromBottom, curFromTop);
+    curOffset = initialReveal.offset;
+    tgtOffset = initialReveal.offset;
+    applyRevealFrame(curFromBottom, curFromTop, curOffset);
 
     stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointermove", pointer, { passive: true });
@@ -799,7 +887,7 @@ export function EditorialShowcaseSection() {
                 </p>
               ) : null}
 
-              <div className="cg-detail-actions mt-2 flex flex-nowrap items-center gap-1.5 sm:mt-5 sm:gap-3 lg:mt-8 lg:gap-4">
+              <div className="cg-detail-actions mt-2 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:flex-nowrap sm:gap-3 lg:mt-8 lg:gap-4">
                 <Link
                   href={activeProduct?.href ?? "/shop/"}
                   className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#03bf93] px-[clamp(7px,2vw,13px)] py-[clamp(5px,1.5vw,8px)] text-[clamp(7.5px,2.1vw,10px)] font-extrabold uppercase tracking-[0.08em] text-[#051410] transition-colors hover:bg-[#05d3a3] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.14em] lg:px-7 lg:py-3.5 lg:text-sm"
