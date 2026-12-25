@@ -93,7 +93,7 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
   return (
     <footer
       className={`store-footer relative overflow-hidden border-t border-[#292929] bg-[#080808] text-[#f5f5f5] dark:border-zinc-200 dark:bg-white dark:text-black ${
-        hasMobileBottomNav ? "pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-0"
+        hasMobileBottomNav ? "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-0"
       }`}
     >
       <div className="relative z-10 mx-auto w-full px-5 pb-2 pt-10 sm:px-8 sm:pt-14 lg:px-10 lg:pt-16 xl:px-12">

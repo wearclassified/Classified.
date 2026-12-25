@@ -75,41 +75,48 @@ function DirectoryGrid({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {items.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition-colors hover:border-[#027559] dark:border-[#222222] dark:bg-[#111111] dark:hover:border-[#03bf93]"
-            >
-              <div className="relative aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-[#161616]">
-                <Image
-                  src={item.image}
-                  alt={item.imageAlt}
-                  fill
-                  loading="lazy"
-                  decoding="async"
-                  unoptimized
-                  sizes="(max-width: 639px) 46vw, (max-width: 1023px) 44vw, 240px"
-                  className={`object-cover transition-transform duration-500 ${
-                    item.imageClassName ?? "group-hover:scale-[1.03]"
-                  }`}
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"
-                />
-              </div>
+          {items.map((item) => {
+            const hasHoverScale = item.imageClassName?.includes("group-hover:scale-");
+            const imgHoverClass = item.imageClassName
+              ? hasHoverScale
+                ? item.imageClassName
+                : `${item.imageClassName} group-hover:scale-[1.045]`
+              : "object-center group-hover:scale-[1.045]";
 
-              <div className="p-2.5 sm:p-3">
-                <h3 className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-zinc-950 dark:text-white sm:text-xs">
-                  {item.name}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-zinc-600 dark:text-neutral-400">
-                  {item.description}
-                </p>
-              </div>
-            </Link>
-          ))}
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="card-green-hover group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] motion-reduce:transition-none dark:border-[#222222] dark:bg-[#111111] dark:focus-visible:ring-[#03bf93]"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-[#161616]">
+                  <Image
+                    src={item.image}
+                    alt={item.imageAlt}
+                    fill
+                    loading="lazy"
+                    decoding="async"
+                    unoptimized
+                    sizes="(max-width: 639px) 46vw, (max-width: 1023px) 44vw, 240px"
+                    className={`object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imgHoverClass}`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"
+                  />
+                </div>
+
+                <div className="p-2.5 sm:p-3">
+                  <h3 className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-zinc-950 dark:text-white sm:text-xs">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-zinc-600 dark:text-neutral-400">
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </div>

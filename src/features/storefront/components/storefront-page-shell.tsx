@@ -10,8 +10,8 @@ import {
 import {
   CartDrawer,
   QuickView,
-  type CartLine,
 } from "./storefront-overlays";
+import { useStorefrontCart } from "../hooks/use-storefront-cart";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -37,11 +37,10 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(null);
-  const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  const { cartLines, cartCount, addItem, changeQuantity } = useStorefrontCart();
   const [announcement, setAnnouncement] = useState("");
 
   const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
-  const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
 
   function addToCart(product: StoreProduct, size: string) {
     if (product.comingSoon) {
@@ -49,32 +48,14 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
       return;
     }
 
-    setCartLines((current) => {
-      const existing = current.find((line) => line.product.id === product.id && line.size === size);
-      if (existing) {
-        return current.map((line) =>
-          line.product.id === product.id && line.size === size
-            ? { ...line, quantity: line.quantity + 1 }
-            : line,
-        );
-      }
-      return [...current, { product, size, quantity: 1 }];
-    });
+    addItem(product, size);
     setAnnouncement(`${product.name}, size ${size}, added to your preview bag.`);
     setQuickViewProduct(null);
     setCartOpen(true);
   }
 
   function changeCartQuantity(productId: string, size: string, change: number) {
-    setCartLines((current) =>
-      current
-        .map((line) =>
-          line.product.id === productId && line.size === size
-            ? { ...line, quantity: line.quantity + change }
-            : line,
-        )
-        .filter((line) => line.quantity > 0),
-    );
+    changeQuantity(productId, size, change);
   }
 
   const actions = { addToCart };
@@ -103,7 +84,7 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
             setQuickViewProduct(product);
           }}
         />
-        <main className="min-h-[65vh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-14 lg:pb-0 lg:pt-[72px]">
+        <main className="min-h-[65vh] pb-[calc(88px+env(safe-area-inset-bottom))] pt-14 lg:pb-0 lg:pt-[72px]">
           {children}
         </main>
         <div className="hidden lg:block">

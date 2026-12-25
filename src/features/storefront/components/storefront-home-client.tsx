@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState, type ReactNode } from "react";
 import { filterHomeProducts, homeProducts, type StoreProduct } from "../data/home-catalog";
+import { useStorefrontCart } from "../hooks/use-storefront-cart";
 import { LatestDropsSection } from "./latest-drops-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { SectionReveal } from "./section-reveal";
 import { StorefrontHeader } from "./storefront-header";
-import type { CartLine } from "./storefront-overlays";
 
 const CartDrawer = dynamic(() => import("./storefront-overlays").then((m) => m.CartDrawer), {
   ssr: false,
@@ -37,11 +37,10 @@ export function StorefrontHomeClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(null);
-  const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  const { cartLines, cartCount, addItem, changeQuantity } = useStorefrontCart();
   const [announcement, setAnnouncement] = useState("");
 
   const searchResults = useMemo(() => filterHomeProducts(searchQuery), [searchQuery]);
-  const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
 
   function openSearch() {
     setCartOpen(false);
@@ -73,32 +72,14 @@ export function StorefrontHomeClient({
       return;
     }
 
-    setCartLines((current) => {
-      const existing = current.find((line) => line.product.id === product.id && line.size === size);
-      if (existing) {
-        return current.map((line) =>
-          line.product.id === product.id && line.size === size
-            ? { ...line, quantity: line.quantity + 1 }
-            : line,
-        );
-      }
-      return [...current, { product, size, quantity: 1 }];
-    });
+    addItem(product, size);
     setAnnouncement(`${product.name}, size ${size}, added to your preview bag.`);
     setQuickViewProduct(null);
     setCartOpen(true);
   }
 
   function changeCartQuantity(productId: string, size: string, change: number) {
-    setCartLines((current) =>
-      current
-        .map((line) =>
-          line.product.id === productId && line.size === size
-            ? { ...line, quantity: line.quantity + change }
-            : line,
-        )
-        .filter((line) => line.quantity > 0),
-    );
+    changeQuantity(productId, size, change);
   }
 
   return (

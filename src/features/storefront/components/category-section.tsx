@@ -28,10 +28,10 @@ type ShowcaseCardProps = {
 };
 
 const SHOWCASE_CARD_CLASSNAME =
-  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57]";
+  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-[#262626] bg-[#101010] text-left transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#03bf93] motion-reduce:transition-none";
 
 const THEME_AWARE_CARD_CLASSNAME =
-  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-white text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B57] dark:border-[#262626] dark:bg-[#080808]";
+  "card-green-hover group relative block w-full aspect-[4/5] cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-white text-left transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] motion-reduce:transition-none dark:border-[#262626] dark:bg-[#080808] dark:focus-visible:ring-[#03bf93]";
 
 /**
  * Full-bleed 4:5 portrait editorial card shared across category and
@@ -54,7 +54,10 @@ export function EditorialShowcaseCard({
   onClick,
 }: ShowcaseCardProps) {
   const cardClassName = themeAwareBg ? THEME_AWARE_CARD_CLASSNAME : SHOWCASE_CARD_CLASSNAME;
-  const imgClassName = `rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`;
+  const resolvedImageClassName = imageClassName.includes("group-hover:scale-")
+    ? imageClassName
+    : `${imageClassName} group-hover:scale-[1.045]`;
+  const imgClassName = `rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${resolvedImageClassName}`;
   const content = (
     <>
       {imageAvifSrcSet ? (
