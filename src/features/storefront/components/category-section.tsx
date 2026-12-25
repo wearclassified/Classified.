@@ -14,6 +14,7 @@ const categoryDisplayFont = Unbounded({
 type ShowcaseCardProps = {
   title: string;
   image: string;
+  imageSrcSet?: string;
   imageAlt: string;
   imageClassName?: string;
   promoLabel?: string;
@@ -39,6 +40,7 @@ const THEME_AWARE_CARD_CLASSNAME =
 export function EditorialShowcaseCard({
   title,
   image,
+  imageSrcSet,
   imageAlt,
   imageClassName = "object-center group-hover:scale-[1.045]",
   promoLabel,
@@ -51,19 +53,33 @@ export function EditorialShowcaseCard({
   onClick,
 }: ShowcaseCardProps) {
   const cardClassName = themeAwareBg ? THEME_AWARE_CARD_CLASSNAME : SHOWCASE_CARD_CLASSNAME;
+  const imgClassName = `rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`;
   const content = (
     <>
-      <Image
-        src={image}
-        alt={imageAlt}
-        fill
-        loading={priority ? "eager" : loading}
-        fetchPriority={priority ? "high" : "low"}
-        decoding="async"
-        unoptimized
-        sizes={sizes}
-        className={`rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`}
-      />
+      {imageSrcSet ? (
+        <img
+          src={image}
+          srcSet={imageSrcSet}
+          sizes={sizes}
+          alt={imageAlt}
+          loading={priority ? "eager" : loading}
+          fetchPriority={priority ? "high" : "low"}
+          decoding="async"
+          className={`absolute inset-0 h-full w-full ${imgClassName}`}
+        />
+      ) : (
+        <Image
+          src={image}
+          alt={imageAlt}
+          fill
+          loading={priority ? "eager" : loading}
+          fetchPriority={priority ? "high" : "low"}
+          decoding="async"
+          unoptimized
+          sizes={sizes}
+          className={imgClassName}
+        />
+      )}
 
       {/* Top & bottom readability scrims (skipped on themeAwareBg to avoid whitish wash) */}
       {!themeAwareBg ? (
@@ -169,24 +185,39 @@ export function CategorySection() {
         </h2>
       }
     >
-      {storeCategories.map((category) => (
-        <EditorialShowcaseCard
-          key={category.id}
-          href={`/collections/${category.id}/`}
-          title={category.name}
-          image={category.image}
-          imageAlt={category.imageAlt}
-          promoLabel="Flat 50% Off"
-          themeAwareBg
-          imageClassName={
-            category.id === "tees"
-              ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"
+      {storeCategories.map((category) => {
+        const imageSrcSet =
+          category.id === "tees"
+            ? "/images/category-tees-cutout-420.webp 420w, /images/category-tees-cutout.webp 720w"
+            : category.id === "hoodies"
+              ? "/images/category-hoodies-cutout-420.webp 420w, /images/category-hoodies-cutout.webp 720w"
               : category.id === "pants"
-                ? "origin-bottom scale-[0.86] object-bottom group-hover:scale-[0.90]"
-                : "object-center group-hover:scale-[1.045]"
-          }
-        />
-      ))}
+                ? "/images/category-pants-cutout-420.webp?v=2 420w, /images/category-pants-cutout.webp?v=2 720w"
+                : category.id === "addons"
+                  ? "/images/category-addons-cutout-480.webp 480w, /images/category-addons-cutout.webp 720w"
+                  : undefined;
+
+        return (
+          <EditorialShowcaseCard
+            key={category.id}
+            href={`/collections/${category.id}/`}
+            title={category.name}
+            image={category.image}
+            imageSrcSet={imageSrcSet}
+            imageAlt={category.imageAlt}
+            promoLabel="Flat 50% Off"
+            themeAwareBg
+            sizes="(max-width: 1023px) 46vw, 23vw"
+            imageClassName={
+              category.id === "tees"
+                ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"
+                : category.id === "pants"
+                  ? "origin-bottom scale-[0.86] object-bottom group-hover:scale-[0.90]"
+                  : "object-center group-hover:scale-[1.045]"
+            }
+          />
+        );
+      })}
     </EditorialShowcaseGrid>
   );
 }

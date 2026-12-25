@@ -191,16 +191,20 @@ export function EditorialShowcaseSection() {
     };
 
     const garments = Array.from(root.querySelectorAll<HTMLButtonElement>("button[data-product]"));
-    const portraits = Object.fromEntries(
-      (Object.keys(BODY_ASSETS) as ProductKey[]).map((key) => {
-        const image = photoElement(key);
-        const ready =
-          typeof image.decode === "function"
-            ? image.decode().then(() => true).catch(() => false)
-            : Promise.resolve(true);
-        return [key, { image, ready }];
-      }),
-    ) as Record<ProductKey, { image: HTMLImageElement; ready: Promise<boolean> }>;
+    const portraits = new Map<ProductKey, { image: HTMLImageElement; ready: Promise<boolean> }>();
+
+    const ensurePortrait = (key: ProductKey) => {
+      const cached = portraits.get(key);
+      if (cached) return cached;
+      const image = photoElement(key);
+      const ready =
+        typeof image.decode === "function"
+          ? image.decode().then(() => true).catch(() => false)
+          : Promise.resolve(true);
+      const entry = { image, ready };
+      portraits.set(key, entry);
+      return entry;
+    };
 
     const crop = garments.find((b) => b.dataset.product === "cargo")?.querySelector("img");
     if (crop) crop.style.backgroundImage = `url("${BODY_ASSETS.cargo}")`;
@@ -645,7 +649,7 @@ export function EditorialShowcaseSection() {
       positionDestination(key);
       modelLayer.replaceChildren();
       modelOver.replaceChildren();
-      const photo = portraits[key].image;
+      const photo = ensurePortrait(key).image;
       modelLayer.appendChild(photo);
       const fit = FITS[key].photo;
       photo.style.top = `${fit.top}%`;
@@ -671,7 +675,7 @@ export function EditorialShowcaseSection() {
       const key = button.dataset.product as ProductKey | undefined;
       if (!img || !key || !PRODUCTS[key]) return;
       busy = true;
-      modelReady = await portraits[key].ready;
+      modelReady = await ensurePortrait(key).ready;
       if (unmounted) return;
       const first = img.getBoundingClientRect();
       selected = { button, img, key };
@@ -739,11 +743,18 @@ export function EditorialShowcaseSection() {
     };
 
     const garmentHandlers = garments.map((b) => {
+      const key = b.dataset.product as ProductKey | undefined;
+      const preload = () => {
+        if (key && BODY_ASSETS[key]) void ensurePortrait(key);
+      };
       const handler = () => {
         if (Date.now() >= suppressClickUntil) void open(b);
       };
+      b.addEventListener("pointerenter", preload, { passive: true });
+      b.addEventListener("focus", preload, { passive: true });
+      b.addEventListener("touchstart", preload, { passive: true });
       b.addEventListener("click", handler);
-      return [b, handler] as const;
+      return [b, handler, preload] as const;
     });
 
     const onBackClick = () => void close();
@@ -776,7 +787,12 @@ export function EditorialShowcaseSection() {
       stage.removeEventListener("pointerup", onPointerUp);
       stage.removeEventListener("touchend", onGyroGesture);
       stage.removeEventListener("click", onGyroGesture);
-      garmentHandlers.forEach(([b, handler]) => b.removeEventListener("click", handler));
+      garmentHandlers.forEach(([b, handler, preload]) => {
+        b.removeEventListener("pointerenter", preload);
+        b.removeEventListener("focus", preload);
+        b.removeEventListener("touchstart", preload);
+        b.removeEventListener("click", handler);
+      });
       back.removeEventListener("click", onBackClick);
       root.removeEventListener("keydown", onKeyDown);
     };
@@ -815,6 +831,9 @@ export function EditorialShowcaseSection() {
             <img
               className="cg-float"
               src="/streetwear/signature-hoodie-white.webp"
+              srcSet="/streetwear/signature-hoodie-white-360.webp 360w, /streetwear/signature-hoodie-white.webp 800w"
+              sizes="(max-width: 540px) 33vw, 29vw"
+              decoding="async"
               draggable={false}
               alt=""
             />
@@ -830,6 +849,9 @@ export function EditorialShowcaseSection() {
             <img
               className="cg-float"
               src="/streetwear/genesis-black-tee.webp"
+              srcSet="/streetwear/genesis-black-tee-360.webp 360w, /streetwear/genesis-black-tee.webp 800w"
+              sizes="(max-width: 540px) 36vw, 31vw"
+              decoding="async"
               draggable={false}
               alt=""
             />
@@ -845,6 +867,7 @@ export function EditorialShowcaseSection() {
             <img
               className="cg-float cg-cargo-window"
               src={TRANSPARENT_PIXEL}
+              decoding="async"
               draggable={false}
               alt=""
             />

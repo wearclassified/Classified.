@@ -17,7 +17,11 @@ const EditorialShowcaseSection = dynamic(
   () => import("./editorial-showcase-section").then((m) => m.EditorialShowcaseSection),
   {
     ssr: false,
-    loading: () => <div className="h-[460px] bg-[#080808] sm:h-[580px]" aria-hidden="true" />,
+    loading: () => (
+      <div className="pb-6 pt-0 sm:pb-8 lg:pb-8" aria-hidden="true">
+        <div className="h-[clamp(320px,82vw,380px)] w-full min-[541px]:h-[clamp(420px,62vw,520px)] md:h-[clamp(620px,48vw,720px)]" />
+      </div>
+    ),
   },
 );
 const StreetMotionSection = dynamic(() =>

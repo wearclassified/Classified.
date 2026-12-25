@@ -111,9 +111,18 @@ function getCachedVideoBlobUrl(src: string): Promise<string> {
   return promise;
 }
 
-function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
+function AutoPlayReelVideo({
+  src,
+  poster,
+  sectionVisible,
+}: {
+  src: string;
+  poster?: string;
+  sectionVisible: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const visibleRef = useRef(false);
+  const loadedRef = useRef(false);
   const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -123,16 +132,22 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
     el.defaultMuted = true;
     el.muted = true;
     el.playsInline = true;
-    if (visibleRef.current) {
+    if (visibleRef.current && sectionVisible) {
       el.play().catch(() => {
         // Ignore autoplay restriction errors if browser blocks until interaction
       });
     }
-  }, [resolvedSrc]);
+  }, [resolvedSrc, sectionVisible]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
+
+    if (!sectionVisible) {
+      visibleRef.current = false;
+      if (!el.paused) el.pause();
+      return;
+    }
 
     let cancelled = false;
     el.defaultMuted = true;
@@ -142,56 +157,60 @@ function AutoPlayReelVideo({ src, poster }: { src: string; poster?: string }) {
     const tryPlay = () => {
       if (!visibleRef.current) return;
       el.muted = true;
-      if (el.paused) {
-        const promise = el.play();
-        if (promise !== undefined) {
-          promise.catch(() => {
-            // Ignore autoplay restriction errors if browser blocks until interaction
+      if (el.paused && el.src) {
+        el.play().catch(() => {
+          // Ignore autoplay restriction errors if browser blocks until interaction
+        });
+      }
+    };
+
+    const checkHorizontalVisibility = () => {
+      if (cancelled) return;
+      const rect = el.getBoundingClientRect();
+      const vw = window.innerWidth || 1280;
+      const nearScreen = rect.right > -160 && rect.left < vw + 160;
+      visibleRef.current = nearScreen;
+
+      if (nearScreen) {
+        if (!loadedRef.current) {
+          loadedRef.current = true;
+          void getCachedVideoBlobUrl(src).then((url) => {
+            if (!cancelled) setResolvedSrc(url);
           });
+        } else {
+          tryPlay();
         }
+      } else if (!el.paused) {
+        el.pause();
       }
     };
 
     el.addEventListener("loadeddata", tryPlay);
     el.addEventListener("canplay", tryPlay);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isVisible = Boolean(entries[0]?.isIntersecting);
-        visibleRef.current = isVisible;
-        if (isVisible) {
-          void getCachedVideoBlobUrl(src).then((url) => {
-            if (!cancelled) setResolvedSrc(url);
-          });
-          tryPlay();
-        } else if (!el.paused) {
-          el.pause();
-        }
-      },
-      { rootMargin: "320px" },
-    );
-    observer.observe(el);
+    checkHorizontalVisibility();
+    const interval = window.setInterval(checkHorizontalVisibility, 400);
 
     return () => {
       cancelled = true;
+      window.clearInterval(interval);
       el.removeEventListener("loadeddata", tryPlay);
       el.removeEventListener("canplay", tryPlay);
-      observer.disconnect();
     };
-  }, [src]);
+  }, [src, sectionVisible]);
 
   return (
     <video
       ref={videoRef}
       src={resolvedSrc}
-      poster={poster}
+      poster={sectionVisible ? poster : undefined}
       autoPlay
       muted
       loop
       playsInline
       controlsList="nodownload"
       disablePictureInPicture
-      preload="auto"
+      preload="none"
       draggable={false}
       className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
     />
@@ -222,9 +241,11 @@ const activeSlides: MotionSlide[] =
 const loopedSlides = [...activeSlides, ...activeSlides];
 
 export function StreetMotionSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef<number>(0);
   const halfWidthRef = useRef<number>(0);
+  const [sectionVisible, setSectionVisible] = useState(false);
   const touchStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -240,6 +261,20 @@ export function StreetMotionSection() {
   });
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setSectionVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
@@ -247,6 +282,9 @@ export function StreetMotionSection() {
       halfWidthRef.current = track.scrollWidth / 2;
       if (offsetRef.current === 0 && halfWidthRef.current > 0) {
         offsetRef.current = -halfWidthRef.current;
+      }
+      if (halfWidthRef.current > 0) {
+        track.style.transform = `translate3d(${offsetRef.current.toFixed(2)}px, 0, 0)`;
       }
     };
 
@@ -257,6 +295,12 @@ export function StreetMotionSection() {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!sectionVisible) {
+      return () => {
+        ro.disconnect();
+      };
+    }
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -289,7 +333,7 @@ export function StreetMotionSection() {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, []);
+  }, [sectionVisible]);
 
   function handleTouchStart(e: React.TouchEvent<HTMLDivElement>) {
     if (e.touches.length !== 1) return;
@@ -330,6 +374,7 @@ export function StreetMotionSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="street-motion"
       aria-labelledby="street-motion-heading"
       className="overflow-hidden border-t border-[#1e1e1e] bg-[#080808] py-10 sm:py-14 lg:py-16"
@@ -358,7 +403,7 @@ export function StreetMotionSection() {
             const cardClass =
               "group relative aspect-[9/16] w-[48vw] shrink-0 overflow-hidden rounded-2xl border border-[#242424] bg-[#101010] sm:w-[32vw] md:w-[24vw] lg:w-[18.8vw]";
             const media = slide.isVideo ? (
-              <AutoPlayReelVideo src={slide.src} poster={slide.poster} />
+              <AutoPlayReelVideo src={slide.src} poster={slide.poster} sectionVisible={sectionVisible} />
             ) : (
               <Image
                 src={slide.src}

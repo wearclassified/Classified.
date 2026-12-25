@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import Image from "next/image";
 
 /**
  * Full-bleed editorial hero with oversized condensed typography layered behind
@@ -16,6 +15,7 @@ export function HeroSection() {
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef<number>(0);
+  const tickRef = useRef<() => void>(() => {});
 
   const applyTransforms = useCallback((x: number, y: number) => {
     if (textLayerRef.current) {
@@ -26,6 +26,12 @@ export function HeroSection() {
     }
   }, []);
 
+  const scheduleTick = useCallback(() => {
+    if (!rafRef.current) {
+      rafRef.current = window.requestAnimationFrame(() => tickRef.current());
+    }
+  }, []);
+
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
@@ -33,15 +39,24 @@ export function HeroSection() {
     let active = true;
 
     const tick = () => {
+      rafRef.current = 0;
       if (!active) return;
       const cur = currentRef.current;
       const tgt = targetRef.current;
-      cur.x += (tgt.x - cur.x) * 0.085;
-      cur.y += (tgt.y - cur.y) * 0.085;
+      const dx = tgt.x - cur.x;
+      const dy = tgt.y - cur.y;
+      if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+        cur.x = tgt.x;
+        cur.y = tgt.y;
+        applyTransforms(cur.x, cur.y);
+        return;
+      }
+      cur.x += dx * 0.085;
+      cur.y += dy * 0.085;
       applyTransforms(cur.x, cur.y);
       rafRef.current = window.requestAnimationFrame(tick);
     };
-    rafRef.current = window.requestAnimationFrame(tick);
+    tickRef.current = tick;
 
     const handleOrientation = (event: DeviceOrientationEvent) => {
       if (event.gamma === null && event.beta === null) return;
@@ -49,6 +64,7 @@ export function HeroSection() {
       const gy = Math.max(-1, Math.min(1, ((event.beta ?? 45) - 45) / 45));
       targetRef.current.x = gx;
       targetRef.current.y = gy;
+      scheduleTick();
     };
 
     if ("DeviceOrientationEvent" in window) {
@@ -57,13 +73,17 @@ export function HeroSection() {
 
     return () => {
       active = false;
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      tickRef.current = () => {};
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
       if ("DeviceOrientationEvent" in window) {
         window.removeEventListener("deviceorientation", handleOrientation);
       }
       applyTransforms(0, 0);
     };
-  }, [applyTransforms]);
+  }, [applyTransforms, scheduleTick]);
 
   const handleMouseMove = useCallback((event: React.MouseEvent<HTMLElement>) => {
     const rect = sectionRef.current?.getBoundingClientRect();
@@ -72,12 +92,14 @@ export function HeroSection() {
     const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
     targetRef.current.x = Math.max(-1, Math.min(1, nx));
     targetRef.current.y = Math.max(-1, Math.min(1, ny));
-  }, []);
+    scheduleTick();
+  }, [scheduleTick]);
 
   const handleMouseLeave = useCallback(() => {
     targetRef.current.x = 0;
     targetRef.current.y = 0;
-  }, []);
+    scheduleTick();
+  }, [scheduleTick]);
 
   return (
     <section
@@ -125,32 +147,34 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Foreground Model Cutout (both themes preloaded simultaneously via opacity) */}
+        {/* Foreground Model Cutout (responsive srcSet; only active theme image downloads) */}
         <div ref={modelLayerRef} className="relative z-10 flex items-end justify-center will-change-transform">
           <div className="hero-model-enter relative flex items-end justify-center">
             {/* Light Mode Model (Black Tee & Black Bag) */}
-            <Image
+            <img
               src="/images/hero-model-light.webp"
+              srcSet="/images/hero-model-light-480.webp 480w, /images/hero-model-light.webp 768w"
+              sizes="(max-width: 639px) 300px, (max-width: 1023px) 460px, 600px"
               alt="Classified streetwear editorial model in black oversized tee and denim"
               width={768}
               height={1024}
-              priority
               loading="eager"
               decoding="sync"
               fetchPriority="high"
-              className="h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom opacity-100 drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] transition-opacity duration-200 dark:pointer-events-none dark:opacity-0 sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
+              className="block h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] dark:hidden sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
             />
             {/* Dark Mode Model (White Tee & White Bag) */}
-            <Image
+            <img
               src="/images/hero-model-dark.webp"
+              srcSet="/images/hero-model-dark-480.webp 480w, /images/hero-model-dark.webp 768w"
+              sizes="(max-width: 639px) 300px, (max-width: 1023px) 460px, 600px"
               alt="Classified streetwear editorial model in white oversized tee and denim"
               width={768}
               height={1024}
-              priority
-              loading="eager"
+              loading="lazy"
               decoding="async"
               fetchPriority="low"
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom opacity-0 drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] transition-opacity duration-200 dark:pointer-events-auto dark:opacity-100"
+              className="hidden h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] dark:block sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
             />
           </div>
         </div>

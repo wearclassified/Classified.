@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { Cormorant_Garamond } from "next/font/google";
-import Image from "next/image";
 import Link from "next/link";
 
 const editorialSerif = Cormorant_Garamond({
@@ -132,25 +131,23 @@ export function BrandManifesto() {
               aria-hidden="true"
               className="pointer-events-none relative h-[220px] w-full sm:absolute sm:inset-y-6 sm:right-4 sm:my-0 sm:h-auto sm:w-[40%] sm:-z-20 lg:inset-y-8 lg:right-6 lg:w-[41%]"
             >
-              <Image
+              <img
                 src={manifestoBlackImage}
+                srcSet="/images/manifesto-genesis-black-380.webp 380w, /images/manifesto-genesis-black.webp 720w"
+                sizes="(max-width: 639px) 42vw, (max-width: 1024px) 36vw, 24vw"
                 alt="Classified. Genesis black artwork"
-                fill
                 loading="lazy"
                 decoding="async"
-                unoptimized
-                sizes="(max-width: 639px) 55vw, (max-width: 1024px) 40vw, 24vw"
-                className="object-contain object-right opacity-95 transition-opacity duration-300 dark:opacity-0"
+                className="block h-full w-full object-contain object-right opacity-95 dark:hidden"
               />
-              <Image
+              <img
                 src={manifestoWhiteImage}
+                srcSet="/images/manifesto-genesis-white-380.webp 380w, /images/manifesto-genesis-white.webp 720w"
+                sizes="(max-width: 639px) 42vw, (max-width: 1024px) 36vw, 24vw"
                 alt="Classified. Genesis white artwork"
-                fill
                 loading="lazy"
                 decoding="async"
-                unoptimized
-                sizes="(max-width: 639px) 55vw, (max-width: 1024px) 40vw, 24vw"
-                className="object-contain object-right opacity-0 transition-opacity duration-300 dark:opacity-95"
+                className="hidden h-full w-full object-contain object-right opacity-95 dark:block"
               />
             </div>
           </div>

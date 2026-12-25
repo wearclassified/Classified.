@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { formatCurrencyPrice, useCurrency } from "../currency";
@@ -192,15 +191,18 @@ export function LatestDropsSection({
               <div className="p-1.5 pb-0 sm:p-2.5 sm:pb-0">
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-zinc-100 dark:bg-[#161616]">
                   <Link href={`/product/${product.id}/`} className="relative block h-full w-full">
-                    <Image
+                    <img
                       src={product.image}
+                      srcSet={
+                        product.image.endsWith(".webp") && !product.image.includes("?")
+                          ? `${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
+                          : undefined
+                      }
+                      sizes="(max-width: 639px) 46vw, (max-width: 1023px) 36vw, 20vw"
                       alt={product.imageAlt}
-                      fill
                       loading="lazy"
                       decoding="async"
-                      unoptimized
-                      sizes="(max-width: 639px) 46vw, (max-width: 1023px) 46vw, 24vw"
-                      className="rounded-lg object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]"
+                      className="absolute inset-0 h-full w-full rounded-lg object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]"
                     />
                     <span
                       aria-hidden="true"
