@@ -101,10 +101,6 @@ export function StorefrontHomeClient({
     );
   }
 
-  function showSavedPieces() {
-    document.getElementById("latest-drops")?.scrollIntoView({ behavior: "smooth" });
-  }
-
   return (
     <div className="storefront-shell min-h-dvh bg-[#080808] text-[#f5f5f5]">
       <StorefrontHeader
@@ -135,9 +131,8 @@ export function StorefrontHomeClient({
       </main>
       {footer}
       <MobileBottomNav
-        wishlistCount={wishlist.size}
         cartCount={cartCount}
-        onWishlist={showSavedPieces}
+        cartOpen={cartOpen}
         onCart={openCart}
       />
       <p className="sr-only" aria-live="polite" aria-atomic="true">

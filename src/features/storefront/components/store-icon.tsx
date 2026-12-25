@@ -25,6 +25,7 @@ export type StoreIconName =
   | "shield"
   | "shirt"
   | "sparkles"
+  | "streets"
   | "tag"
   | "user"
   | "instagram"
@@ -110,6 +111,13 @@ const iconContent: Record<StoreIconName, ReactNode> = {
       <path d="m12 3 1.91 5.09L19 10l-5.09 1.91L12 17l-1.91-5.09L5 10l5.09-1.91L12 3Z" />
       <path d="M5 3v4M3 5h4" />
     </>
+  ),
+  streets: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="m7.97 2.242-5 20A1 1 0 0 1 2 23a1 1 0 0 1-.244-.03 1 1 0 0 1-.727-1.212l5-20a1 1 0 1 1 1.94.484Zm10-.484a1 1 0 1 0-1.94.484l5 20A1 1 0 0 0 22 23a1 1 0 0 0 .243-.03 1 1 0 0 0 .728-1.212ZM12 1a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0V2a1 1 0 0 0-1-1m0 7.912a1 1 0 0 0-1 1v4.176a1 1 0 1 0 2 0V9.912a1 1 0 0 0-1-1M12 17a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0v-4a1 1 0 0 0-1-1"
+    />
   ),
   tag: (
     <path d="M12 2H2v10l9.29 9.29a2.41 2.41 0 0 0 3.42 0l7.29-7.29a2.41 2.41 0 0 0 0-3.42L12 2ZM7 7h.01" />

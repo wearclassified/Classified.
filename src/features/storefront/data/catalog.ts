@@ -4,6 +4,7 @@ export type StoreSubcategory = {
   id: string;
   name: string;
   image: string;
+  hoverImage?: string;
   imageAlt: string;
   imageClassName?: string;
   subcategories?: StoreSubcategory[];
@@ -18,6 +19,7 @@ export type StoreProduct = {
   price?: number;
   originalPrice?: number;
   image: string;
+  hoverImage?: string;
   imageAlt: string;
   label?: string;
   dropBadge?: string;
@@ -36,6 +38,7 @@ export const storeCategories: {
   id: StoreCategoryId;
   name: string;
   image: string;
+  hoverImage?: string;
   imageAlt: string;
   description: string;
   subcategories?: StoreSubcategory[];
@@ -280,6 +283,7 @@ export const storeProducts: StoreProduct[] = [
     price: 2490,
     originalPrice: 4980,
     image: "/images/product-core-oversized-tee.webp",
+    hoverImage: "/images/category-tees.webp",
     imageAlt: "Classified Core Oversized Tee in heavyweight black cotton featuring Greek statue back print",
     label: "New",
     dropBadge: "Trending",
@@ -315,6 +319,7 @@ export const storeProducts: StoreProduct[] = [
     price: 4490,
     originalPrice: 8980,
     image: "/images/product-signature-hoodie.webp",
+    hoverImage: "/images/category-hoodies.webp",
     imageAlt: "Classified Signature Hoodie in heavy black fleece with classical Greek sculpture graphic",
     label: "New",
     dropBadge: "New Arrival",
@@ -348,6 +353,7 @@ export const storeProducts: StoreProduct[] = [
     categoryLabel: "Baggy Pant",
     subcategories: ["baggy"],
     image: "/images/product-utility-cargo-pant.webp",
+    hoverImage: "/images/category-cargo.webp",
     imageAlt: "Classified Utility Cargo Pant in relaxed heavyweight cotton with 3D flap pockets",
     dropBadge: "Coming Soon",
     comingSoon: true,
@@ -379,6 +385,7 @@ export const storeProducts: StoreProduct[] = [
     categoryLabel: "Streetwear Add-On",
     subcategories: ["headwraps", "beanies"],
     image: "/images/product-classified-beanie.webp",
+    hoverImage: "/images/category-accessories.webp",
     imageAlt: "Classified Streetwear Tag & Acrylic Accessory Charm",
     dropBadge: "Coming Soon",
     comingSoon: true,
@@ -408,6 +415,7 @@ export const storeProducts: StoreProduct[] = [
     price: 2690,
     originalPrice: 5380,
     image: "/images/subcategory-acid-wash.webp",
+    hoverImage: "/images/subcategory-heavyweight.webp",
     imageAlt: "Classified Acid Wash Oversized Tee in vintage charcoal wash",
     label: "Limited",
     dropBadge: "Limited",
@@ -440,6 +448,7 @@ export const storeProducts: StoreProduct[] = [
     price: 4890,
     originalPrice: 9780,
     image: "/images/subcategory-hoodie-zip-up.webp",
+    hoverImage: "/images/subcategory-hoodie-oversized.webp",
     imageAlt: "Classified Heavyweight Zip-Up Hoodie in matte jet-black fleece",
     label: "New",
     dropBadge: "New Drop",

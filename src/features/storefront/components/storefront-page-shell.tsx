@@ -103,17 +103,17 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
             setQuickViewProduct(product);
           }}
         />
-        <main className="min-h-[65vh] pt-14 lg:pt-[72px]">
+        <main className="min-h-[65vh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-14 lg:pb-0 lg:pt-[72px]">
           <SectionReveal>{children}</SectionReveal>
         </main>
-        <SectionReveal delayMs={40}>
-          <StorefrontFooter hasMobileBottomNav={true} />
-        </SectionReveal>
+        <div className="hidden lg:block">
+          <SectionReveal delayMs={40}>
+            <StorefrontFooter hasMobileBottomNav={false} />
+          </SectionReveal>
+        </div>
         <MobileBottomNav
           cartCount={cartCount}
-          onWishlist={() => {
-            window.location.href = "/#featured";
-          }}
+          cartOpen={cartOpen}
           onCart={() => {
             setSearchOpen(false);
             setCartOpen(true);

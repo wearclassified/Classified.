@@ -5,30 +5,36 @@ import { usePathname } from "next/navigation";
 import { StoreIcon } from "./store-icon";
 
 type MobileBottomNavProps = {
-  wishlistCount?: number;
-  showWishlistOnly?: boolean;
   cartCount?: number;
-  onWishlist?: () => void;
+  cartOpen?: boolean;
   onCart?: () => void;
 };
 
 export function MobileBottomNav({
-  wishlistCount = 0,
-  showWishlistOnly = false,
   cartCount = 0,
-  onWishlist,
+  cartOpen = false,
   onCart,
 }: MobileBottomNavProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
 
-  const isHomeActive = pathname === "/" && !showWishlistOnly;
+  const isHomeActive = pathname === "/" && !cartOpen;
   const isCategoryActive =
-    pathname.startsWith("/categories") || pathname.startsWith("/collections");
-  const isBagActive = pathname.startsWith("/cart") || pathname.startsWith("/checkout");
+    !cartOpen && (pathname.startsWith("/categories") || pathname.startsWith("/collections"));
+  const isStreetsActive = !cartOpen && pathname.startsWith("/streets");
+  const isBagActive =
+    cartOpen || pathname.startsWith("/cart") || pathname.startsWith("/checkout");
   const isProfileActive =
-    pathname.startsWith("/login") ||
-    pathname.startsWith("/account") ||
-    pathname.startsWith("/profile");
+    !cartOpen &&
+    (pathname.startsWith("/login") ||
+      pathname.startsWith("/dashboard") ||
+      pathname.startsWith("/account") ||
+      pathname.startsWith("/profile"));
+
+  const scrollTopIfCurrent = (matches: boolean) => {
+    if (matches) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   return (
     <nav
@@ -37,68 +43,90 @@ export function MobileBottomNav({
     >
       <Link
         href="/"
-        className={`store-bottom-nav-item ${isHomeActive ? "!text-[#03bf93]" : ""}`}
+        prefetch
+        aria-current={pathname === "/" ? "page" : undefined}
+        onClick={() => scrollTopIfCurrent(pathname === "/")}
+        className="store-bottom-nav-item w-full"
       >
-        <StoreIcon name="home" size={19} />
+        <StoreIcon
+          name="home"
+          size={19}
+          className={isHomeActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+        />
         <span>Home</span>
       </Link>
       <Link
         href="/categories/"
-        className={`store-bottom-nav-item ${isCategoryActive ? "!text-[#03bf93]" : ""}`}
+        prefetch
+        aria-current={isCategoryActive ? "page" : undefined}
+        onClick={() => scrollTopIfCurrent(pathname === "/categories/")}
+        className="store-bottom-nav-item w-full"
       >
-        <StoreIcon name="grid" size={19} />
+        <StoreIcon
+          name="grid"
+          size={19}
+          className={isCategoryActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+        />
         <span>Category</span>
       </Link>
-      {onWishlist ? (
-        <button
-          type="button"
-          onClick={onWishlist}
-          aria-label={`Saved items, ${wishlistCount}`}
-          aria-pressed={showWishlistOnly}
-          className={`store-bottom-nav-item relative ${showWishlistOnly ? "!text-[#03bf93]" : ""}`}
-        >
-          <StoreIcon name="heart" size={19} />
-          <span>Wish</span>
-          {wishlistCount ? <NavCount count={wishlistCount} /> : null}
-        </button>
-      ) : (
-        <Link
-          href="/shop/"
-          aria-label={`Saved items, ${wishlistCount}`}
-          className={`store-bottom-nav-item relative ${showWishlistOnly ? "!text-[#03bf93]" : ""}`}
-        >
-          <StoreIcon name="heart" size={19} />
-          <span>Wish</span>
-          {wishlistCount ? <NavCount count={wishlistCount} /> : null}
-        </Link>
-      )}
+      <Link
+        href="/streets/"
+        prefetch
+        aria-current={isStreetsActive ? "page" : undefined}
+        onClick={() => scrollTopIfCurrent(pathname === "/streets/")}
+        className="store-bottom-nav-item w-full"
+      >
+        <StoreIcon
+          name="streets"
+          size={19}
+          className={isStreetsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+        />
+        <span>Streets</span>
+      </Link>
       {onCart ? (
         <button
           type="button"
           onClick={onCart}
           aria-label={`Shopping bag, ${cartCount} items`}
-          className={`store-bottom-nav-item relative ${isBagActive ? "!text-[#03bf93]" : ""}`}
+          aria-expanded={cartOpen}
+          className="store-bottom-nav-item relative w-full"
         >
-          <StoreIcon name="bag" size={19} />
+          <StoreIcon
+            name="bag"
+            size={19}
+            className={isBagActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          />
           <span>Bag</span>
           {cartCount ? <NavCount count={cartCount} /> : null}
         </button>
       ) : (
         <Link
           href="/shop/"
+          prefetch
           aria-label={`Shopping bag, ${cartCount} items`}
-          className={`store-bottom-nav-item relative ${isBagActive ? "!text-[#03bf93]" : ""}`}
+          className="store-bottom-nav-item relative w-full"
         >
-          <StoreIcon name="bag" size={19} />
+          <StoreIcon
+            name="bag"
+            size={19}
+            className={isBagActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          />
           <span>Bag</span>
           {cartCount ? <NavCount count={cartCount} /> : null}
         </Link>
       )}
       <Link
         href="/login/"
-        className={`store-bottom-nav-item ${isProfileActive ? "!text-[#03bf93]" : ""}`}
+        prefetch
+        aria-current={isProfileActive ? "page" : undefined}
+        onClick={() => scrollTopIfCurrent(pathname === "/login/")}
+        className="store-bottom-nav-item w-full"
       >
-        <StoreIcon name="user" size={19} />
+        <StoreIcon
+          name="user"
+          size={19}
+          className={isProfileActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+        />
         <span>Profile</span>
       </Link>
     </nav>

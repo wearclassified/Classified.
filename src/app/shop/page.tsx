@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { ShopPage } from "@/features/storefront/components/catalog-pages";
+import { ShopAllPage } from "@/features/storefront/components/shop-all-page";
 import { StorefrontPageShell } from "@/features/storefront/components/storefront-page-shell";
 
 export const metadata: Metadata = {
-  title: "Shop",
-  description: "Explore the Classified. sample streetwear catalogue.",
+  title: "Classified. Store",
+  description: "Explore the Classified. streetwear catalogue with live category, price, fabric weight, and availability filters.",
 };
 
 export default function ShopRoute() {
   return (
     <StorefrontPageShell>
-      <ShopPage />
+      <ShopAllPage />
     </StorefrontPageShell>
   );
 }

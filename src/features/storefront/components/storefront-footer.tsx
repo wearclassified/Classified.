@@ -150,11 +150,11 @@ export function StorefrontFooter({ hasMobileBottomNav = true }: { hasMobileBotto
               ))}
             </div>
 
-            <div className="flex w-full max-w-[172px] flex-col items-start">
+            <div className="flex w-fit flex-col items-start">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ededed] dark:text-black">
                 Preferences
               </h2>
-              <div className="mt-4 flex w-full flex-col items-stretch gap-2.5">
+              <div className="mt-4 flex flex-col items-start gap-2.5">
                 <ThemeSwitcher />
                 <CurrencySwitcher />
               </div>

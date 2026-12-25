@@ -202,8 +202,20 @@ export function LatestDropsSection({
                       alt={product.imageAlt}
                       loading="lazy"
                       decoding="async"
-                      className="absolute inset-0 h-full w-full rounded-lg object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]"
+                      className={`absolute inset-0 h-full w-full rounded-lg object-cover transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035] ${
+                        product.hoverImage ? "group-hover:opacity-0" : ""
+                      }`}
                     />
+                    {product.hoverImage ? (
+                      <img
+                        src={product.hoverImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover opacity-0 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035] group-hover:opacity-100"
+                      />
+                    ) : null}
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-t from-black/25 via-transparent to-black/10"
@@ -211,7 +223,7 @@ export function LatestDropsSection({
                   </Link>
 
                   {badgeLabel ? (
-                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full border border-white/15 bg-[#080808]/75 px-2 py-0.5 font-mono text-[7.5px] font-medium uppercase leading-none tracking-[0.14em] text-white backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9px] sm:tracking-[0.16em]">
+                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full border border-white/15 !bg-black/75 px-2 py-0.5 font-mono text-[7.5px] font-medium uppercase leading-none tracking-[0.14em] !text-white backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9px] sm:tracking-[0.16em]">
                       {badgeLabel}
                     </span>
                   ) : null}
@@ -233,6 +245,25 @@ export function LatestDropsSection({
                       }`}
                     />
                   </button>
+
+                  {!product.comingSoon ? (
+                    <div
+                      aria-label={`Quick add size for ${product.name}`}
+                      className="absolute inset-x-1.5 bottom-1.5 z-10 hidden translate-y-2 items-center justify-between gap-1 rounded-md border border-white/15 !bg-black/75 p-1 opacity-0 backdrop-blur-md transition-[opacity,transform] duration-250 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none sm:inset-x-2 sm:bottom-2 sm:flex"
+                    >
+                      {(["S", "M", "L", "XL"] as const).map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => onAddToCart(product, size)}
+                          aria-label={`Add ${product.name} size ${size} to cart`}
+                          className="flex-1 cursor-pointer rounded py-1.5 font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.08em] !text-white transition-colors hover:!bg-[#03bf93] hover:!text-[#051410]"
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
