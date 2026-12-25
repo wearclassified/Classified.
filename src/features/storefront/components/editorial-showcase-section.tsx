@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Sofia_Sans_Extra_Condensed } from "next/font/google";
 import Link from "next/link";
-import { storeProducts } from "../data/catalog";
+import { homeProducts } from "../data/home-catalog";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
 import "./streetwear-showcase.css";
@@ -56,6 +56,7 @@ const PRODUCTS: Record<
     meta: string;
     caption: string;
     description: string;
+    extendedDescription: string;
     extra: string;
     color: string;
     fitLabel: string;
@@ -71,6 +72,8 @@ const PRODUCTS: Record<
     caption: "Oversized pullover",
     description:
       "A relaxed hood, generous sleeves and kangaroo pocket. Finished with the Classified. chest print.",
+    extendedDescription:
+      "Cut from custom-knit 460 GSM combed French terry fleece with a dry, substantial hand feel, double-layered hood, and ribbed side panels for effortless drape. Finished with our woven damask label at the neck and side hem, crafted in Dhaka, Bangladesh.",
     extra: "WHITE · Relaxed pullover silhouette · Front kangaroo pocket",
     color: "White",
     fitLabel: "Relaxed Fit",
@@ -85,6 +88,8 @@ const PRODUCTS: Record<
     caption: "Boxy drop shoulder",
     description:
       "A structured boxy silhouette with dropped shoulders and a clean Classified. chest print.",
+    extendedDescription:
+      "Cut from ultra-dense 280 GSM pre-shrunk compact combed cotton jersey with elongated sleeves and a thick 1.25\" ribbed collar engineered to hold its shape wear after wear. Finished with our woven damask side-seam badge, milled and crafted in Dhaka, Bangladesh.",
     extra: "BLACK · Boxy drop shoulder · Target fabric: 100% combed compact cotton single jersey",
     color: "Black",
     fitLabel: "Boxy Drop",
@@ -99,6 +104,8 @@ const PRODUCTS: Record<
     caption: "Wide-leg utility",
     description:
       "Relaxed wide-leg utility silhouette, oversized cargo pockets and an easy, structured drape.",
+    extendedDescription:
+      "Constructed from durable 320 GSM cotton twill with articulated knee pleats, six functional pockets including dual 3D accordion cargos, and matte black snap hardware. Complete with an elasticated drawcord waist and adjustable bungee ankle toggles for a custom taper.",
     extra: "STONE BEIGE · Relaxed wide leg · Multi-pocket utility design",
     color: "Stone Beige",
     fitLabel: "Wide-Leg",
@@ -893,7 +900,7 @@ export function EditorialShowcaseSection() {
 
   const activeProduct = activeKey ? PRODUCTS[activeKey] : null;
   const activeStoreProduct = activeProduct
-    ? storeProducts.find((item) => item.id === activeProduct.productId) ?? null
+    ? homeProducts.find((item) => item.id === activeProduct.productId) ?? null
     : null;
 
   return (
@@ -926,6 +933,8 @@ export function EditorialShowcaseSection() {
               src="/streetwear/signature-hoodie-white.webp"
               srcSet="/streetwear/signature-hoodie-white-360.webp 360w, /streetwear/signature-hoodie-white.webp 800w"
               sizes="(max-width: 540px) 33vw, 29vw"
+              width={800}
+              height={600}
               decoding="async"
               draggable={false}
               alt=""
@@ -944,6 +953,8 @@ export function EditorialShowcaseSection() {
               src="/streetwear/genesis-black-tee.webp"
               srcSet="/streetwear/genesis-black-tee-360.webp 360w, /streetwear/genesis-black-tee.webp 800w"
               sizes="(max-width: 540px) 36vw, 31vw"
+              width={800}
+              height={731}
               decoding="async"
               draggable={false}
               alt=""
@@ -1045,6 +1056,9 @@ export function EditorialShowcaseSection() {
                 {activeProduct?.description ? (
                   <p className="mt-2.5 max-w-md text-[11px] leading-[1.48] text-zinc-600 dark:text-[#a8a8a8] sm:mt-3.5 sm:text-sm sm:leading-relaxed lg:mt-4 lg:max-w-lg lg:text-[15.5px] lg:leading-[1.6]">
                     {activeProduct.description}
+                    {activeProduct.extendedDescription ? (
+                      <span className="hidden sm:inline"> {activeProduct.extendedDescription}</span>
+                    ) : null}
                   </p>
                 ) : null}
 

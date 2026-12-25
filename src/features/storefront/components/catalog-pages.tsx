@@ -68,7 +68,7 @@ export function ShopPage() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "featured" | "price-asc" | "price-desc")}
             aria-label="Sort pieces"
-            className="rounded-md border border-[#333] bg-[#121212] px-2.5 py-1.5 text-xs uppercase tracking-wider text-white outline-none focus:border-white"
+            className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs uppercase tracking-wider text-zinc-900 outline-none focus:border-zinc-950 dark:border-zinc-700 dark:bg-[#111111] dark:text-white dark:focus:border-white"
           >
             <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price: Low to High</option>
@@ -82,7 +82,7 @@ export function ShopPage() {
             <CatalogGrid products={products} />
           </div>
         ) : (
-          <div className="rounded-lg border border-[#292929] px-5 py-16 text-center text-sm text-[#aaa]">
+          <div className="rounded-lg border border-zinc-200 px-5 py-16 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-[#aaa]">
             <p>No pieces currently in this category.</p>
           </div>
         )}
@@ -108,19 +108,19 @@ function CollectionGraphicBanner({
       {/* Subtle open-canvas emerald mist starting from top of navbar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_95%_at_72%_42%,rgba(3,191,147,0.075)_0%,rgba(3,191,147,0.025)_48%,transparent_78%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_95%_at_72%_42%,rgba(2,117,89,0.09)_0%,rgba(2,117,89,0.03)_48%,transparent_78%)] dark:bg-[radial-gradient(ellipse_70%_95%_at_72%_42%,rgba(3,191,147,0.075)_0%,rgba(3,191,147,0.025)_48%,transparent_78%)]"
       />
 
       {/* Whisper-quiet architectural grid starting under navbar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_80%_90%_at_58%_46%,black_18%,transparent_86%)]"
+        className="pointer-events-none absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,rgba(0,0,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.05)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_80%_90%_at_58%_46%,black_18%,transparent_86%)] dark:opacity-20 dark:[background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)]"
       />
 
-      {/* Soft bottom dissolve into page background (#080808) */}
+      {/* Soft bottom dissolve into page background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#080808]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#F6F5F2] dark:to-[#080808]"
       />
 
       <div className="store-container relative">
@@ -129,38 +129,38 @@ function CollectionGraphicBanner({
           aria-hidden="true"
           viewBox="0 0 180 120"
           fill="none"
-          className="pointer-events-none absolute right-[30%] top-[46%] hidden h-24 w-40 -translate-y-1/2 text-white/[0.08] sm:block lg:right-[28%]"
+          className="pointer-events-none absolute right-[30%] top-[46%] hidden h-24 w-40 -translate-y-1/2 text-black/[0.08] dark:text-white/[0.08] sm:block lg:right-[28%]"
         >
           <circle cx="90" cy="60" r="38" stroke="currentColor" strokeWidth="1" />
           <ellipse cx="90" cy="60" rx="18" ry="38" stroke="currentColor" strokeWidth="1" />
           <line x1="52" y1="60" x2="128" y2="60" stroke="currentColor" strokeWidth="1" />
           <line x1="56" y1="42" x2="124" y2="42" stroke="currentColor" strokeWidth="0.75" />
           <line x1="56" y1="78" x2="124" y2="78" stroke="currentColor" strokeWidth="0.75" />
-          <path d="M90 12V24M90 96V108M42 60H54M126 60H138" stroke="#03bf93" strokeOpacity="0.38" strokeWidth="1.2" />
-          <circle cx="90" cy="60" r="2.2" fill="#03bf93" fillOpacity="0.5" />
+          <path d="M90 12V24M90 96V108M42 60H54M126 60H138" stroke="#03bf93" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="90" cy="60" r="2.2" fill="#03bf93" fillOpacity="0.55" />
         </svg>
 
         {/* Clean Foreground Collection Heading + Inline Styles/Items Counts */}
         <div className="relative z-10 flex items-center justify-between gap-3 pb-2.5 pt-1 sm:pb-3 sm:pt-2">
-          <h1 className="text-[1.18rem] font-extrabold uppercase leading-[0.95] tracking-[-0.045em] text-white sm:text-4xl lg:text-[2.65rem]">
+          <h1 className="text-[1.18rem] font-extrabold uppercase leading-[0.95] tracking-[-0.045em] text-zinc-950 dark:text-white sm:text-4xl lg:text-[2.65rem]">
             {title}
           </h1>
 
-          <div className="flex shrink-0 items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-zinc-300 sm:gap-4 sm:text-xs sm:tracking-[0.14em]">
+          <div className="flex shrink-0 items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-zinc-700 dark:text-zinc-300 sm:gap-4 sm:text-xs sm:tracking-[0.14em]">
             {stylesCount > 0 ? (
               <>
                 <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
-                  <StoreIcon name="grid" size={12} className="shrink-0 text-[#03bf93] sm:h-3.5 sm:w-3.5" />
+                  <StoreIcon name="grid" size={12} className="shrink-0 text-[#027559] dark:text-[#03bf93] sm:h-3.5 sm:w-3.5" />
                   <span>
                     {stylesCount} {stylesCount === 1 ? "Style" : "Styles"}
                   </span>
                 </span>
-                <span aria-hidden="true" className="h-3 w-px bg-white/15 sm:h-3.5" />
+                <span aria-hidden="true" className="h-3 w-px bg-black/15 dark:bg-white/15 sm:h-3.5" />
               </>
             ) : null}
 
             <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
-              <StoreIcon name="tag" size={12} className="shrink-0 text-[#03bf93] sm:h-3.5 sm:w-3.5" />
+              <StoreIcon name="tag" size={12} className="shrink-0 text-[#027559] dark:text-[#03bf93] sm:h-3.5 sm:w-3.5" />
               <span>
                 {itemsCount} {itemsCount === 1 ? "Item" : "Items"}
               </span>
@@ -170,7 +170,7 @@ function CollectionGraphicBanner({
 
         <div
           aria-hidden="true"
-          className="relative z-10 mt-1 h-px w-full bg-gradient-to-r from-[#03bf93]/20 via-white/10 to-transparent sm:mt-1.5"
+          className="relative z-10 mt-1 h-px w-full bg-gradient-to-r from-[#027559]/25 via-black/10 to-transparent dark:from-[#03bf93]/20 dark:via-white/10 sm:mt-1.5"
         />
       </div>
     </header>
@@ -233,7 +233,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
               <button
                 type="button"
                 onClick={stepBack}
-                className="store-glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-800 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-white/10 dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
               >
                 <span aria-hidden="true">←</span>
                 <span>{parentName}</span>
@@ -268,7 +268,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
               <button
                 type="button"
                 onClick={stepBack}
-                className="store-glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition-colors hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-800 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-white/10 dark:text-zinc-200 dark:hover:border-white/30 dark:hover:text-white"
               >
                 <span aria-hidden="true">←</span>
                 <span>{parentName}</span>
@@ -279,7 +279,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
           {products.length ? (
             <CatalogGrid products={products} />
           ) : (
-            <div className="rounded-xl border border-[#262626] bg-[#0c0c0c] px-5 py-14 text-center text-sm text-[#aaa]">
+            <div className="rounded-xl border border-zinc-200 bg-white px-5 py-14 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:bg-[#0b0b0b] dark:text-[#aaa]">
               <p>
                 {activeSubcategory
                   ? `No pieces released under ${activeSubcategory.name} yet — next drop in preparation.`
@@ -289,7 +289,7 @@ export function CollectionPage({ categoryId }: { categoryId: string }) {
                 <button
                   type="button"
                   onClick={stepBack}
-                  className="store-glass-chip mt-4 rounded-full px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200"
+                  className="mt-4 rounded-full border border-zinc-300 bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-800 transition-colors hover:border-zinc-950 dark:border-white/15 dark:bg-white/10 dark:text-zinc-200"
                 >
                   Back to {parentName}
                 </button>
@@ -452,16 +452,18 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           {/* Interactive Information Tabs */}
           <div className="mt-10 w-full border-t border-[#262626] pt-6">
             <div className="flex flex-wrap gap-2 border-b border-[#222] pb-3 text-xs">
-              {[
-                { id: "specs", label: "Specifications" },
-                { id: "packaging", label: "Unboxing" },
-                { id: "care", label: "Garment Care" },
-                { id: "shipping", label: "Shipping" },
-              ].map((tab) => (
+              {(
+                [
+                  { id: "specs", label: "Specifications" },
+                  { id: "packaging", label: "Unboxing" },
+                  { id: "care", label: "Garment Care" },
+                  { id: "shipping", label: "Shipping" },
+                ] as const
+              ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => setActiveTab(tab.id)}
                   className={`min-h-8 px-3 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
                     activeTab === tab.id
                       ? "border-b-2 border-white text-white font-bold"
@@ -565,7 +567,7 @@ function CatalogCard({
     <article className="group min-w-0">
       <Link
         href={`/product/${product.id}/`}
-        className="store-product-image relative block aspect-[4/5] overflow-hidden rounded-lg border border-[#222] bg-[#161616]"
+        className="store-product-image relative block aspect-[4/5] overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-[#222] dark:bg-[#161616]"
       >
         <Image
           src={product.image}
@@ -589,10 +591,10 @@ function CatalogCard({
       </Link>
       <div className="mt-3 flex items-start justify-between gap-2">
         <Link href={`/product/${product.id}/`} className="min-w-0">
-          <span className="block truncate text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:text-xs">
+          <span className="block truncate text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-950 dark:text-white sm:text-xs">
             {product.name}
           </span>
-          <span className="mt-1 block font-mono text-[11px] text-[#a3a3a3] sm:text-xs">
+          <span className="mt-1 block font-mono text-[11px] text-zinc-600 dark:text-[#a3a3a3] sm:text-xs">
             {product.comingSoon ? "Coming Soon" : formatBDT(product.price ?? 0)}
           </span>
         </Link>
@@ -601,9 +603,9 @@ function CatalogCard({
           onClick={onToggleSaved}
           aria-pressed={saved}
           aria-label={`${saved ? "Remove" : "Save"} ${product.name}`}
-          className="store-header-action -mr-2 -mt-1"
+          className="-mr-2 -mt-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
         >
-          <StoreIcon name="heart" size={17} className={saved ? "fill-white" : ""} />
+          <StoreIcon name="heart" size={17} className={saved ? "fill-zinc-950 dark:fill-white" : ""} />
         </button>
       </div>
     </article>
@@ -626,8 +628,8 @@ function CategoryFilter({
       onClick={onClick}
       className={`min-h-10 cursor-pointer rounded-full px-4 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors ${
         active
-          ? "bg-[#f5f5f5] font-semibold text-[#080808]"
-          : "store-glass-chip text-zinc-300"
+          ? "bg-zinc-950 font-semibold text-white dark:bg-[#f5f5f5] dark:text-[#080808]"
+          : "border border-zinc-300 bg-white/80 text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-white/10 dark:text-zinc-300 dark:hover:border-white/30 dark:hover:text-white"
       }`}
     >
       {children}

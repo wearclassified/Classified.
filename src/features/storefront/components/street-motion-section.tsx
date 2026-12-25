@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import reelsData from "../data/instagram-reels.json";
 import { StoreIcon } from "./store-icon";
@@ -405,16 +404,13 @@ export function StreetMotionSection() {
             const media = slide.isVideo ? (
               <AutoPlayReelVideo src={slide.src} poster={slide.poster} sectionVisible={sectionVisible} />
             ) : (
-              <Image
+              <img
                 src={slide.src}
                 alt={slide.alt}
-                fill
                 loading="lazy"
                 decoding="async"
-                unoptimized
-                sizes="(max-width: 639px) 42vw, (max-width: 1023px) 245px, 270px"
                 draggable={false}
-                className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             );
 

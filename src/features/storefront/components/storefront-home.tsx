@@ -1,184 +1,44 @@
-"use client";
-
-import { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
+import { BrandManifesto } from "./brand-manifesto";
 import { CategorySection } from "./category-section";
+import { EditorialShowcaseLoader } from "./editorial-showcase-loader";
 import { HeroSection } from "./hero-section";
-import { MobileBottomNav } from "./mobile-bottom-nav";
 import { SectionReveal } from "./section-reveal";
-import { StorefrontHeader } from "./storefront-header";
-import type { CartLine } from "./storefront-overlays";
-import { filterStoreProducts, storeProducts, type StoreProduct } from "../data/catalog";
+import { StorefrontFooter } from "./storefront-footer";
+import { StorefrontHomeClient } from "./storefront-home-client";
+import { StreetMotionSection } from "./street-motion-section";
 
-const LatestDropsSection = dynamic(() =>
-  import("./latest-drops-section").then((m) => m.LatestDropsSection),
-);
-const EditorialShowcaseSection = dynamic(
-  () => import("./editorial-showcase-section").then((m) => m.EditorialShowcaseSection),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="pb-6 pt-0 sm:pb-8 lg:pb-8" aria-hidden="true">
-        <div className="h-[clamp(320px,82vw,380px)] w-full min-[541px]:h-[clamp(420px,62vw,520px)] md:h-[clamp(620px,48vw,720px)]" />
-      </div>
-    ),
-  },
-);
-const StreetMotionSection = dynamic(() =>
-  import("./street-motion-section").then((m) => m.StreetMotionSection),
-);
-const BrandManifesto = dynamic(() =>
-  import("./brand-manifesto").then((m) => m.BrandManifesto),
-);
-const StorefrontFooter = dynamic(() =>
-  import("./storefront-footer").then((m) => m.StorefrontFooter),
-);
-
-const CartDrawer = dynamic(() => import("./storefront-overlays").then((m) => m.CartDrawer), {
-  ssr: false,
-});
-const QuickView = dynamic(() => import("./storefront-overlays").then((m) => m.QuickView), {
-  ssr: false,
-});
-
+/**
+ * Server Component composition root for the homepage so static sections
+ * (CategorySection, StorefrontFooter) render purely on the server without
+ * shipping component JS or running hydration.
+ */
 export function StorefrontHome() {
-  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [cartOpen, setCartOpen] = useState(false);
-  const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(null);
-  const [cartLines, setCartLines] = useState<CartLine[]>([]);
-  const [announcement, setAnnouncement] = useState("");
-
-  const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
-  const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
-
-  function openSearch() {
-    setCartOpen(false);
-    setQuickViewProduct(null);
-    setSearchOpen(true);
-    setSearchQuery("");
-  }
-
-  function openCart() {
-    setSearchOpen(false);
-    setQuickViewProduct(null);
-    setCartOpen(true);
-  }
-
-  function toggleWishlist(productId: string) {
-    const isSaved = wishlist.has(productId);
-    setWishlist((current) => {
-      const next = new Set(current);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
-    });
-    setAnnouncement(isSaved ? "Removed from saved pieces." : "Added to saved pieces.");
-  }
-
-  function addToCart(product: StoreProduct, size: string) {
-    if (product.comingSoon) {
-      setAnnouncement(`${product.name} is coming soon and is not orderable.`);
-      return;
-    }
-
-    setCartLines((current) => {
-      const existing = current.find((line) => line.product.id === product.id && line.size === size);
-      if (existing) {
-        return current.map((line) =>
-          line.product.id === product.id && line.size === size
-            ? { ...line, quantity: line.quantity + 1 }
-            : line,
-        );
-      }
-      return [...current, { product, size, quantity: 1 }];
-    });
-    setAnnouncement(`${product.name}, size ${size}, added to your preview bag.`);
-    setQuickViewProduct(null);
-    setCartOpen(true);
-  }
-
-  function changeCartQuantity(productId: string, size: string, change: number) {
-    setCartLines((current) =>
-      current
-        .map((line) =>
-          line.product.id === productId && line.size === size
-            ? { ...line, quantity: line.quantity + change }
-            : line,
-        )
-        .filter((line) => line.quantity > 0),
-    );
-  }
-
-  function showSavedPieces() {
-    document.getElementById("latest-drops")?.scrollIntoView({ behavior: "smooth" });
-  }
-
   return (
-    <div className="storefront-shell min-h-dvh bg-[#080808] text-[#f5f5f5]">
-      <StorefrontHeader
-        cartCount={cartCount}
-        searchOpen={searchOpen}
-        searchQuery={searchQuery}
-        searchResults={searchResults}
-        onCart={openCart}
-        onSearch={openSearch}
-        onSearchQueryChange={setSearchQuery}
-        onSearchClose={() => setSearchOpen(false)}
-        onQuickView={(product) => {
-          setSearchOpen(false);
-          setQuickViewProduct(product);
-        }}
-      />
-      <main>
-        <HeroSection />
-        <SectionReveal delayMs={80}>
-          <CategorySection />
+    <StorefrontHomeClient
+      heroAndCategories={
+        <>
+          <HeroSection />
+          <SectionReveal delayMs={80}>
+            <CategorySection />
+          </SectionReveal>
+        </>
+      }
+      belowDrops={
+        <>
+          <EditorialShowcaseLoader />
+          <SectionReveal delayMs={40}>
+            <StreetMotionSection />
+          </SectionReveal>
+          <SectionReveal delayMs={40}>
+            <BrandManifesto />
+          </SectionReveal>
+        </>
+      }
+      footer={
+        <SectionReveal delayMs={20}>
+          <StorefrontFooter />
         </SectionReveal>
-        <SectionReveal delayMs={40}>
-          <LatestDropsSection
-            products={storeProducts}
-            wishlist={wishlist}
-            onWishlistToggle={toggleWishlist}
-            onAddToCart={addToCart}
-          />
-        </SectionReveal>
-        <EditorialShowcaseSection />
-        <SectionReveal delayMs={40}>
-          <StreetMotionSection />
-        </SectionReveal>
-        <SectionReveal delayMs={40}>
-          <BrandManifesto />
-        </SectionReveal>
-      </main>
-      <SectionReveal delayMs={20}>
-        <StorefrontFooter />
-      </SectionReveal>
-      <MobileBottomNav
-        wishlistCount={wishlist.size}
-        cartCount={cartCount}
-        onWishlist={showSavedPieces}
-        onCart={openCart}
-      />
-      <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </p>
-
-      {cartOpen ? (
-        <CartDrawer
-          lines={cartLines}
-          onClose={() => setCartOpen(false)}
-          onQuantityChange={changeCartQuantity}
-        />
-      ) : null}
-      {quickViewProduct ? (
-        <QuickView
-          product={quickViewProduct}
-          onClose={() => setQuickViewProduct(null)}
-          onAddToCart={addToCart}
-        />
-      ) : null}
-    </div>
+      }
+    />
   );
 }

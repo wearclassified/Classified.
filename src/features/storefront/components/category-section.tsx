@@ -1,12 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Unbounded } from "next/font/google";
-import { storeCategories } from "../data/catalog";
+import { homeCategories } from "../data/home-catalog";
 
 const categoryDisplayFont = Unbounded({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "800",
   display: "swap",
   preload: false,
 });
@@ -84,16 +83,14 @@ export function EditorialShowcaseCard({
           className={`absolute inset-0 h-full w-full ${imgClassName}`}
         />
       ) : (
-        <Image
+        <img
           src={image}
           alt={imageAlt}
-          fill
           loading={priority ? "eager" : loading}
           fetchPriority={priority ? "high" : "low"}
           decoding="async"
-          unoptimized
           sizes={sizes}
-          className={imgClassName}
+          className={`absolute inset-0 h-full w-full ${imgClassName}`}
         />
       )}
 
@@ -201,7 +198,7 @@ export function CategorySection() {
         </h2>
       }
     >
-      {storeCategories.map((category) => {
+      {homeCategories.map((category) => {
         const imageSrcSet =
           category.id === "tees"
             ? "/images/category-tees-cutout-320.webp 320w, /images/category-tees-cutout-420.webp 420w, /images/category-tees-cutout.webp 720w"

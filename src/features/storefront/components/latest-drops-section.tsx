@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { getDiscountPercent, type StoreProduct } from "../data/catalog";
+import { getHomeDiscountPercent as getDiscountPercent, type StoreProduct } from "../data/home-catalog";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { StoreIcon } from "./store-icon";
 

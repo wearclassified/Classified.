@@ -2,11 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
-import type { StoreProduct } from "../data/catalog";
+import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
@@ -437,7 +436,7 @@ export function StorefrontHeader({
                 }}
                 onMouseLeave={scheduleCloseMegaMenu}
                 aria-hidden={!activeItem}
-                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-[''] motion-reduce:transition-none lg:block ${
+                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-x-0 before:-top-[22px] before:h-[23px] before:content-[''] motion-reduce:transition-none lg:block ${
                   activeItem
                     ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
                     : "pointer-events-none -translate-y-1.5 scale-[0.99] opacity-0 !border-transparent"
@@ -502,27 +501,21 @@ export function StorefrontHeader({
                               className="group block overflow-hidden rounded-xl !bg-[#141414] dark:!bg-zinc-100"
                             >
                               <div className="relative aspect-[16/9] w-full overflow-hidden">
-                                <Image
+                                <img
                                   src={activeItem.featuredImage}
                                   alt={activeItem.featuredImageAlt}
-                                  fill
                                   loading="eager"
                                   decoding="async"
-                                  unoptimized
-                                  sizes="(max-width: 1280px) 45vw, 580px"
-                                  className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
+                                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
                                 />
                                 {overlayImage ? (
-                                  <Image
+                                  <img
                                     key={overlayImage}
                                     src={overlayImage}
                                     alt={overlayAlt}
-                                    fill
                                     loading="eager"
                                     decoding="async"
-                                    unoptimized
-                                    sizes="(max-width: 1280px) 45vw, 580px"
-                                    className="mega-img-enter object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
+                                    className="mega-img-enter absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
                                   />
                                 ) : null}
                               </div>
