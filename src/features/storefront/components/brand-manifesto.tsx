@@ -73,7 +73,7 @@ export function BrandManifesto() {
       const gx = 50 + curX * 38;
       const gy = 50 + curY * 38;
       const distance = Math.min(1, Math.hypot(curX, curY));
-      const hoverBoost = curScale > 1.005 ? Math.max(0.55, distance) : distance * 0.9;
+      const hoverBoost = curScale > 1.005 ? Math.max(0.35, distance * 0.78) : distance * 0.65;
       glare.style.opacity = hoverBoost.toFixed(3);
       glare.style.setProperty("--glare-x", `${gx.toFixed(1)}%`);
       glare.style.setProperty("--glare-y", `${gy.toFixed(1)}%`);
@@ -439,7 +439,7 @@ export function BrandManifesto() {
             </div>
           </dl>
 
-          <p className="relative z-10 mt-5 font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 sm:mt-12 sm:max-w-[56%] lg:mt-16">
+          <p className="relative z-10 mt-5 w-full text-center font-mono text-[10px] uppercase tracking-[0.3em] !text-[#78716c] dark:!text-neutral-500 sm:mt-12 sm:max-w-[56%] lg:mt-16 lg:max-w-[55%]">
             NOT FOR EVERYONE.
           </p>
         </div>
@@ -483,24 +483,24 @@ export function BrandManifesto() {
                 }}
               />
               {/* Subtle emerald metallic sheen */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_22%,rgba(3,191,147,0.1)_46%,rgba(255,255,255,0.05)_54%,transparent_74%)] dark:bg-[linear-gradient(115deg,transparent_22%,rgba(3,191,147,0.16)_46%,rgba(255,255,255,0.58)_54%,transparent_74%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(3,191,147,0.055)_47%,rgba(255,255,255,0.03)_53%,transparent_74%)] dark:bg-[linear-gradient(115deg,transparent_24%,rgba(3,191,147,0.09)_47%,rgba(255,255,255,0.45)_53%,transparent_74%)]" />
               {/* Dynamic pointer/gyroscope greenish light glare */}
               <div
                 ref={glareRef}
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-out"
               >
                 <div
                   className="absolute inset-0 dark:hidden"
                   style={{
                     background:
-                      "radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(167,255,234,0.28) 0%, rgba(3,191,147,0.24) 24%, rgba(3,191,147,0.06) 46%, transparent 68%)",
+                      "radial-gradient(ellipse 78% 72% at var(--glare-x, 50%) var(--glare-y, 50%), rgba(180,245,228,0.11) 0%, rgba(3,191,147,0.08) 28%, rgba(3,191,147,0.02) 52%, transparent 76%)",
                   }}
                 />
                 <div
                   className="hidden absolute inset-0 dark:block"
                   style={{
                     background:
-                      "radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(3,191,147,0.34) 0%, rgba(2,140,108,0.18) 28%, rgba(3,191,147,0.05) 50%, transparent 70%)",
+                      "radial-gradient(ellipse 78% 72% at var(--glare-x, 50%) var(--glare-y, 50%), rgba(3,168,128,0.14) 0%, rgba(2,125,96,0.07) 30%, rgba(3,191,147,0.02) 54%, transparent 78%)",
                   }}
                 />
               </div>
@@ -583,16 +583,16 @@ export function BrandManifesto() {
               </p>
             ) : null}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="mt-6 flex flex-nowrap items-center justify-between gap-x-2 sm:flex-wrap sm:justify-start sm:gap-x-6 sm:gap-y-2">
               <Link
                 href="/login/"
-                className="font-mono text-[10px] uppercase tracking-[0.18em] !text-[#57534e] transition-colors hover:!text-[#0a0a0a] dark:!text-neutral-400 dark:hover:!text-white"
+                className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.06em] !text-[#57534e] transition-colors hover:!text-[#0a0a0a] dark:!text-neutral-400 dark:hover:!text-white sm:text-[10px] sm:tracking-[0.18em]"
               >
                 ALREADY A MEMBER? SIGN IN →
               </Link>
               <Link
                 href="/membership/"
-                className="font-mono text-[10px] uppercase tracking-[0.18em] !text-[#57534e] transition-colors hover:!text-[#03bf93] dark:!text-neutral-400 dark:hover:!text-teal-400"
+                className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.06em] !text-[#57534e] transition-colors hover:!text-[#03bf93] dark:!text-neutral-400 dark:hover:!text-teal-400 sm:text-[10px] sm:tracking-[0.18em]"
               >
                 WHATSAPP DROP ALERTS →
               </Link>
