@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ShopAllPage } from "@/features/storefront/components/shop-all-page";
 import { StorefrontPageShell } from "@/features/storefront/components/storefront-page-shell";
 
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 export default function ShopRoute() {
   return (
     <StorefrontPageShell>
-      <ShopAllPage />
+      <Suspense fallback={<div className="min-h-dvh bg-[#F6F5F2] dark:bg-[#080808]" />}>
+        <ShopAllPage />
+      </Suspense>
     </StorefrontPageShell>
   );
 }

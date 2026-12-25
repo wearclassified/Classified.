@@ -23,7 +23,7 @@ function DirectoryGrid({
   backLink,
   items,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
   sectionLabel: string;
@@ -32,22 +32,39 @@ function DirectoryGrid({
   items: DirectoryGridItem[];
 }) {
   return (
-    <div className="store-container mx-auto max-w-5xl pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
+    <div className="store-container mx-auto max-w-5xl pb-12 pt-7 sm:pb-16 sm:pt-10 lg:pb-20 lg:pt-14">
       {/* Header */}
-      <header className="mb-8 border-b border-zinc-200 pb-6 dark:border-[#1f1f1f] sm:mb-10 sm:pb-8">
+      <header className="mb-6 border-b border-zinc-200 pb-5 dark:border-[#1f1f1f] sm:mb-8 sm:pb-7">
         {backLink ? (
-          <Link
-            href={backLink.href}
-            className="mb-3 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 transition-colors hover:text-zinc-950 dark:text-neutral-400 dark:hover:text-white"
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em]"
           >
-            <span aria-hidden="true">←</span>
-            <span>{backLink.label}</span>
-          </Link>
+            <Link
+              href={backLink.href}
+              className="group -ml-2 inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 py-1.5 font-semibold text-zinc-800 transition-colors hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-200 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-[#03bf93]"
+            >
+              <span
+                aria-hidden="true"
+                className="text-[#027559] transition-transform duration-200 ease-out group-hover:-translate-x-0.5 motion-reduce:transition-none dark:text-[#03bf93]"
+              >
+                ←
+              </span>
+              <span>{backLink.label}</span>
+            </Link>
+            <span aria-hidden="true" className="text-zinc-400 dark:text-neutral-600">
+              /
+            </span>
+            <span aria-current="page" className="text-zinc-600 dark:text-neutral-400">
+              {title}
+            </span>
+          </nav>
+        ) : eyebrow ? (
+          <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500 dark:text-neutral-500">
+            {eyebrow}
+          </p>
         ) : null}
-        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500 dark:text-neutral-500">
-          {eyebrow}
-        </p>
-        <h1 className="mt-2.5 text-2xl font-extrabold uppercase tracking-[-0.02em] text-zinc-950 dark:text-white sm:text-4xl">
+        <h1 className="text-2xl font-extrabold uppercase tracking-[-0.02em] text-zinc-950 dark:text-white sm:text-4xl">
           {title}
         </h1>
         <p className="mt-2 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-neutral-400 sm:text-sm">
@@ -154,11 +171,10 @@ export function CategorySubcategoriesPage({ category }: { category: DirectoryCat
   return (
     <DirectoryGrid
       backLink={{ href: "/categories/", label: "Categories" }}
-      eyebrow={`CLASSIFIED. // ${category.name}`}
       title={category.name}
       subtitle={category.description}
       sectionLabel={`${category.subcategories.length} Subcategories`}
-      rightLink={{ href: "/shop/", label: "Shop All →" }}
+      rightLink={{ href: "/shop/#all-products", label: "Shop All →" }}
       items={category.subcategories}
     />
   );

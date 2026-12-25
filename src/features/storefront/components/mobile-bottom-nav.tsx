@@ -85,7 +85,7 @@ export function MobileBottomNav({
           size={17}
           className={isStreetsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
         />
-        <span className="whitespace-nowrap">Streets</span>
+        <span className="whitespace-nowrap">Street</span>
       </Link>
       {onCart ? (
         <button

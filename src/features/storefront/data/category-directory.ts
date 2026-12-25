@@ -24,7 +24,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "UPPERWEAR",
     image: "/images/category-tees-cutout.webp",
     imageAlt: "Classified oversized black graphic tee",
-    description: "Heavyweight oversized tees, boxy crops, and acid-wash essentials.",
+    description: "Oversized t-shirts, shirts, jerseys, and tank tops.",
     subcategories: [
       {
         id: "t-shirts",
@@ -69,7 +69,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "WARMWEAR",
     image: "/images/category-hoodies-cutout.webp",
     imageAlt: "Classified heavyweight French terry hoodie",
-    description: "Substantial French terry hoodies and brushed fleece pullovers.",
+    description: "Heavyweight hoodies, sweatshirts, and knitwear.",
     subcategories: [
       {
         id: "hoodies",
@@ -105,7 +105,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "BOTTOMWEAR",
     image: "/images/category-pants-cutout.webp?v=2",
     imageAlt: "Classified wide-leg streetwear pants",
-    description: "Wide-leg utility cargos, baggy silhouettes, and heavyweight sweatpants.",
+    description: "Cargo pants, jeans, trousers, sweatpants, and shorts.",
     subcategories: [
       {
         id: "cargo-pants",
@@ -159,7 +159,7 @@ export const directoryCategories: DirectoryCategory[] = [
     image: "/images/subcategory-hoodie-zip-up.webp",
     imageAlt: "Classified structured zip-up outerwear",
     imageClassName: "origin-top object-top group-hover:scale-[1.045]",
-    description: "Structured two-way zips and layering silhouettes built for cold nights.",
+    description: "Jackets, vests, coats, and windbreakers.",
     subcategories: [
       {
         id: "jackets",
@@ -205,7 +205,7 @@ export const directoryCategories: DirectoryCategory[] = [
     image: "/images/editorial-look-2.webp",
     imageAlt: "Classified coordinated streetwear outfit combo",
     imageClassName: "origin-top object-top group-hover:scale-[1.045]",
-    description: "Curated head-to-toe sets engineered to pair seamlessly.",
+    description: "Co-ords, tracksuits, and matching sets.",
     subcategories: [
       {
         id: "co-ords",
@@ -241,7 +241,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "ADD-ONS",
     image: "/images/category-addons-cutout.webp",
     imageAlt: "Classified streetwear hardware and add-ons",
-    description: "Hardware, headwear, and finishing tokens for every silhouette.",
+    description: "Headwear, eyewear, jewellery, bandanas, belts, and more.",
     subcategories: [
       {
         id: "headwear",
@@ -312,7 +312,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "CARRYWEAR",
     image: "/images/packaging-pouch.webp",
     imageAlt: "Classified everyday carry pouch and bag",
-    description: "Utility pouches, everyday carry, and modular street storage.",
+    description: "Backpacks, crossbody bags, tote bags, and wallets.",
     subcategories: [
       {
         id: "backpacks",
@@ -355,7 +355,7 @@ export const directoryCategories: DirectoryCategory[] = [
     image: "/images/product-utility-cargo-pant.webp",
     imageAlt: "Classified streetwear sneakers and footwear styling",
     imageClassName: "origin-bottom scale-[1.45] object-bottom group-hover:scale-[1.5]",
-    description: "Minimal chunky silhouettes built to ground wide-leg proportions.",
+    description: "Sneakers, boots, slides, and everyday sandals.",
     subcategories: [
       {
         id: "sneakers",

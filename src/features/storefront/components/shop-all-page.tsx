@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import {
   getDiscountPercent,
-  storeCategories,
   storeProducts,
-  type StoreCategoryId,
   type StoreProduct,
 } from "../data/catalog";
+import { directoryCategories } from "../data/category-directory";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
 
@@ -18,14 +18,73 @@ const MIN_PRICE_FLOOR = 0;
 
 const GSM_OPTIONS = [280, 320, 460, 480] as const;
 
-const STYLE_OPTIONS: { id: string; label: string; keys: string[] }[] = [
-  { id: "heavyweight", label: "Heavyweight", keys: ["heavyweight", "heavyweight-hoodie"] },
-  { id: "acid-wash", label: "Acid Wash", keys: ["acid-wash"] },
-  { id: "oversized", label: "Oversized", keys: ["oversized-hoodie", "drop-shoulder-hoodie"] },
-  { id: "zip-up", label: "Zip-Up", keys: ["zip-up-hoodie"] },
-  { id: "baggy", label: "Baggy", keys: ["baggy"] },
-  { id: "headwraps", label: "Headwraps", keys: ["headwraps", "beanies"] },
-];
+type ProductDirectoryMeta = {
+  categories: string[];
+  subcategories: string[];
+};
+
+const PRODUCT_DIRECTORY_MAP: Record<string, ProductDirectoryMeta> = {
+  "core-oversized-tee": {
+    categories: ["upperwear"],
+    subcategories: ["t-shirts"],
+  },
+  "acid-wash-oversized-tee": {
+    categories: ["upperwear"],
+    subcategories: ["t-shirts"],
+  },
+  "signature-hoodie": {
+    categories: ["warmwear"],
+    subcategories: ["hoodies"],
+  },
+  "heavyweight-zip-hoodie": {
+    categories: ["warmwear", "outerwear"],
+    subcategories: ["hoodies", "jackets"],
+  },
+  "utility-cargo-pant": {
+    categories: ["bottomwear"],
+    subcategories: ["cargo-pants"],
+  },
+  "classified-beanie": {
+    categories: ["add-ons"],
+    subcategories: ["headwear", "keychains"],
+  },
+};
+
+const LEGACY_CATEGORY_MAP: Record<string, string> = {
+  tees: "upperwear",
+  hoodies: "warmwear",
+  pants: "bottomwear",
+  addons: "add-ons",
+};
+
+function resolveCategoryParam(raw: string): string | null {
+  if (!raw) return null;
+  const mapped = LEGACY_CATEGORY_MAP[raw] ?? raw;
+  return directoryCategories.some((cat) => cat.id === mapped) ? mapped : null;
+}
+
+function resolveSubcategoryParam(raw: string): { categoryId: string; subcategoryId: string } | null {
+  if (!raw) return null;
+  for (const cat of directoryCategories) {
+    const sub = cat.subcategories.find((item) => item.id === raw);
+    if (sub) return { categoryId: cat.id, subcategoryId: sub.id };
+  }
+  return null;
+}
+
+function getAllowedSubcategoryIds(categoryIds: string[]): Set<string> {
+  const allowed = new Set<string>();
+  const source =
+    categoryIds.length > 0
+      ? directoryCategories.filter((cat) => categoryIds.includes(cat.id))
+      : directoryCategories;
+  for (const cat of source) {
+    for (const sub of cat.subcategories) {
+      allowed.add(sub.id);
+    }
+  }
+  return allowed;
+}
 
 type AvailabilityFilter = "in-stock" | "coming-soon" | "limited";
 type PricePreset = "under-3000" | "3000-4600" | "4600-plus";
@@ -262,15 +321,44 @@ function ShopProductCard({
 
 /**
  * Editorial "The Shop" page featuring an oversized centered title, collapsible
- * left filter sidebar, and minimalist 3-column product grid.
+ * left filter sidebar aligned with the 8-category / 34-subcategory directory,
+ * and responsive product grid.
  */
 export function ShopAllPage() {
+  const searchParams = useSearchParams();
+  const rawCategory = searchParams.get("category")?.trim().toLowerCase() ?? "";
+  const rawSubcategory = searchParams.get("subcategory")?.trim().toLowerCase() ?? "";
+  const paramKey = `${rawCategory}::${rawSubcategory}`;
+  return (
+    <ShopAllPageInner
+      key={paramKey}
+      rawCategory={rawCategory}
+      rawSubcategory={rawSubcategory}
+    />
+  );
+}
+
+function ShopAllPageInner({
+  rawCategory,
+  rawSubcategory,
+}: {
+  rawCategory: string;
+  rawSubcategory: string;
+}) {
+  const router = useRouter();
   const currency = useCurrency();
   const { addToCart } = useStorefrontActions();
 
-  const [selectedCategories, setSelectedCategories] = useState<StoreCategoryId[]>([]);
+  const resolvedSub = resolveSubcategoryParam(rawSubcategory);
+  const resolvedCategory = resolveCategoryParam(rawCategory) ?? resolvedSub?.categoryId ?? null;
+
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
+    resolvedCategory ? [resolvedCategory] : [],
+  );
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>(() =>
+    resolvedSub ? [resolvedSub.subcategoryId] : [],
+  );
   const [selectedGsm, setSelectedGsm] = useState<number[]>([]);
-  const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [selectedAvailability, setSelectedAvailability] = useState<AvailabilityFilter[]>([]);
   const [pricePreset, setPricePreset] = useState<PricePreset | null>(null);
   const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_CAP);
@@ -280,19 +368,33 @@ export function ShopAllPage() {
 
   const activeFilterCount =
     selectedCategories.length +
+    selectedSubcategories.length +
     selectedGsm.length +
-    selectedStyles.length +
     selectedAvailability.length +
     (pricePreset ? 1 : 0) +
     (maxPrice < MAX_PRICE_CAP ? 1 : 0);
 
+  const toggleCategory = (categoryId: string) => {
+    const next = toggleInList(selectedCategories, categoryId);
+    const allowedSubs = getAllowedSubcategoryIds(next);
+    setSelectedCategories(next);
+    setSelectedSubcategories((subs) => subs.filter((id) => allowedSubs.has(id)));
+  };
+
+  const toggleSubcategory = (subcategoryId: string) => {
+    setSelectedSubcategories((current) => toggleInList(current, subcategoryId));
+  };
+
   const clearAllFilters = () => {
     setSelectedCategories([]);
+    setSelectedSubcategories([]);
     setSelectedGsm([]);
-    setSelectedStyles([]);
     setSelectedAvailability([]);
     setPricePreset(null);
     setMaxPrice(MAX_PRICE_CAP);
+    if (rawCategory || rawSubcategory) {
+      router.replace("/shop/", { scroll: false });
+    }
   };
 
   const applyPricePreset = (preset: PricePreset) => {
@@ -307,23 +409,53 @@ export function ShopAllPage() {
     else setMaxPrice(MAX_PRICE_CAP);
   };
 
+  const visibleCategoryGroups = useMemo(
+    () =>
+      selectedCategories.length > 0
+        ? directoryCategories.filter((cat) => selectedCategories.includes(cat.id))
+        : directoryCategories,
+    [selectedCategories],
+  );
+
+  const catalogHeading = useMemo(() => {
+    if (selectedSubcategories.length === 1) {
+      const subId = selectedSubcategories[0];
+      for (const cat of directoryCategories) {
+        const sub = cat.subcategories.find((item) => item.id === subId);
+        if (sub) {
+          return selectedCategories.length === 1 ? `${cat.name} / ${sub.name}` : sub.name;
+        }
+      }
+    }
+    if (selectedCategories.length === 1) {
+      const cat = directoryCategories.find((item) => item.id === selectedCategories[0]);
+      if (cat) return cat.name;
+    }
+    return "All Products";
+  }, [selectedCategories, selectedSubcategories]);
+
   const filteredProducts = useMemo(() => {
     let list = storeProducts.filter((product) => {
-      if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) {
+      const meta = PRODUCT_DIRECTORY_MAP[product.id];
+      const productCats = meta?.categories ?? [];
+      const productSubs = meta?.subcategories ?? [];
+
+      if (
+        selectedCategories.length > 0 &&
+        !selectedCategories.some((catId) => productCats.includes(catId))
+      ) {
+        return false;
+      }
+
+      if (
+        selectedSubcategories.length > 0 &&
+        !selectedSubcategories.some((subId) => productSubs.includes(subId))
+      ) {
         return false;
       }
 
       if (selectedGsm.length > 0 && (!product.gsm || !selectedGsm.includes(product.gsm))) {
         return false;
-      }
-
-      if (selectedStyles.length > 0) {
-        const productSubs = product.subcategories ?? [];
-        const matchesStyle = selectedStyles.some((styleId) => {
-          const def = STYLE_OPTIONS.find((opt) => opt.id === styleId);
-          return def ? def.keys.some((key) => productSubs.includes(key)) : false;
-        });
-        if (!matchesStyle) return false;
       }
 
       if (selectedAvailability.length > 0) {
@@ -358,8 +490,8 @@ export function ShopAllPage() {
     return list;
   }, [
     selectedCategories,
+    selectedSubcategories,
     selectedGsm,
-    selectedStyles,
     selectedAvailability,
     pricePreset,
     maxPrice,
@@ -391,11 +523,14 @@ export function ShopAllPage() {
       </div>
 
       {/* Main Catalog Container */}
-      <div className="mx-auto w-full px-4 pt-6 sm:px-8 sm:pt-8 xl:px-16 lg:pt-10">
+      <div
+        id="all-products"
+        className="mx-auto w-full scroll-mt-14 px-4 pt-6 sm:px-8 sm:pt-8 lg:scroll-mt-[72px] lg:pt-10 xl:px-16"
+      >
         {/* Top Meta Bar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
           <h2 className="text-xl font-semibold tracking-[-0.025em] text-zinc-950 dark:text-white sm:text-2xl">
-            All Products
+            {catalogHeading}
           </h2>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -460,18 +595,57 @@ export function ShopAllPage() {
 
             <FilterSection title="By Category">
               <div className="flex flex-wrap gap-1.5">
-                {storeCategories.map((category) => (
+                {directoryCategories.map((category) => (
                   <FilterChip
                     key={category.id}
                     active={selectedCategories.includes(category.id)}
-                    onClick={() =>
-                      setSelectedCategories((current) => toggleInList(current, category.id))
-                    }
+                    onClick={() => toggleCategory(category.id)}
                   >
                     {category.name}
                   </FilterChip>
                 ))}
               </div>
+            </FilterSection>
+
+            <FilterSection
+              key={`subcats-${selectedCategories.length > 0 ? "open" : "idle"}`}
+              title="Subcategory"
+              defaultOpen={selectedCategories.length > 0 || selectedSubcategories.length > 0}
+            >
+              {selectedCategories.length === 1 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {visibleCategoryGroups[0]?.subcategories.map((sub) => (
+                    <FilterChip
+                      key={sub.id}
+                      active={selectedSubcategories.includes(sub.id)}
+                      onClick={() => toggleSubcategory(sub.id)}
+                    >
+                      {sub.name}
+                    </FilterChip>
+                  ))}
+                </div>
+              ) : (
+                <div className="scrollbar-hide max-h-64 space-y-3 overflow-y-auto pr-1">
+                  {visibleCategoryGroups.map((cat) => (
+                    <div key={cat.id}>
+                      <p className="mb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-500">
+                        {cat.name}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cat.subcategories.map((sub) => (
+                          <FilterChip
+                            key={sub.id}
+                            active={selectedSubcategories.includes(sub.id)}
+                            onClick={() => toggleSubcategory(sub.id)}
+                          >
+                            {sub.name}
+                          </FilterChip>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </FilterSection>
 
             <FilterSection title="Price Range">
@@ -527,22 +701,6 @@ export function ShopAllPage() {
                     onClick={() => setSelectedGsm((current) => toggleInList(current, gsm))}
                   >
                     {gsm} GSM
-                  </FilterChip>
-                ))}
-              </div>
-            </FilterSection>
-
-            <FilterSection title="Style & Fit">
-              <div className="flex flex-wrap gap-1.5">
-                {STYLE_OPTIONS.map((style) => (
-                  <FilterChip
-                    key={style.id}
-                    active={selectedStyles.includes(style.id)}
-                    onClick={() =>
-                      setSelectedStyles((current) => toggleInList(current, style.id))
-                    }
-                  >
-                    {style.label}
                   </FilterChip>
                 ))}
               </div>

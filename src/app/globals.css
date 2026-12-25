@@ -1497,8 +1497,19 @@ html:not(.dark) .storefront-shell .group:focus-visible .group-card-green-hover {
   }
 }
 
+@keyframes mega-subcat-in {
+  from {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .mega-backdrop-enter {
-  animation: mega-backdrop-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mega-backdrop-in 300ms ease-out both;
 }
 
 .mega-content-enter {
@@ -1509,10 +1520,15 @@ html:not(.dark) .storefront-shell .group:focus-visible .group-card-green-hover {
   animation: mega-img-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.mega-subcat-enter {
+  animation: mega-subcat-in 200ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mega-backdrop-enter,
   .mega-content-enter,
-  .mega-img-enter {
+  .mega-img-enter,
+  .mega-subcat-enter {
     animation: none;
   }
 }

@@ -187,7 +187,7 @@ export function StreetsPage() {
         <div className="mt-2.5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold uppercase tracking-[-0.02em] text-zinc-950 dark:text-white sm:text-4xl">
-              Streets
+              Street
             </h1>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-neutral-400 sm:text-sm">
               Reels, lookbook clips, and moments from the Classified. community.

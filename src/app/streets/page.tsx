@@ -3,7 +3,7 @@ import { StreetsPage } from "@/features/storefront/components/streets-page";
 import { StorefrontPageShell } from "@/features/storefront/components/storefront-page-shell";
 
 export const metadata: Metadata = {
-  title: "Streets",
+  title: "Street",
   description: "Explore Classified. street motion reels, community clips, and culture.",
 };
 

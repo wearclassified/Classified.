@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
 import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
+import { ShopMegaMenu } from "./shop-mega-menu";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
 
@@ -43,11 +44,15 @@ export function StorefrontHeader({
   onQuickView,
 }: StorefrontHeaderProps) {
   const [activeMegaId, setActiveMegaId] = useState<MegaNavId | null>(null);
+  const [renderedMegaId, setRenderedMegaId] = useState<MegaNavId | null>(null);
+  const [megaClosing, setMegaClosing] = useState(false);
+  const [shopSession, setShopSession] = useState(0);
   const [hoveredLink, setHoveredLink] = useState<MegaNavLink | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerContainerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -110,6 +115,7 @@ export function StorefrontHeader({
   useEffect(() => {
     return () => {
       if (megaCloseTimerRef.current) clearTimeout(megaCloseTimerRef.current);
+      if (megaUnmountTimerRef.current) clearTimeout(megaUnmountTimerRef.current);
       if (megaSwitchTimerRef.current) clearTimeout(megaSwitchTimerRef.current);
     };
   }, []);
@@ -119,26 +125,69 @@ export function StorefrontHeader({
       clearTimeout(megaCloseTimerRef.current);
       megaCloseTimerRef.current = null;
     }
+    if (megaUnmountTimerRef.current) {
+      clearTimeout(megaUnmountTimerRef.current);
+      megaUnmountTimerRef.current = null;
+    }
     if (megaSwitchTimerRef.current) {
       clearTimeout(megaSwitchTimerRef.current);
       megaSwitchTimerRef.current = null;
     }
     if (immediate) {
+      setMegaClosing(false);
+      setRenderedMegaId(id);
       setActiveMegaId((prev) => {
-        if (prev !== id) setHoveredLink(null);
+        if (prev !== id) {
+          setHoveredLink(null);
+          if (id === "shop") setShopSession((count) => count + 1);
+        }
         return id;
       });
       return;
     }
     megaSwitchTimerRef.current = setTimeout(() => {
       megaSwitchTimerRef.current = null;
+      setMegaClosing(false);
+      setRenderedMegaId(id);
       setActiveMegaId((prev) => {
         if (prev === id) return prev;
         setHoveredLink(null);
+        if (id === "shop") setShopSession((count) => count + 1);
         return id;
       });
     }, 55);
   };
+
+  const closeMegaMenu = useCallback(
+    (restoreFocus = false) => {
+      if (megaSwitchTimerRef.current) {
+        clearTimeout(megaSwitchTimerRef.current);
+        megaSwitchTimerRef.current = null;
+      }
+      if (megaCloseTimerRef.current) {
+        clearTimeout(megaCloseTimerRef.current);
+        megaCloseTimerRef.current = null;
+      }
+      if (megaUnmountTimerRef.current) {
+        clearTimeout(megaUnmountTimerRef.current);
+        megaUnmountTimerRef.current = null;
+      }
+      const prevId = activeIndicatorIdRef.current;
+      setActiveMegaId(null);
+      setMegaClosing(true);
+      setHoveredLink(null);
+      moveNavIndicator(null);
+      megaUnmountTimerRef.current = setTimeout(() => {
+        megaUnmountTimerRef.current = null;
+        setRenderedMegaId(null);
+        setMegaClosing(false);
+      }, 250);
+      if (restoreFocus && prevId) {
+        navButtonRefs.current[prevId]?.focus();
+      }
+    },
+    [moveNavIndicator],
+  );
 
   const scheduleCloseMegaMenu = () => {
     if (megaSwitchTimerRef.current) {
@@ -147,24 +196,10 @@ export function StorefrontHeader({
     }
     if (megaCloseTimerRef.current) clearTimeout(megaCloseTimerRef.current);
     megaCloseTimerRef.current = setTimeout(() => {
-      setActiveMegaId(null);
-      setHoveredLink(null);
+      megaCloseTimerRef.current = null;
+      closeMegaMenu(false);
     }, 120);
   };
-
-  const closeMegaMenu = useCallback(() => {
-    if (megaSwitchTimerRef.current) {
-      clearTimeout(megaSwitchTimerRef.current);
-      megaSwitchTimerRef.current = null;
-    }
-    if (megaCloseTimerRef.current) {
-      clearTimeout(megaCloseTimerRef.current);
-      megaCloseTimerRef.current = null;
-    }
-    setActiveMegaId(null);
-    setHoveredLink(null);
-    moveNavIndicator(null);
-  }, [moveNavIndicator]);
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
   );
@@ -218,7 +253,7 @@ export function StorefrontHeader({
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        closeMegaMenu();
+        closeMegaMenu(true);
       }
     }
     document.addEventListener("mousedown", handlePointerDown);
@@ -416,136 +451,150 @@ export function StorefrontHeader({
           </header>
 
           {/* Full-Width Blurred Backdrop when Mega Menu is Open */}
-          {activeMegaId ? (
+          {renderedMegaId ? (
             <button
               type="button"
               aria-label="Close navigation menu"
-              onClick={closeMegaMenu}
-              className="mega-backdrop-enter fixed inset-0 z-20 hidden cursor-pointer bg-black/45 backdrop-blur-sm lg:block"
+              onClick={() => closeMegaMenu(false)}
+              className={`fixed inset-0 z-20 hidden cursor-pointer transition-[opacity,backdrop-filter] ease-out motion-reduce:transition-none lg:block ${
+                activeMegaId && !megaClosing
+                  ? "bg-black/40 opacity-100 backdrop-blur-sm duration-300"
+                  : "pointer-events-none bg-black/40 opacity-0 backdrop-blur-none duration-[250ms]"
+              }`}
             />
           ) : null}
 
           {/* Centered Luxury Editorial Desktop Mega Dropdown (single instance) */}
           {(() => {
-            const activeItem = megaNavigation.find((item) => item.id === activeMegaId) ?? null;
+            const displayItem = megaNavigation.find((item) => item.id === renderedMegaId) ?? null;
+            const isMenuVisible = Boolean(activeMegaId && !megaClosing);
+            const isShopMenu = displayItem?.id === "shop";
             return (
               <div
                 id="store-mega-panel"
                 onMouseEnter={() => {
-                  if (activeMegaId) openMegaMenu(activeMegaId, true);
+                  const keepId = activeMegaId ?? renderedMegaId;
+                  if (keepId) openMegaMenu(keepId, true);
                 }}
                 onMouseLeave={scheduleCloseMegaMenu}
-                aria-hidden={!activeItem}
-                className={`store-mega-panel absolute left-1/2 top-[calc(100%+8px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-x-0 before:-top-[22px] before:h-[23px] before:content-[''] motion-reduce:transition-none lg:block ${
-                  activeItem
-                    ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-                    : "pointer-events-none -translate-y-1.5 scale-[0.99] opacity-0 !border-transparent"
+                aria-hidden={!isMenuVisible}
+                className={`store-mega-panel absolute left-1/2 top-[calc(100%+10px)] z-30 hidden w-[min(92vw,1160px)] -translate-x-1/2 rounded-2xl border shadow-2xl transition-[opacity,transform] ease-out before:absolute before:inset-x-0 before:-top-[24px] before:h-[25px] before:content-[''] motion-reduce:transition-none lg:block ${
+                  isMenuVisible
+                    ? "pointer-events-auto translate-y-0 scale-100 opacity-100 duration-300"
+                    : "pointer-events-none -translate-y-1.5 scale-[0.99] opacity-0 duration-[250ms] !border-transparent"
                 }`}
               >
-                {activeItem ? (
-                  <div key={activeItem.id} className="mega-content-enter w-full px-8 pb-6 pt-8 xl:px-10">
-                    {/* Editorial Headline & Subtitle */}
-                    <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
-                      <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
-                        {activeItem.headline}
-                      </h2>
-                      <p className="mt-1 text-xs tracking-[0.02em] !text-[#a1a1aa] dark:!text-zinc-600">
-                        {activeItem.subtitle}
-                      </p>
-                    </div>
+                {displayItem ? (
+                  isShopMenu ? (
+                    <ShopMegaMenu
+                      key={shopSession}
+                      onClose={closeMegaMenu}
+                    />
+                  ) : (
+                    <div key={displayItem.id} className="mega-content-enter w-full px-8 pb-6 pt-8 xl:px-10">
+                      {/* Editorial Headline & Subtitle */}
+                      <div className="mb-7 border-b !border-[#262626] pb-5 dark:!border-zinc-200">
+                        <h2 className="text-2xl font-bold tracking-[-0.025em] !text-white dark:!text-[#0a0a0a] xl:text-[1.75rem]">
+                          {displayItem.headline}
+                        </h2>
+                        <p className="mt-1 text-xs tracking-[0.02em] !text-[#a1a1aa] dark:!text-zinc-600">
+                          {displayItem.subtitle}
+                        </p>
+                      </div>
 
-                    {/* Three-Section Layout: 25% / 25% / 50% with consistent height */}
-                    <div className="grid min-h-[250px] grid-cols-[1fr_1fr_2fr] items-start gap-10 xl:gap-12">
-                      {activeItem.columns.map((column) => {
-                        const links = getAvailableLinks(column.links);
-                        return (
-                          <div key={column.title}>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!text-zinc-500">
-                              {column.title}
-                            </p>
-                            <ul className="mt-4 space-y-2.5">
-                              {links.map((link) => (
-                                <li key={link.label}>
-                                  <Link
-                                    href={link.href}
-                                    onClick={closeMegaMenu}
-                                    onMouseEnter={() => setHoveredLink(link)}
-                                    onFocus={() => setHoveredLink(link)}
-                                    className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
-                                  >
-                                    {link.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        );
-                      })}
+                      {/* Three-Section Layout: 25% / 25% / 50% with consistent height */}
+                      <div className="grid min-h-[250px] grid-cols-[1fr_1fr_2fr] items-start gap-10 xl:gap-12">
+                        {displayItem.columns.map((column) => {
+                          const links = getAvailableLinks(column.links);
+                          return (
+                            <div key={column.title}>
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!text-zinc-500">
+                                {column.title}
+                              </p>
+                              <ul className="mt-4 space-y-2.5">
+                                {links.map((link) => (
+                                  <li key={link.label}>
+                                    <Link
+                                      href={link.href}
+                                      onClick={() => closeMegaMenu(false)}
+                                      onMouseEnter={() => setHoveredLink(link)}
+                                      onFocus={() => setHoveredLink(link)}
+                                      className="relative inline-block py-0.5 text-[14px] font-normal tracking-[-0.01em] !text-[#e4e4e7] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:!text-[#03bf93] hover:after:scale-x-100 focus-visible:!text-[#03bf93] focus-visible:after:scale-x-100 motion-reduce:after:transition-none dark:!text-zinc-800 dark:hover:!text-[#03bf93]"
+                                    >
+                                      {link.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })}
 
-                      {/* Right Section (50%): Sharp Rectangular Editorial Visual */}
-                      {(() => {
-                        const overlayImage =
-                          hoveredLink?.previewImage &&
-                          hoveredLink.previewImage !== activeItem.featuredImage
-                            ? hoveredLink.previewImage
-                            : null;
-                        const overlayAlt = hoveredLink?.previewAlt ?? activeItem.featuredImageAlt;
-                        const displayTitle = hoveredLink?.previewTitle ?? activeItem.featuredTitle;
-                        const displayHref = hoveredLink?.href ?? activeItem.ctaHref;
+                        {/* Right Section (50%): Sharp Rectangular Editorial Visual */}
+                        {(() => {
+                          const overlayImage =
+                            hoveredLink?.previewImage &&
+                            hoveredLink.previewImage !== displayItem.featuredImage
+                              ? hoveredLink.previewImage
+                              : null;
+                          const overlayAlt = hoveredLink?.previewAlt ?? displayItem.featuredImageAlt;
+                          const displayTitle = hoveredLink?.previewTitle ?? displayItem.featuredTitle;
+                          const displayHref = hoveredLink?.href ?? displayItem.ctaHref;
 
-                        return (
-                          <div className="flex flex-col">
-                            <Link
-                              href={displayHref}
-                              onClick={closeMegaMenu}
-                              className="group block overflow-hidden rounded-xl !bg-[#141414] dark:!bg-zinc-100"
-                            >
-                              <div className="relative aspect-[16/9] w-full overflow-hidden">
-                                <img
-                                  src={activeItem.featuredImage}
-                                  alt={activeItem.featuredImageAlt}
-                                  loading="eager"
-                                  decoding="async"
-                                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
-                                />
-                                {overlayImage ? (
+                          return (
+                            <div className="flex flex-col">
+                              <Link
+                                href={displayHref}
+                                onClick={() => closeMegaMenu(false)}
+                                className="group block overflow-hidden rounded-xl !bg-[#141414] dark:!bg-zinc-100"
+                              >
+                                <div className="relative aspect-[16/9] w-full overflow-hidden">
                                   <img
-                                    key={overlayImage}
-                                    src={overlayImage}
-                                    alt={overlayAlt}
+                                    src={displayItem.featuredImage}
+                                    alt={displayItem.featuredImageAlt}
                                     loading="eager"
                                     decoding="async"
-                                    className="mega-img-enter absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
+                                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
                                   />
-                                ) : null}
-                              </div>
-                            </Link>
-                            <div className="mt-3 flex items-baseline justify-between gap-4">
-                              <span
-                                key={displayTitle}
-                                className="mega-img-enter text-sm font-semibold tracking-[-0.01em] !text-white dark:!text-[#0a0a0a]"
-                              >
-                                {displayTitle}
-                              </span>
-                              <Link
-                                href={activeItem.ctaHref}
-                                onClick={closeMegaMenu}
-                                className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
-                              >
-                                {activeItem.ctaLabel}
+                                  {overlayImage ? (
+                                    <img
+                                      key={overlayImage}
+                                      src={overlayImage}
+                                      alt={overlayAlt}
+                                      loading="eager"
+                                      decoding="async"
+                                      className="mega-img-enter absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
+                                    />
+                                  ) : null}
+                                </div>
                               </Link>
+                              <div className="mt-3 flex items-baseline justify-between gap-4">
+                                <span
+                                  key={displayTitle}
+                                  className="mega-img-enter text-sm font-semibold tracking-[-0.01em] !text-white dark:!text-[#0a0a0a]"
+                                >
+                                  {displayTitle}
+                                </span>
+                                <Link
+                                  href={displayItem.ctaHref}
+                                  onClick={() => closeMegaMenu(false)}
+                                  className="relative inline-block text-[11px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#03bf93] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
+                                >
+                                  {displayItem.ctaLabel}
+                                </Link>
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
+                          );
+                        })()}
+                      </div>
 
-                    {/* Bottom Signature */}
-                    <div className="mt-7 flex items-center justify-between border-t !border-[#262626] pt-4 text-[10px] font-medium uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!border-zinc-200 dark:!text-zinc-500">
-                      <span>CLASSIFIED. / NOT FOR EVERYONE.</span>
-                      <span className="font-mono">{activeItem.indexLabel}</span>
+                      {/* Bottom Signature */}
+                      <div className="mt-7 flex items-center justify-between border-t !border-[#262626] pt-4 text-[10px] font-medium uppercase tracking-[0.22em] !text-[#8a8a8a] dark:!border-zinc-200 dark:!text-zinc-500">
+                        <span>CLASSIFIED. / NOT FOR EVERYONE.</span>
+                        <span className="font-mono">{displayItem.indexLabel}</span>
+                      </div>
                     </div>
-                  </div>
+                  )
                 ) : null}
               </div>
             );
