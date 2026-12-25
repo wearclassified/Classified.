@@ -32,7 +32,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/tees/",
         image: "/images/subcategory-heavyweight.webp",
         imageAlt: "Classified heavyweight graphic t-shirt",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "280 GSM oversized, boxy, and acid-wash cotton tees.",
       },
       {
@@ -41,7 +41,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/tees/",
         image: "/images/subcategory-acid-wash.webp",
         imageAlt: "Classified relaxed streetwear shirt styling",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Relaxed-cut button-downs and tonal everyday overshirts.",
       },
       {
@@ -50,7 +50,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/tees/",
         image: "/images/subcategory-nsfw-graphic.webp",
         imageAlt: "Classified graphic jersey silhouette",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Sport-inspired boxy jerseys with archival graphics.",
       },
       {
@@ -59,7 +59,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/tees/",
         image: "/images/subcategory-boxy-crop.webp",
         imageAlt: "Classified sleeveless tank silhouette",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Clean ribbed and boxy sleeveless layering staples.",
       },
     ],
@@ -77,7 +77,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-oversized.webp",
         imageAlt: "Classified oversized heavyweight hoodie",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "460 GSM double-hooded French terry pullovers.",
       },
       {
@@ -86,7 +86,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-boxy-fit.webp",
         imageAlt: "Classified boxy heavyweight sweatshirt",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Structured crewneck fleece built with dropped shoulders.",
       },
       {
@@ -95,7 +95,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-fleece.webp",
         imageAlt: "Classified heavyweight knit and fleece layer",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Textured mid-weight knits for layered cold-weather fits.",
       },
     ],
@@ -121,7 +121,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/pants/",
         image: "/images/subcategory-pants-acid-wash.webp",
         imageAlt: "Classified washed wide-leg denim jeans",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Heavy washed denim cut with relaxed wide-leg volume.",
       },
       {
@@ -130,7 +130,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/pants/",
         image: "/images/subcategory-pants-baggy.webp",
         imageAlt: "Classified pleated wide-leg trousers",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Clean draped pleated trousers for elevated street fits.",
       },
       {
@@ -139,7 +139,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/pants/",
         image: "/images/subcategory-pants-sweatpants.webp",
         imageAlt: "Classified heavyweight fleece sweatpants",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Dense loopback fleece sweatpants with open-hem drape.",
       },
       {
@@ -148,7 +148,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/pants/",
         image: "/images/product-utility-cargo-pant.webp",
         imageAlt: "Classified relaxed streetwear shorts styling",
-        imageClassName: "object-[50%_40%]",
+        imageClassName: "origin-[50%_40%] object-[50%_40%] group-hover:scale-[1.045]",
         description: "Knee-length heavyweight jersey and utility cargo shorts.",
       },
     ],
@@ -158,7 +158,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "OUTERWEAR",
     image: "/images/subcategory-hoodie-zip-up.webp",
     imageAlt: "Classified structured zip-up outerwear",
-    imageClassName: "object-top",
+    imageClassName: "origin-top object-top group-hover:scale-[1.045]",
     description: "Structured two-way zips and layering silhouettes built for cold nights.",
     subcategories: [
       {
@@ -167,7 +167,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-zip-up.webp",
         imageAlt: "Classified matte black zip jacket",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Boxy work jackets and heavyweight two-way zip layers.",
       },
       {
@@ -176,7 +176,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-cropped.webp",
         imageAlt: "Classified cropped utility vest layer",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Minimal utility and puffer vests for tonal layering.",
       },
       {
@@ -185,7 +185,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-heavyweight.webp",
         imageAlt: "Classified heavyweight longline outer layer",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Structured overcoats tailored to sit over oversized hoodies.",
       },
       {
@@ -194,7 +194,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/hoodies/",
         image: "/images/subcategory-hoodie-drop-shoulder.webp",
         imageAlt: "Classified shell windbreaker silhouette",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Lightweight weather-ready shells with matte hardware.",
       },
     ],
@@ -204,7 +204,7 @@ export const directoryCategories: DirectoryCategory[] = [
     name: "COMBOS",
     image: "/images/editorial-look-2.webp",
     imageAlt: "Classified coordinated streetwear outfit combo",
-    imageClassName: "object-top",
+    imageClassName: "origin-top object-top group-hover:scale-[1.045]",
     description: "Curated head-to-toe sets engineered to pair seamlessly.",
     subcategories: [
       {
@@ -213,7 +213,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/shop/",
         image: "/images/editorial-look-2.webp",
         imageAlt: "Classified matching black co-ord set",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Tonal top-and-bottom pairings cut from matching fabrics.",
       },
       {
@@ -222,7 +222,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/shop/",
         image: "/images/product-signature-hoodie.webp",
         imageAlt: "Classified matching fleece tracksuit",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Matching heavyweight fleece hoodies and wide sweatpants.",
       },
       {
@@ -231,7 +231,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/shop/",
         image: "/images/product-core-oversized-tee.webp",
         imageAlt: "Classified complete streetwear matching set",
-        imageClassName: "object-top",
+        imageClassName: "origin-top object-top group-hover:scale-[1.045]",
         description: "Complete coordinated fits built for effortless rotation.",
       },
     ],
@@ -249,7 +249,7 @@ export const directoryCategories: DirectoryCategory[] = [
         href: "/collections/addons/",
         image: "/images/category-hoodies-lossless.webp",
         imageAlt: "Classified caps and headwear styling",
-        imageClassName: "object-[46%_22%]",
+        imageClassName: "origin-[46%_22%] object-[46%_22%] group-hover:scale-[1.045]",
         description: "Structured dad hats, knit beanies, and balaclavas.",
       },
       {
