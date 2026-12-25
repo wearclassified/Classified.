@@ -151,31 +151,45 @@ export function HeroSection() {
         <div ref={modelLayerRef} className="relative z-10 flex items-end justify-center will-change-transform">
           <div className="hero-model-enter relative flex items-end justify-center">
             {/* Light Mode Model (Black Tee & Black Bag) */}
-            <img
-              src="/images/hero-model-light.webp"
-              srcSet="/images/hero-model-light-480.webp 480w, /images/hero-model-light.webp 768w"
-              sizes="(max-width: 639px) 300px, (max-width: 1023px) 460px, 600px"
-              alt="Classified streetwear editorial model in black oversized tee and denim"
-              width={768}
-              height={1024}
-              loading="eager"
-              decoding="sync"
-              fetchPriority="high"
-              className="block h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] dark:hidden sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
-            />
+            <picture className="block dark:hidden">
+              <source
+                type="image/avif"
+                srcSet="/images/hero-model-light-340.avif 340w, /images/hero-model-light-520.avif 520w, /images/hero-model-light.avif 768w"
+                sizes="(max-width: 639px) 296px, (max-width: 1023px) 460px, 600px"
+              />
+              <img
+                src="/images/hero-model-light.webp"
+                srcSet="/images/hero-model-light-340.webp 340w, /images/hero-model-light-540.webp 540w, /images/hero-model-light.webp 768w"
+                sizes="(max-width: 639px) 296px, (max-width: 1023px) 460px, 600px"
+                alt="Classified streetwear editorial model in black oversized tee and denim"
+                width={768}
+                height={1024}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                className="block h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.14)] sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
+              />
+            </picture>
             {/* Dark Mode Model (White Tee & White Bag) */}
-            <img
-              src="/images/hero-model-dark.webp"
-              srcSet="/images/hero-model-dark-480.webp 480w, /images/hero-model-dark.webp 768w"
-              sizes="(max-width: 639px) 300px, (max-width: 1023px) 460px, 600px"
-              alt="Classified streetwear editorial model in white oversized tee and denim"
-              width={768}
-              height={1024}
-              loading="lazy"
-              decoding="async"
-              fetchPriority="low"
-              className="hidden h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] dark:block sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
-            />
+            <picture className="hidden dark:block">
+              <source
+                type="image/avif"
+                srcSet="/images/hero-model-dark-340.avif 340w, /images/hero-model-dark-520.avif 520w, /images/hero-model-dark.avif 768w"
+                sizes="(max-width: 639px) 296px, (max-width: 1023px) 460px, 600px"
+              />
+              <img
+                src="/images/hero-model-dark.webp"
+                srcSet="/images/hero-model-dark-340.webp 340w, /images/hero-model-dark-540.webp 540w, /images/hero-model-dark.webp 768w"
+                sizes="(max-width: 639px) 296px, (max-width: 1023px) 460px, 600px"
+                alt="Classified streetwear editorial model in white oversized tee and denim"
+                width={768}
+                height={1024}
+                loading="lazy"
+                decoding="async"
+                fetchPriority="low"
+                className="block h-[48svh] min-h-[300px] max-h-[820px] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)] sm:h-[62svh] md:h-[68svh] lg:h-[75svh] xl:h-[78svh]"
+              />
+            </picture>
           </div>
         </div>
       </div>

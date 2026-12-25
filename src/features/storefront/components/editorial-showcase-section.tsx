@@ -152,7 +152,8 @@ export function EditorialShowcaseSection() {
     }
 
     const syncTheme = () => {
-      stage.dataset.theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+      const nextTheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+      if (stage.dataset.theme !== nextTheme) stage.dataset.theme = nextTheme;
     };
     syncTheme();
     const themeObserver = new MutationObserver(syncTheme);
@@ -226,27 +227,75 @@ export function EditorialShowcaseSection() {
     };
 
     const setMotion = () => {
-      stage.classList.toggle("cg-paused", paused);
+      if (stage.classList.contains("cg-paused") !== paused) {
+        stage.classList.toggle("cg-paused", paused);
+      }
       if (paused) reset();
     };
 
-    const resizeType = () => {
-      const width = word.offsetWidth;
-      if (width > 0) stage.style.setProperty("--sx", String((stage.clientWidth * 0.93) / width));
-    };
+    let stageWidth = 0;
+    let wordWidth = 0;
+    let typeScaleDirty = false;
+    let fontMeasureNeeded = false;
+    let layoutDirty = true;
+    let viewportDirty = true;
+    let rootPageTop = 0;
+    let rootHeight = 0;
+    let cachedVh = 1;
+    let scrollRaf = 0;
+    let scrollLastTime = 0;
+    let scrollNeedsRead = false;
+    let scrollInitialSync = true;
+    let revealDirty = false;
+    let curFromBottom = 1;
+    let curFromTop = 1;
+    let curOffset = 0;
+    let tgtFromBottom = 1;
+    let tgtFromTop = 1;
+    let tgtOffset = 0;
 
-    const typeObserver = new ResizeObserver(resizeType);
+    let scheduleTick = () => {};
+
+    const typeObserver = new ResizeObserver((entries) => {
+      let needsTick = false;
+      for (const entry of entries) {
+        const inlineSize = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+        if (entry.target === stage) {
+          if (inlineSize !== stageWidth) {
+            stageWidth = inlineSize;
+            typeScaleDirty = true;
+            needsTick = true;
+          }
+          layoutDirty = true;
+          scrollNeedsRead = true;
+          needsTick = true;
+        } else if (entry.target === word) {
+          if (inlineSize !== wordWidth) {
+            wordWidth = inlineSize;
+            typeScaleDirty = true;
+            needsTick = true;
+          }
+        } else if (entry.target === root.parentElement) {
+          layoutDirty = true;
+          scrollNeedsRead = true;
+          needsTick = true;
+        }
+      }
+      if (needsTick) scheduleTick();
+    });
     typeObserver.observe(stage);
     typeObserver.observe(word);
+    if (root.parentElement) typeObserver.observe(root.parentElement);
 
     const onFontsLoaded = () => {
-      if (!unmounted) resizeType();
+      if (unmounted) return;
+      fontMeasureNeeded = true;
+      scheduleTick();
     };
     if (document.fonts) {
       document.fonts.ready.then(onFontsLoaded);
       document.fonts.addEventListener?.("loadingdone", onFontsLoaded);
     }
-    resizeType();
     setMotion();
 
     const frame = (timestamp: number) => {
@@ -403,26 +452,25 @@ export function EditorialShowcaseSection() {
       if (document.hidden) reset();
     };
 
-    let scrollRaf = 0;
-    let scrollLastTime = 0;
-    let curFromBottom = 1;
-    let curFromTop = 1;
-    let curOffset = 0;
-    let tgtFromBottom = 1;
-    let tgtFromTop = 1;
-    let tgtOffset = 0;
-
     const easeInOutSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
     const staggerProgress = (v: number, start: number, end: number) =>
       easeInOutSine(clamp((v - start) / Math.max(0.001, end - start), 0, 1));
 
     const readViewportVisibility = () => {
-      const r = root.getBoundingClientRect();
-      const vh = Math.max(window.innerHeight || 1, 1);
-      const center = r.top + r.height / 2;
+      const scrollY = window.scrollY || 0;
+      if (layoutDirty) {
+        const r = root.getBoundingClientRect();
+        rootPageTop = r.top + scrollY;
+        rootHeight = r.height;
+        layoutDirty = false;
+      }
+      const rTop = rootPageTop - scrollY;
+      const rBottom = rTop + rootHeight;
+      const vh = cachedVh;
+      const center = rTop + rootHeight / 2;
       return {
-        fromBottom: clamp((1.05 - r.top / vh) / 0.45, 0, 1),
-        fromTop: clamp((r.bottom / vh + 0.05) / 0.45, 0, 1),
+        fromBottom: clamp((1.05 - rTop / vh) / 0.45, 0, 1),
+        fromTop: clamp((rBottom / vh + 0.05) / 0.45, 0, 1),
         offset: clamp((center - vh / 2) / Math.max(vh * 0.65, 1), -1, 1),
       };
     };
@@ -526,51 +574,109 @@ export function EditorialShowcaseSection() {
     const tickScrollReveal = (now: number) => {
       scrollRaf = 0;
       if (unmounted) return;
+
+      // Phase 1: batch every geometry read before any style writes in this frame.
+      if (fontMeasureNeeded) {
+        fontMeasureNeeded = false;
+        const nextWord = word.offsetWidth;
+        const nextStage = stage.clientWidth;
+        if (nextWord > 0 && nextStage > 0 && (nextWord !== wordWidth || nextStage !== stageWidth)) {
+          wordWidth = nextWord;
+          stageWidth = nextStage;
+          typeScaleDirty = true;
+        }
+      }
+
+      if (viewportDirty) {
+        cachedVh = Math.max(window.innerHeight || 1, 1);
+        viewportDirty = false;
+      }
+
+      let sampledOffset: number | null = null;
+      if (scrollNeedsRead) {
+        scrollNeedsRead = false;
+        const next = readViewportVisibility();
+        tgtFromBottom = next.fromBottom;
+        tgtFromTop = next.fromTop;
+        tgtOffset = next.offset;
+        sampledOffset = next.offset;
+        revealDirty = true;
+        if (scrollInitialSync) {
+          scrollInitialSync = false;
+          curFromBottom = next.fromBottom;
+          curFromTop = next.fromTop;
+          curOffset = next.offset;
+        }
+      }
+
+      // Phase 2: apply all style writes after reads complete.
+      if (typeScaleDirty) {
+        typeScaleDirty = false;
+        if (wordWidth > 0 && stageWidth > 0) {
+          stage.style.setProperty("--sx", String((stageWidth * 0.93) / wordWidth));
+        }
+      }
+
+      if (!revealDirty) return;
+
+      if (reduce.matches) {
+        applyRevealFrame(1, 1, 0);
+        revealDirty = false;
+        scrollLastTime = 0;
+        if (sampledOffset !== null && !paused && !selected && !busy) {
+          stage.style.setProperty("--scroll", sampledOffset.toFixed(3));
+        }
+        return;
+      }
+
       const dt = scrollLastTime ? Math.min(0.05, Math.max(0.001, (now - scrollLastTime) / 1000)) : 0.016;
       scrollLastTime = now;
       const alpha = 1 - Math.exp(-12 * dt);
       curFromBottom += (tgtFromBottom - curFromBottom) * alpha;
       curFromTop += (tgtFromTop - curFromTop) * alpha;
       curOffset += (tgtOffset - curOffset) * alpha;
-      if (
+      const settled =
         Math.abs(tgtFromBottom - curFromBottom) <= 0.001 &&
         Math.abs(tgtFromTop - curFromTop) <= 0.001 &&
-        Math.abs(tgtOffset - curOffset) <= 0.001
-      ) {
+        Math.abs(tgtOffset - curOffset) <= 0.001;
+      if (settled) {
         curFromBottom = tgtFromBottom;
         curFromTop = tgtFromTop;
         curOffset = tgtOffset;
-        applyRevealFrame(curFromBottom, curFromTop, curOffset);
         scrollLastTime = 0;
-        return;
+        revealDirty = false;
       }
       applyRevealFrame(curFromBottom, curFromTop, curOffset);
-      scrollRaf = requestAnimationFrame(tickScrollReveal);
+      if (sampledOffset !== null && !paused && !selected && !busy) {
+        stage.style.setProperty("--scroll", sampledOffset.toFixed(3));
+      }
+      if (!settled) {
+        scrollRaf = requestAnimationFrame(tickScrollReveal);
+      }
+    };
+
+    scheduleTick = () => {
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(tickScrollReveal);
+      }
+    };
+
+    const scheduleScrollRead = () => {
+      scrollNeedsRead = true;
+      scheduleTick();
     };
 
     const onScroll = () => {
-      const next = readViewportVisibility();
-      tgtFromBottom = next.fromBottom;
-      tgtFromTop = next.fromTop;
-      tgtOffset = next.offset;
-      if (!scrollRaf && !reduce.matches) {
-        scrollLastTime = performance.now();
-        scrollRaf = requestAnimationFrame(tickScrollReveal);
-      } else if (reduce.matches) {
-        applyRevealFrame(1, 1, 0);
-      }
-      if (paused || selected || busy) return;
-      stage.style.setProperty("--scroll", next.offset.toFixed(3));
+      scheduleScrollRead();
     };
 
-    const initialReveal = readViewportVisibility();
-    curFromBottom = initialReveal.fromBottom;
-    tgtFromBottom = initialReveal.fromBottom;
-    curFromTop = initialReveal.fromTop;
-    tgtFromTop = initialReveal.fromTop;
-    curOffset = initialReveal.offset;
-    tgtOffset = initialReveal.offset;
-    applyRevealFrame(curFromBottom, curFromTop, curOffset);
+    const onResize = () => {
+      viewportDirty = true;
+      layoutDirty = true;
+      scheduleScrollRead();
+    };
+
+    scheduleScrollRead();
 
     stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointermove", pointer, { passive: true });
@@ -582,7 +688,7 @@ export function EditorialShowcaseSection() {
     window.addEventListener("orientationchange", onOrientationChange, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     const fillProduct = (key: ProductKey) => {
       const item = PRODUCTS[key];
@@ -779,7 +885,7 @@ export function EditorialShowcaseSection() {
       window.removeEventListener("orientationchange", onOrientationChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       stage.removeEventListener("pointerdown", onPointerDown);
       stage.removeEventListener("pointermove", pointer);
       stage.removeEventListener("pointerleave", endPointer);

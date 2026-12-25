@@ -1,15 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Cormorant_Garamond } from "next/font/google";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-
-const editorialSerif = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-  preload: false,
-});
 
 const manifestoBlackImage = "/images/manifesto-genesis-black.webp";
 const manifestoWhiteImage = "/images/manifesto-genesis-white.webp";
@@ -17,9 +9,31 @@ const manifestoWhiteImage = "/images/manifesto-genesis-white.webp";
 type AccessStatus = "idle" | "submitting" | "success" | "error";
 
 export function BrandManifesto() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [serifActive, setSerifActive] = useState(false);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<AccessStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const id = window.requestAnimationFrame(() => setSerifActive(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSerifActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,6 +55,7 @@ export function BrandManifesto() {
 
   return (
     <section
+      ref={sectionRef}
       id="manifesto"
       aria-label="The Manifesto and Private Access"
       className="store-manifesto relative w-full overflow-hidden rounded-none border-y !border-[#e4e2dc] !bg-[#f6f5f2] !text-[#0a0a0a] transition-colors duration-300 dark:!border-[#161616] dark:!bg-[#080808] dark:!text-[#f5f5f5]"
@@ -68,7 +83,7 @@ export function BrandManifesto() {
             </p>
 
             <h2
-              className={`${editorialSerif.className} mt-4 text-[clamp(2.5rem,4.6vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:mt-6`}
+              className={`${serifActive ? "font-[family-name:var(--font-editorial-serif)]" : "font-serif"} mt-4 text-[clamp(2.5rem,4.6vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.02em] !text-[#0a0a0a] dark:!text-white sm:mt-6`}
             >
               Your fit speaks
               <br />
@@ -133,8 +148,8 @@ export function BrandManifesto() {
             >
               <img
                 src={manifestoBlackImage}
-                srcSet="/images/manifesto-genesis-black-380.webp 380w, /images/manifesto-genesis-black.webp 720w"
-                sizes="(max-width: 639px) 42vw, (max-width: 1024px) 36vw, 24vw"
+                srcSet="/images/manifesto-genesis-black-280.webp 280w, /images/manifesto-genesis-black-380.webp 380w, /images/manifesto-genesis-black.webp 720w"
+                sizes="(max-width: 639px) 158px, (max-width: 1024px) 36vw, 24vw"
                 alt="Classified. Genesis black artwork"
                 loading="lazy"
                 decoding="async"
@@ -142,8 +157,8 @@ export function BrandManifesto() {
               />
               <img
                 src={manifestoWhiteImage}
-                srcSet="/images/manifesto-genesis-white-380.webp 380w, /images/manifesto-genesis-white.webp 720w"
-                sizes="(max-width: 639px) 42vw, (max-width: 1024px) 36vw, 24vw"
+                srcSet="/images/manifesto-genesis-white-280.webp 280w, /images/manifesto-genesis-white-380.webp 380w, /images/manifesto-genesis-white.webp 720w"
+                sizes="(max-width: 639px) 158px, (max-width: 1024px) 36vw, 24vw"
                 alt="Classified. Genesis white artwork"
                 loading="lazy"
                 decoding="async"
@@ -226,7 +241,7 @@ export function BrandManifesto() {
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.065)_48%,transparent_72%)] dark:bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.6)_48%,transparent_72%)]" />
 
               <span
-                className={`${editorialSerif.className} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300 dark:!text-[#0a0a0a]`}
+                className={`${serifActive ? "font-[family-name:var(--font-editorial-serif)]" : "font-serif"} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300 dark:!text-[#0a0a0a]`}
               >
                 Classified.
               </span>

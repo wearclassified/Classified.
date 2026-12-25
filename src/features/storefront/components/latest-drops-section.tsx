@@ -195,10 +195,10 @@ export function LatestDropsSection({
                       src={product.image}
                       srcSet={
                         product.image.endsWith(".webp") && !product.image.includes("?")
-                          ? `${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
+                          ? `${product.image.replace(/\.webp$/, "-300.webp")} 300w, ${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
                           : undefined
                       }
-                      sizes="(max-width: 639px) 46vw, (max-width: 1023px) 36vw, 20vw"
+                      sizes="(max-width: 639px) 170px, (max-width: 1023px) 36vw, 20vw"
                       alt={product.imageAlt}
                       loading="lazy"
                       decoding="async"

@@ -13,9 +13,9 @@ export default function HomePage() {
       <link
         rel="preload"
         as="image"
-        href="/images/hero-model-light.webp"
-        imageSrcSet="/images/hero-model-light-480.webp 480w, /images/hero-model-light.webp 768w"
-        imageSizes="(max-width: 639px) 300px, (max-width: 1023px) 460px, 600px"
+        type="image/avif"
+        imageSrcSet="/images/hero-model-light-340.avif 340w, /images/hero-model-light-520.avif 520w, /images/hero-model-light.avif 768w"
+        imageSizes="(max-width: 639px) 296px, (max-width: 1023px) 460px, 600px"
         fetchPriority="high"
       />
       <StorefrontHome />

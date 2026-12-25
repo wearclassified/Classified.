@@ -35,9 +35,13 @@ export function SectionReveal({
         for (const entry of entries) {
           if (entry.isIntersecting) {
             el.dataset.sectionReveal = "visible";
-          } else if (entry.boundingClientRect.top > window.innerHeight * 0.65) {
-            // Section exited below the viewport while scrolling up -> fade down
-            el.dataset.sectionReveal = "pending";
+          } else {
+            // Derive viewport height from rootBounds (bottom = 0.9 * vh for -10% margin) to avoid forced reflow reads.
+            const vh = entry.rootBounds ? entry.rootBounds.bottom / 0.9 : window.innerHeight;
+            if (entry.boundingClientRect.top > vh * 0.65) {
+              // Section exited below the viewport while scrolling up -> fade down
+              el.dataset.sectionReveal = "pending";
+            }
           }
         }
       },

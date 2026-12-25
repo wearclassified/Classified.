@@ -15,6 +15,7 @@ type ShowcaseCardProps = {
   title: string;
   image: string;
   imageSrcSet?: string;
+  imageAvifSrcSet?: string;
   imageAlt: string;
   imageClassName?: string;
   promoLabel?: string;
@@ -41,6 +42,7 @@ export function EditorialShowcaseCard({
   title,
   image,
   imageSrcSet,
+  imageAvifSrcSet,
   imageAlt,
   imageClassName = "object-center group-hover:scale-[1.045]",
   promoLabel,
@@ -56,7 +58,21 @@ export function EditorialShowcaseCard({
   const imgClassName = `rounded-lg object-cover transition-transform duration-500 ease-out motion-reduce:transition-none ${imageClassName}`;
   const content = (
     <>
-      {imageSrcSet ? (
+      {imageAvifSrcSet ? (
+        <picture className="absolute inset-0 block h-full w-full">
+          <source type="image/avif" srcSet={imageAvifSrcSet} sizes={sizes} />
+          <img
+            src={image}
+            srcSet={imageSrcSet}
+            sizes={sizes}
+            alt={imageAlt}
+            loading={priority ? "eager" : loading}
+            fetchPriority={priority ? "high" : "low"}
+            decoding="async"
+            className={`absolute inset-0 h-full w-full ${imgClassName}`}
+          />
+        </picture>
+      ) : imageSrcSet ? (
         <img
           src={image}
           srcSet={imageSrcSet}
@@ -188,14 +204,19 @@ export function CategorySection() {
       {storeCategories.map((category) => {
         const imageSrcSet =
           category.id === "tees"
-            ? "/images/category-tees-cutout-420.webp 420w, /images/category-tees-cutout.webp 720w"
+            ? "/images/category-tees-cutout-320.webp 320w, /images/category-tees-cutout-420.webp 420w, /images/category-tees-cutout.webp 720w"
             : category.id === "hoodies"
-              ? "/images/category-hoodies-cutout-420.webp 420w, /images/category-hoodies-cutout.webp 720w"
+              ? "/images/category-hoodies-cutout-320.webp 320w, /images/category-hoodies-cutout-420.webp 420w, /images/category-hoodies-cutout.webp 720w"
               : category.id === "pants"
-                ? "/images/category-pants-cutout-420.webp?v=2 420w, /images/category-pants-cutout.webp?v=2 720w"
+                ? "/images/category-pants-cutout-320.webp?v=2 320w, /images/category-pants-cutout-420.webp?v=2 420w, /images/category-pants-cutout.webp?v=2 720w"
                 : category.id === "addons"
                   ? "/images/category-addons-cutout-480.webp 480w, /images/category-addons-cutout.webp 720w"
                   : undefined;
+
+        const imageAvifSrcSet =
+          category.id === "addons"
+            ? "/images/category-addons-cutout-480.avif 480w, /images/category-addons-cutout.avif 720w"
+            : undefined;
 
         return (
           <EditorialShowcaseCard
@@ -204,10 +225,11 @@ export function CategorySection() {
             title={category.name}
             image={category.image}
             imageSrcSet={imageSrcSet}
+            imageAvifSrcSet={imageAvifSrcSet}
             imageAlt={category.imageAlt}
             promoLabel="Flat 50% Off"
             themeAwareBg
-            sizes="(max-width: 1023px) 46vw, 23vw"
+            sizes="(max-width: 639px) 180px, (max-width: 1023px) 46vw, 23vw"
             imageClassName={
               category.id === "tees"
                 ? "origin-[52%_36%] scale-[1.18] object-[50%_32%] group-hover:scale-[1.23]"
