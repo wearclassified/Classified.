@@ -304,7 +304,7 @@ type ShopMegaMenuProps = {
  * drawer, and persistent Genesis campaign panel on the right.
  */
 export function ShopMegaMenu({ onClose }: ShopMegaMenuProps) {
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>("upperwear");
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [hoveredSubId, setHoveredSubId] = useState<string | null>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
