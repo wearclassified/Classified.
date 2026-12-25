@@ -146,7 +146,7 @@ export function LatestDropsSection({
           id="latest-drops-heading"
           className="text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:text-2xl lg:text-[1.75rem]"
         >
-          Latest <span className="text-[#03bf93]">Drops</span>
+          Latest <span className="text-[#027559] dark:text-[#03bf93]">Drops</span>
         </h2>
 
         <div className="absolute right-0 hidden items-center gap-2 lg:flex">
@@ -269,7 +269,7 @@ export function LatestDropsSection({
                         </span>
                       ) : null}
                       {discountPercent ? (
-                        <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-1.5 py-0.5 font-mono text-[7.5px] font-semibold uppercase leading-none tracking-[0.1em] text-[#028a6a] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-2 sm:text-[9px] sm:tracking-[0.12em]">
+                        <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-1.5 py-0.5 font-mono text-[7.5px] font-semibold uppercase leading-none tracking-[0.1em] text-[#027559] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-2 sm:text-[9px] sm:tracking-[0.12em]">
                           {discountPercent}% OFF
                         </span>
                       ) : null}

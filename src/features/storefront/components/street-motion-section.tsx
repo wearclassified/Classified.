@@ -384,7 +384,7 @@ export function StreetMotionSection() {
           id="street-motion-heading"
           className="text-xl font-bold tracking-tight text-[#f5f5f5] sm:text-2xl lg:text-3xl"
         >
-          Street <span className="text-[#03bf93]">Motion</span>
+          Street <span className="text-[#027559] dark:text-[#03bf93]">Motion</span>
         </h2>
       </div>
 

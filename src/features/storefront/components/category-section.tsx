@@ -129,7 +129,7 @@ export function EditorialShowcaseCard({
         <span
           className={`pointer-events-none absolute bottom-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[8.5px] font-medium uppercase leading-none tracking-[0.18em] backdrop-blur-sm sm:bottom-3 sm:px-3 sm:py-1 sm:text-[10px] ${
             themeAwareBg
-              ? "border-black/10 bg-white/80 text-[#028a6a] dark:border-white/15 dark:bg-black/65 dark:text-[#03bf93]"
+              ? "border-black/10 bg-white/80 text-[#027559] dark:border-white/15 dark:bg-black/65 dark:text-[#03bf93]"
               : "border-white/15 bg-black/60 text-[#03bf93]"
           }`}
         >
@@ -197,7 +197,7 @@ export function CategorySection() {
           id="classified-standards-heading"
           className="mb-7 text-center text-xl font-extrabold italic tracking-[-0.02em] text-[#f5f5f5] sm:mb-8 sm:text-2xl lg:text-[1.75rem]"
         >
-          Classified. <span className="text-[#03bf93]">Standards</span>
+          Classified. <span className="text-[#027559] dark:text-[#03bf93]">Standards</span>
         </h2>
       }
     >

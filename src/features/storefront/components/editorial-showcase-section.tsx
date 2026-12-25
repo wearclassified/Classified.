@@ -236,9 +236,8 @@ export function EditorialShowcaseSection() {
     let stageWidth = 0;
     let wordWidth = 0;
     let typeScaleDirty = false;
-    let fontMeasureNeeded = false;
-    let layoutDirty = true;
-    let viewportDirty = true;
+    let hasMeasuredRoot = false;
+    let measureObserving = false;
     let rootPageTop = 0;
     let rootHeight = 0;
     let cachedVh = 1;
@@ -256,6 +255,33 @@ export function EditorialShowcaseSection() {
 
     let scheduleTick = () => {};
 
+    // Read root bounds and viewport height strictly from IntersectionObserver entries
+    // (computed after browser layout), avoiding any forced reflow inside rAF.
+    const measureObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry || unmounted) return;
+        measureObserving = false;
+        measureObserver.unobserve(root);
+        const scrollY = window.scrollY || 0;
+        rootPageTop = entry.boundingClientRect.top + scrollY;
+        rootHeight = entry.boundingClientRect.height;
+        if (entry.rootBounds && entry.rootBounds.height > 0) {
+          cachedVh = entry.rootBounds.height;
+        }
+        hasMeasuredRoot = true;
+        scrollNeedsRead = true;
+        scheduleTick();
+      },
+      { threshold: 0 },
+    );
+
+    const requestRootMeasure = () => {
+      if (measureObserving || unmounted) return;
+      measureObserving = true;
+      measureObserver.observe(root);
+    };
+
     const typeObserver = new ResizeObserver((entries) => {
       let needsTick = false;
       for (const entry of entries) {
@@ -266,9 +292,7 @@ export function EditorialShowcaseSection() {
             typeScaleDirty = true;
             needsTick = true;
           }
-          layoutDirty = true;
-          scrollNeedsRead = true;
-          needsTick = true;
+          requestRootMeasure();
         } else if (entry.target === word) {
           if (inlineSize !== wordWidth) {
             wordWidth = inlineSize;
@@ -276,9 +300,7 @@ export function EditorialShowcaseSection() {
             needsTick = true;
           }
         } else if (entry.target === root.parentElement) {
-          layoutDirty = true;
-          scrollNeedsRead = true;
-          needsTick = true;
+          requestRootMeasure();
         }
       }
       if (needsTick) scheduleTick();
@@ -287,15 +309,6 @@ export function EditorialShowcaseSection() {
     typeObserver.observe(word);
     if (root.parentElement) typeObserver.observe(root.parentElement);
 
-    const onFontsLoaded = () => {
-      if (unmounted) return;
-      fontMeasureNeeded = true;
-      scheduleTick();
-    };
-    if (document.fonts) {
-      document.fonts.ready.then(onFontsLoaded);
-      document.fonts.addEventListener?.("loadingdone", onFontsLoaded);
-    }
     setMotion();
 
     const frame = (timestamp: number) => {
@@ -458,12 +471,6 @@ export function EditorialShowcaseSection() {
 
     const readViewportVisibility = () => {
       const scrollY = window.scrollY || 0;
-      if (layoutDirty) {
-        const r = root.getBoundingClientRect();
-        rootPageTop = r.top + scrollY;
-        rootHeight = r.height;
-        layoutDirty = false;
-      }
       const rTop = rootPageTop - scrollY;
       const rBottom = rTop + rootHeight;
       const vh = cachedVh;
@@ -575,25 +582,8 @@ export function EditorialShowcaseSection() {
       scrollRaf = 0;
       if (unmounted) return;
 
-      // Phase 1: batch every geometry read before any style writes in this frame.
-      if (fontMeasureNeeded) {
-        fontMeasureNeeded = false;
-        const nextWord = word.offsetWidth;
-        const nextStage = stage.clientWidth;
-        if (nextWord > 0 && nextStage > 0 && (nextWord !== wordWidth || nextStage !== stageWidth)) {
-          wordWidth = nextWord;
-          stageWidth = nextStage;
-          typeScaleDirty = true;
-        }
-      }
-
-      if (viewportDirty) {
-        cachedVh = Math.max(window.innerHeight || 1, 1);
-        viewportDirty = false;
-      }
-
       let sampledOffset: number | null = null;
-      if (scrollNeedsRead) {
+      if (scrollNeedsRead && hasMeasuredRoot) {
         scrollNeedsRead = false;
         const next = readViewportVisibility();
         tgtFromBottom = next.fromBottom;
@@ -609,7 +599,6 @@ export function EditorialShowcaseSection() {
         }
       }
 
-      // Phase 2: apply all style writes after reads complete.
       if (typeScaleDirty) {
         typeScaleDirty = false;
         if (wordWidth > 0 && stageWidth > 0) {
@@ -671,12 +660,10 @@ export function EditorialShowcaseSection() {
     };
 
     const onResize = () => {
-      viewportDirty = true;
-      layoutDirty = true;
-      scheduleScrollRead();
+      requestRootMeasure();
     };
 
-    scheduleScrollRead();
+    requestRootMeasure();
 
     stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointermove", pointer, { passive: true });
@@ -878,7 +865,7 @@ export function EditorialShowcaseSection() {
       unmounted = true;
       themeObserver.disconnect();
       typeObserver.disconnect();
-      document.fonts?.removeEventListener?.("loadingdone", onFontsLoaded);
+      measureObserver.disconnect();
       cancelAnimationFrame(raf);
       cancelAnimationFrame(scrollRaf);
       window.removeEventListener("deviceorientation", orientation);
@@ -999,14 +986,14 @@ export function EditorialShowcaseSection() {
             </div>
             <div className="cg-detail-copy flex w-full min-w-0 flex-col items-start justify-between self-stretch font-sans text-left sm:justify-center sm:self-center">
               <div className="w-full">
-                <p className="mb-1.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#03bf93] sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-[11px] lg:tracking-[0.24em]">
+                <p className="mb-1.5 font-mono text-[8.5px] font-medium uppercase tracking-[0.2em] text-[#027559] dark:text-[#03bf93] sm:mb-2 sm:text-[10px] sm:tracking-[0.22em] lg:text-[11px] lg:tracking-[0.24em]">
                   Lookbook Spotlight
                 </p>
                 <p className="flex flex-wrap items-baseline gap-x-1.5 text-[clamp(16px,4.6vw,22px)] font-extrabold uppercase leading-[1.04] tracking-[-0.025em] text-zinc-950 dark:text-white sm:gap-x-2 sm:text-2xl lg:text-4xl lg:leading-[1.04] xl:text-[2.6rem]">
                   <span className="inline-flex items-baseline gap-x-1 whitespace-nowrap sm:gap-x-2">
                     <span>The</span>
                     <span>
-                      Classified<span className="text-[#03bf93]">.</span>
+                      Classified<span className="text-[#027559] dark:text-[#03bf93]">.</span>
                     </span>
                   </span>
                   <span className="inline-block whitespace-nowrap">Archive Edition</span>
@@ -1026,7 +1013,7 @@ export function EditorialShowcaseSection() {
                 {activeStoreProduct ? (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3.5 sm:gap-2.5 lg:mt-5 lg:gap-3">
                     {activeStoreProduct.comingSoon || typeof activeStoreProduct.price !== "number" ? (
-                      <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2.5 py-1 font-mono text-[8.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#028a6a] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-3 sm:text-[10px] lg:px-3.5 lg:py-1.5 lg:text-[11px]">
+                      <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2.5 py-1 font-mono text-[8.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#027559] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-3 sm:text-[10px] lg:px-3.5 lg:py-1.5 lg:text-[11px]">
                         Coming Soon
                       </span>
                     ) : (
@@ -1041,7 +1028,7 @@ export function EditorialShowcaseSection() {
                         ) : null}
                         {typeof activeStoreProduct.originalPrice === "number" &&
                         activeStoreProduct.originalPrice > activeStoreProduct.price ? (
-                          <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2 py-0.5 font-mono text-[8px] font-semibold uppercase leading-none tracking-[0.12em] text-[#028a6a] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:text-[9px]">
+                          <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-2 py-0.5 font-mono text-[8px] font-semibold uppercase leading-none tracking-[0.12em] text-[#027559] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:text-[9px]">
                             {Math.round(
                               ((activeStoreProduct.originalPrice - activeStoreProduct.price) /
                                 activeStoreProduct.originalPrice) *
