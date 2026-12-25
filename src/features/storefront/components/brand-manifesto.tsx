@@ -10,6 +10,8 @@ type AccessStatus = "idle" | "submitting" | "success" | "error";
 
 export function BrandManifesto() {
   const sectionRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
   const [serifActive, setSerifActive] = useState(false);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<AccessStatus>("idle");
@@ -33,6 +35,248 @@ export function BrandManifesto() {
     );
     observer.observe(el);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    if (!section || !card || !glare) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
+
+    const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+    const angleDelta = (now: number, initial: number) => ((now - initial + 540) % 360) - 180;
+
+    let raf = 0;
+    let lastTime = 0;
+    let curX = 0;
+    let curY = 0;
+    let curScale = 1;
+    let tgtX = 0;
+    let tgtY = 0;
+    let tgtScale = 1;
+    let rect: DOMRect | null = null;
+    let tiltActive = false;
+    let neutral: { beta: number; gamma: number; angle: number } | null = null;
+    let sectionInView = false;
+    let orientationAttached = false;
+    let permissionRequested = false;
+    let touchStart: { x: number; y: number } | null = null;
+    let unmounted = false;
+
+    const applyTransform = () => {
+      const rotY = curX * 10;
+      const rotX = -curY * 8;
+      card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(${curScale.toFixed(4)}, ${curScale.toFixed(4)}, 1)`;
+      const gx = 50 + curX * 38;
+      const gy = 50 + curY * 38;
+      const distance = Math.min(1, Math.hypot(curX, curY));
+      const hoverBoost = curScale > 1.005 ? Math.max(0.55, distance) : distance * 0.9;
+      glare.style.opacity = hoverBoost.toFixed(3);
+      glare.style.setProperty("--glare-x", `${gx.toFixed(1)}%`);
+      glare.style.setProperty("--glare-y", `${gy.toFixed(1)}%`);
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (unmounted || document.hidden) {
+        lastTime = 0;
+        return;
+      }
+      const dt = lastTime ? clamp((now - lastTime) / 1000, 0.008, 0.05) : 0.016;
+      lastTime = now;
+      const alpha = 1 - Math.exp(-10 * dt);
+      curX += (tgtX - curX) * alpha;
+      curY += (tgtY - curY) * alpha;
+      curScale += (tgtScale - curScale) * alpha;
+      const settled =
+        Math.abs(tgtX - curX) < 0.001 &&
+        Math.abs(tgtY - curY) < 0.001 &&
+        Math.abs(tgtScale - curScale) < 0.001;
+      if (settled) {
+        curX = tgtX;
+        curY = tgtY;
+        curScale = tgtScale;
+        lastTime = 0;
+      }
+      applyTransform();
+      if (!settled) raf = requestAnimationFrame(tick);
+    };
+
+    const steer = (x: number, y: number, hoverScale = 1) => {
+      tgtX = clamp(x, -1, 1);
+      tgtY = clamp(y, -1, 1);
+      tgtScale = hoverScale;
+      if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
+    };
+
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") rect = card.getBoundingClientRect();
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      rect = card.getBoundingClientRect();
+      if (e.pointerType === "touch" || e.pointerType === "pen") {
+        touchStart = { x: e.clientX, y: e.clientY };
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (tiltActive && e.pointerType !== "mouse") return;
+      if (!rect) rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      if ((e.pointerType === "touch" || e.pointerType === "pen") && touchStart) {
+        const dx = (e.clientX - touchStart.x) / Math.max(40, rect.width * 0.42);
+        const dy = (e.clientY - touchStart.y) / Math.max(40, rect.height * 0.48);
+        steer(dx, dy, 1.02);
+        return;
+      }
+      if (e.pointerType === "touch") return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      steer(nx, ny, 1.025);
+    };
+
+    const onPointerLeave = () => {
+      rect = null;
+      touchStart = null;
+      if (!tiltActive) steer(0, 0, 1);
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") onPointerLeave();
+    };
+
+    const onOrientation = (e: DeviceOrientationEvent) => {
+      if (!sectionInView || document.hidden) {
+        neutral = null;
+        return;
+      }
+      if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return;
+      const screenAngle =
+        Number(
+          window.screen?.orientation?.angle ??
+            (window as Window & { orientation?: number }).orientation ??
+            0,
+        ) || 0;
+      const beta = e.beta as number;
+      const gamma = e.gamma as number;
+      if (!neutral || neutral.angle !== screenAngle) {
+        neutral = { beta, gamma, angle: screenAngle };
+        return;
+      }
+      const pitch = angleDelta(beta, neutral.beta);
+      const roll = angleDelta(gamma, neutral.gamma);
+      const rad = (screenAngle * Math.PI) / 180;
+      const x = roll * Math.cos(rad) + pitch * Math.sin(rad);
+      const y = pitch * Math.cos(rad) - roll * Math.sin(rad);
+      if (!tiltActive && Math.abs(x) < 0.8 && Math.abs(y) < 0.8) return;
+      tiltActive = true;
+      steer(x / 18, y / 18, 1.01);
+    };
+
+    const attachOrientation = () => {
+      if (orientationAttached || unmounted) return;
+      orientationAttached = true;
+      window.addEventListener("deviceorientation", onOrientation, { passive: true });
+    };
+
+    if (typeof window.DeviceOrientationEvent !== "undefined") {
+      const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+        requestPermission?: () => Promise<"granted" | "denied">;
+      };
+      if (typeof api.requestPermission !== "function") {
+        attachOrientation();
+      }
+    }
+
+    const requestGyroPermission = async () => {
+      if (orientationAttached || permissionRequested || unmounted) return;
+      if (typeof window.DeviceOrientationEvent === "undefined") return;
+      const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+        requestPermission?: () => Promise<"granted" | "denied">;
+      };
+      if (typeof api.requestPermission !== "function") {
+        attachOrientation();
+        return;
+      }
+      permissionRequested = true;
+      try {
+        const result = await api.requestPermission();
+        if (result === "granted" && !unmounted) attachOrientation();
+      } catch {
+        // Touch-drag fallback remains active
+      }
+    };
+
+    const onGyroGesture = () => {
+      void requestGyroPermission();
+    };
+
+    const onOrientationChange = () => {
+      neutral = null;
+      steer(0, 0, 1);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastTime = 0;
+        neutral = null;
+      }
+    };
+
+    const viewObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              sectionInView = entries.some((entry) => entry.isIntersecting);
+              if (!sectionInView) {
+                neutral = null;
+                if (tiltActive) steer(0, 0, 1);
+              }
+            },
+            { threshold: 0.05 },
+          )
+        : null;
+    if (viewObserver) {
+      viewObserver.observe(section);
+    } else {
+      sectionInView = true;
+    }
+
+    card.addEventListener("pointerenter", onPointerEnter, { passive: true });
+    card.addEventListener("pointerdown", onPointerDown, { passive: true });
+    card.addEventListener("pointermove", onPointerMove, { passive: true });
+    card.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    card.addEventListener("pointercancel", onPointerLeave, { passive: true });
+    card.addEventListener("pointerup", onPointerUp, { passive: true });
+    section.addEventListener("touchend", onGyroGesture, { passive: true });
+    section.addEventListener("click", onGyroGesture, { passive: true });
+    window.addEventListener("orientationchange", onOrientationChange, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      unmounted = true;
+      cancelAnimationFrame(raf);
+      viewObserver?.disconnect();
+      window.removeEventListener("deviceorientation", onOrientation);
+      window.removeEventListener("orientationchange", onOrientationChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      card.removeEventListener("pointerenter", onPointerEnter);
+      card.removeEventListener("pointerdown", onPointerDown);
+      card.removeEventListener("pointermove", onPointerMove);
+      card.removeEventListener("pointerleave", onPointerLeave);
+      card.removeEventListener("pointercancel", onPointerLeave);
+      card.removeEventListener("pointerup", onPointerUp);
+      section.removeEventListener("touchend", onGyroGesture);
+      section.removeEventListener("click", onGyroGesture);
+      card.style.transform = "";
+      glare.style.opacity = "0";
+    };
   }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -217,40 +461,76 @@ export function BrandManifesto() {
 
             {/* Matte-Brushed Metallic Membership Card Artifact (0px radius) */}
             <div
+              ref={cardRef}
               aria-hidden="true"
-              className="relative mt-6 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#242424] bg-[linear-gradient(135deg,#161616_0%,#0b0b0b_52%,#191919_100%)] p-7 dark:!border-zinc-200 dark:bg-[linear-gradient(135deg,#ffffff_0%,#f4f4f5_52%,#ffffff_100%)] sm:p-8"
+              className="relative mt-6 flex aspect-[1.68/1] w-full flex-col justify-between overflow-hidden rounded-none border !border-[#153a30] bg-[linear-gradient(135deg,#0d1613_0%,#060908_48%,#0a231c_100%)] p-7 shadow-[0_18px_40px_rgba(3,40,30,0.24)] will-change-transform touch-pan-y dark:!border-[#c4e6db] dark:bg-[linear-gradient(135deg,#f8fcfa_0%,#ffffff_48%,#dff3ec_100%)] dark:shadow-[0_18px_40px_rgba(3,191,147,0.14)] sm:p-8"
             >
               {/* Faint hairline geometric grid */}
               <div
-                className="pointer-events-none absolute inset-0 opacity-60 dark:hidden"
+                className="pointer-events-none absolute inset-0 opacity-65 dark:hidden"
                 style={{
                   backgroundImage:
-                    "linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)",
+                    "linear-gradient(to right, rgba(3,191,147,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(3,191,147,0.065) 1px, transparent 1px)",
                   backgroundSize: "28px 28px",
                 }}
               />
               <div
-                className="pointer-events-none hidden absolute inset-0 opacity-70 dark:block"
+                className="pointer-events-none hidden absolute inset-0 opacity-75 dark:block"
                 style={{
                   backgroundImage:
-                    "linear-gradient(to right, rgba(0,0,0,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.045) 1px, transparent 1px)",
+                    "linear-gradient(to right, rgba(2,117,89,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(2,117,89,0.08) 1px, transparent 1px)",
                   backgroundSize: "28px 28px",
                 }}
               />
-              {/* Subtle metallic sheen */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.065)_48%,transparent_72%)] dark:bg-[linear-gradient(115deg,transparent_24%,rgba(255,255,255,0.6)_48%,transparent_72%)]" />
-
-              <span
-                className={`${serifActive ? "font-[family-name:var(--font-editorial-serif)]" : "font-serif"} relative z-10 text-2xl font-semibold tracking-[-0.02em] !text-neutral-300 dark:!text-[#0a0a0a]`}
+              {/* Subtle emerald metallic sheen */}
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_22%,rgba(3,191,147,0.1)_46%,rgba(255,255,255,0.05)_54%,transparent_74%)] dark:bg-[linear-gradient(115deg,transparent_22%,rgba(3,191,147,0.16)_46%,rgba(255,255,255,0.58)_54%,transparent_74%)]" />
+              {/* Dynamic pointer/gyroscope greenish light glare */}
+              <div
+                ref={glareRef}
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
               >
-                Classified.
-              </span>
+                <div
+                  className="absolute inset-0 dark:hidden"
+                  style={{
+                    background:
+                      "radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(167,255,234,0.28) 0%, rgba(3,191,147,0.24) 24%, rgba(3,191,147,0.06) 46%, transparent 68%)",
+                  }}
+                />
+                <div
+                  className="hidden absolute inset-0 dark:block"
+                  style={{
+                    background:
+                      "radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(3,191,147,0.34) 0%, rgba(2,140,108,0.18) 28%, rgba(3,191,147,0.05) 50%, transparent 70%)",
+                  }}
+                />
+              </div>
 
-              <div className="relative z-10 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] !text-neutral-500 dark:!text-zinc-500">
-                  KEY NO. 001 / 200
+              <div className="relative z-10 flex flex-col items-start">
+                <span
+                  className={`${serifActive ? "font-[family-name:var(--font-editorial-serif)]" : "font-serif"} text-3xl font-semibold leading-none tracking-[-0.02em] !text-white dark:!text-[#0a0a0a] sm:text-4xl`}
+                >
+                  Classified.
                 </span>
-                <span className="h-1.5 w-1.5 rounded-none bg-[#14B8A6]/80" />
+                <span className="mt-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.24em] !text-neutral-200 dark:!text-zinc-700 sm:text-[10px]">
+                  ACCESS CARD
+                </span>
+              </div>
+
+              <div className="relative z-10 flex items-end justify-between gap-2">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[8.5px] font-medium uppercase tracking-[0.18em] !text-white dark:!text-zinc-900 sm:text-[10px] sm:tracking-[0.24em]">
+                    PRIVATE ACCESS
+                  </span>
+                  <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] !text-neutral-300 dark:!text-zinc-700 sm:text-[10px] sm:tracking-[0.22em]">
+                    KEY NO. 001 / 200
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+                  <span className="whitespace-nowrap font-mono text-[8px] font-medium uppercase tracking-[0.12em] !text-neutral-100 dark:!text-zinc-800 sm:text-[9.5px] sm:tracking-[0.2em]">
+                    NOT FOR EVERYONE.
+                  </span>
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-none bg-[#14B8A6]" />
+                </div>
               </div>
             </div>
           </div>
@@ -261,7 +541,7 @@ export function BrandManifesto() {
               <label htmlFor="membership-email" className="sr-only">
                 Enter your email address
               </label>
-              <div className="flex items-baseline justify-between gap-3 rounded-none border-b !border-[#c7c4bc] pb-2.5 transition-colors focus-within:!border-[#0a0a0a] dark:!border-neutral-700 dark:focus-within:!border-white">
+              <div className="flex items-baseline justify-between gap-3 rounded-none border-b !border-[#06392f] pb-2.5 transition-colors focus-within:!border-[#06392f] dark:!border-[#0b6b57] dark:focus-within:!border-[#03bf93]">
                 <input
                   id="membership-email"
                   name="email"
