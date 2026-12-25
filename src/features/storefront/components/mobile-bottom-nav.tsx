@@ -43,7 +43,7 @@ export function MobileBottomNav({
     >
       <Link
         href="/"
-        prefetch
+        prefetch={false}
         aria-current={pathname === "/" ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/")}
         className="store-bottom-nav-item w-full"
@@ -57,7 +57,7 @@ export function MobileBottomNav({
       </Link>
       <Link
         href="/categories/"
-        prefetch
+        prefetch={false}
         aria-current={isCategoryActive ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/categories/")}
         className="store-bottom-nav-item w-full"
@@ -71,7 +71,7 @@ export function MobileBottomNav({
       </Link>
       <Link
         href="/streets/"
-        prefetch
+        prefetch={false}
         aria-current={isStreetsActive ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/streets/")}
         className="store-bottom-nav-item w-full"
@@ -102,7 +102,7 @@ export function MobileBottomNav({
       ) : (
         <Link
           href="/shop/"
-          prefetch
+          prefetch={false}
           aria-label={`Shopping bag, ${cartCount} items`}
           className="store-bottom-nav-item relative w-full"
         >
@@ -117,7 +117,7 @@ export function MobileBottomNav({
       )}
       <Link
         href="/login/"
-        prefetch
+        prefetch={false}
         aria-current={isProfileActive ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/login/")}
         className="store-bottom-nav-item w-full"

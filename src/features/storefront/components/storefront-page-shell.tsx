@@ -104,7 +104,7 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
           }}
         />
         <main className="min-h-[65vh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-14 lg:pb-0 lg:pt-[72px]">
-          <SectionReveal>{children}</SectionReveal>
+          {children}
         </main>
         <div className="hidden lg:block">
           <SectionReveal delayMs={40}>
