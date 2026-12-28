@@ -88,7 +88,22 @@ export function useStorefrontCart() {
     });
   }, []);
 
+  const removeItem = useCallback((productId: string, size: string) => {
+    setCartLines((current) => {
+      const next = current.filter(
+        (line) => !(line.product.id === productId && line.size === size),
+      );
+      writeStoredCart(next);
+      return next;
+    });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    writeStoredCart([]);
+    setCartLines([]);
+  }, []);
+
   const cartCount = cartLines.reduce((count, line) => count + line.quantity, 0);
 
-  return { cartLines, cartCount, addItem, changeQuantity };
+  return { cartLines, cartCount, addItem, changeQuantity, removeItem, clearCart };
 }

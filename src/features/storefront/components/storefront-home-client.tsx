@@ -38,7 +38,7 @@ export function StorefrontHomeClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(null);
-  const { cartLines, cartCount, addItem, changeQuantity } = useStorefrontCart();
+  const { cartLines, cartCount, addItem, changeQuantity, removeItem, clearCart } = useStorefrontCart();
   const [announcement, setAnnouncement] = useState("");
 
   const searchResults = useMemo(() => filterHomeProducts(searchQuery), [searchQuery]);
@@ -120,6 +120,8 @@ export function StorefrontHomeClient({
           lines={cartLines}
           onClose={() => setCartOpen(false)}
           onQuantityChange={changeCartQuantity}
+          onRemoveItem={removeItem}
+          onClearCart={clearCart}
         />
       ) : null}
       {quickViewProduct ? (

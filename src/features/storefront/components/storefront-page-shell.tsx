@@ -44,7 +44,7 @@ export function StorefrontPageShell({
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(null);
-  const { cartLines, cartCount, addItem, changeQuantity } = useStorefrontCart();
+  const { cartLines, cartCount, addItem, changeQuantity, removeItem, clearCart } = useStorefrontCart();
   const [announcement, setAnnouncement] = useState("");
 
   const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
@@ -121,6 +121,8 @@ export function StorefrontPageShell({
             lines={cartLines}
             onClose={() => setCartOpen(false)}
             onQuantityChange={changeCartQuantity}
+            onRemoveItem={removeItem}
+            onClearCart={clearCart}
           />
         ) : null}
         {quickViewProduct ? (

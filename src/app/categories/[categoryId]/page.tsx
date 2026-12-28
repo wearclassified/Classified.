@@ -36,7 +36,7 @@ export default async function CategorySubcategoriesRoute({
   if (!category) notFound();
 
   return (
-    <StorefrontPageShell>
+    <StorefrontPageShell hideFooter>
       <CategorySubcategoriesPage category={category} />
     </StorefrontPageShell>
   );
