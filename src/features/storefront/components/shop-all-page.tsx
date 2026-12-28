@@ -126,6 +126,16 @@ function toggleInList<T>(list: T[], value: T): T[] {
 
 const QUICK_SIZES = ["S", "M", "L", "XL"] as const;
 
+const RESPONSIVE_SRCSET_IMAGES = new Set([
+  "/images/product-classified-beanie.webp",
+  "/images/product-core-oversized-tee.webp",
+  "/images/product-signature-hoodie.webp",
+  "/images/product-utility-cargo-pant.webp",
+  "/images/subcategory-acid-wash.webp",
+  "/images/subcategory-heavyweight.webp",
+  "/images/subcategory-hoodie-zip-up.webp",
+]);
+
 function ShopProductCard({
   product,
   saved,
@@ -150,7 +160,7 @@ function ShopProductCard({
             <img
               src={product.image}
               srcSet={
-                product.image.endsWith(".webp") && !product.image.includes("?")
+                RESPONSIVE_SRCSET_IMAGES.has(product.image)
                   ? `${product.image.replace(/\.webp$/, "-300.webp")} 300w, ${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
                   : undefined
               }
