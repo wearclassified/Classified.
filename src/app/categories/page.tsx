@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CategoriesRoute() {
   return (
-    <StorefrontPageShell>
+    <StorefrontPageShell hideFooter>
       <CategoriesPage />
     </StorefrontPageShell>
   );

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { StoreIcon, type StoreIconName } from "./store-icon";
+import { StoreIcon } from "./store-icon";
 
 export function EditorialPage({ slug }: { slug: string }) {
   switch (slug) {

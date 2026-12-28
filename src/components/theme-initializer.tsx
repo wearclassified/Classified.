@@ -14,7 +14,7 @@ export default function ThemeInitializer() {
       } else {
         root.classList.remove("dark");
       }
-    } catch (error) {
+    } catch {
       // ignore if localStorage is not available
     }
   }, []);

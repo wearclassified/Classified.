@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState, type ReactNode } from "react";
 import { filterHomeProducts, homeProducts, type StoreProduct } from "../data/home-catalog";
 import { useStorefrontCart } from "../hooks/use-storefront-cart";
+import { useStorefrontWishlist } from "../hooks/use-storefront-wishlist";
 import { LatestDropsSection } from "./latest-drops-section";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { SectionReveal } from "./section-reveal";
@@ -32,7 +33,7 @@ export function StorefrontHomeClient({
   belowDrops,
   footer,
 }: StorefrontHomeClientProps) {
-  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
+  const { wishlist, toggleWishlist: toggleStoredWishlist } = useStorefrontWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -56,14 +57,8 @@ export function StorefrontHomeClient({
   }
 
   function toggleWishlist(productId: string) {
-    const isSaved = wishlist.has(productId);
-    setWishlist((current) => {
-      const next = new Set(current);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
-    });
-    setAnnouncement(isSaved ? "Removed from saved pieces." : "Added to saved pieces.");
+    const added = toggleStoredWishlist(productId);
+    setAnnouncement(added ? "Added to saved pieces." : "Removed from saved pieces.");
   }
 
   function addToCart(product: StoreProduct, size: string) {

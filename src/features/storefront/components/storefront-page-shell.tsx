@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -32,7 +33,13 @@ export function useStorefrontActions() {
   return actions;
 }
 
-export function StorefrontPageShell({ children }: { children: ReactNode }) {
+export function StorefrontPageShell({
+  children,
+  hideFooter = false,
+}: {
+  children: ReactNode;
+  hideFooter?: boolean;
+}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -42,23 +49,26 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
 
   const searchResults = useMemo(() => filterStoreProducts(searchQuery), [searchQuery]);
 
-  function addToCart(product: StoreProduct, size: string) {
-    if (product.comingSoon) {
-      setAnnouncement(`${product.name} is coming soon and is not orderable.`);
-      return;
-    }
+  const addToCart = useCallback(
+    (product: StoreProduct, size: string) => {
+      if (product.comingSoon) {
+        setAnnouncement(`${product.name} is coming soon and is not orderable.`);
+        return;
+      }
 
-    addItem(product, size);
-    setAnnouncement(`${product.name}, size ${size}, added to your preview bag.`);
-    setQuickViewProduct(null);
-    setCartOpen(true);
-  }
+      addItem(product, size);
+      setAnnouncement(`${product.name}, size ${size}, added to your preview bag.`);
+      setQuickViewProduct(null);
+      setCartOpen(true);
+    },
+    [addItem],
+  );
 
   function changeCartQuantity(productId: string, size: string, change: number) {
     changeQuantity(productId, size, change);
   }
 
-  const actions = { addToCart };
+  const actions = useMemo(() => ({ addToCart }), [addToCart]);
 
   return (
     <StorefrontActionsContext.Provider value={actions}>
@@ -87,11 +97,13 @@ export function StorefrontPageShell({ children }: { children: ReactNode }) {
         <main className="min-h-[65vh] pb-[calc(88px+env(safe-area-inset-bottom))] pt-14 lg:pb-0 lg:pt-[72px]">
           {children}
         </main>
-        <div className="hidden lg:block">
-          <SectionReveal delayMs={40}>
-            <StorefrontFooter hasMobileBottomNav={false} />
-          </SectionReveal>
-        </div>
+        {!hideFooter ? (
+          <div className="hidden lg:block">
+            <SectionReveal delayMs={40}>
+              <StorefrontFooter hasMobileBottomNav={false} />
+            </SectionReveal>
+          </div>
+        ) : null}
         <MobileBottomNav
           cartCount={cartCount}
           cartOpen={cartOpen}

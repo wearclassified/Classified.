@@ -209,24 +209,6 @@ function DobSelect({
   );
 }
 
-type FieldTooltip = {
-  id: string;
-  message: string;
-};
-
-const signupNameExamples = [
-  "Rafiq Hossain",
-  "Tahmina Akter",
-  "Arman Mia",
-  "Mithila Sultana",
-  "Sabbir Ahmed",
-  "Nusrat Jahan",
-  "Jahangir Alam",
-  "Shathi Rahman",
-  "Faisal Karim",
-  "Lina Akhtar",
-];
-
 const fieldTooltips: Record<string, string> = {
   "signup-name": "Write your full name here.",
   "signup-email": "We'll not send you any unwanted emails",
@@ -250,15 +232,11 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
   const [disabledTooltipVisible, setDisabledTooltipVisible] = useState(false);
   const [disabledTooltipPos, setDisabledTooltipPos] = useState({ top: 0, left: 0 });
   const [disabledTooltipArrowLeft, setDisabledTooltipArrowLeft] = useState(16);
-  const [tooltipNameIndex, setTooltipNameIndex] = useState(0);
-  const [tooltipNameHidden, setTooltipNameHidden] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const disabledTooltipRef = useRef<HTMLDivElement>(null);
   const activeFieldRef = useRef<
     HTMLInputElement | HTMLSelectElement | HTMLButtonElement | null
   >(null);
-  const tooltipNameIntervalRef = useRef<number | null>(null);
-  const tooltipNameFadeTimeoutRef = useRef<number | null>(null);
 
   const getCaretLeft = (input: HTMLInputElement) => {
     const style = window.getComputedStyle(input);
@@ -334,34 +312,6 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
       updateDisabledTooltipPosition(event);
     }
   };
-
-  useEffect(() => {
-    if (activeFieldId !== "signup-name") return;
-
-    setTooltipNameHidden(false);
-    tooltipNameIntervalRef.current && window.clearInterval(tooltipNameIntervalRef.current);
-    tooltipNameFadeTimeoutRef.current && window.clearTimeout(tooltipNameFadeTimeoutRef.current);
-
-    tooltipNameIntervalRef.current = window.setInterval(() => {
-      setTooltipNameHidden(true);
-      tooltipNameFadeTimeoutRef.current = window.setTimeout(() => {
-        setTooltipNameIndex((currentIndex) => {
-          let nextIndex = Math.floor(Math.random() * signupNameExamples.length);
-          while (signupNameExamples.length > 1 && nextIndex === currentIndex) {
-            nextIndex = Math.floor(Math.random() * signupNameExamples.length);
-          }
-          return nextIndex;
-        });
-        setTooltipNameHidden(false);
-      }, 300);
-    }, 2800);
-
-    return () => {
-      tooltipNameIntervalRef.current && window.clearInterval(tooltipNameIntervalRef.current);
-      tooltipNameFadeTimeoutRef.current && window.clearTimeout(tooltipNameFadeTimeoutRef.current);
-    };
-  }, [activeFieldId]);
-
 
   const handleFieldFocus = (
     fieldId: string,
@@ -450,11 +400,9 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
   const [verificationCode, setVerificationCode] = useState("");
   const [resendTimer, setResendTimer] = useState(60);
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
-  const [isPhoneVerifying, setIsPhoneVerifying] = useState(false);
-  const [isPhoneNumberTaken, setIsPhoneNumberTaken] = useState(false);
   const usedPhoneNumbers = ["1555123456", "1712345678", "1888123456"];
-  const [signupStep1Attempted, setSignupStep1Attempted] = useState(false);
-  const [signupStep2Attempted, setSignupStep2Attempted] = useState(false);
+  const isPhoneVerifying = signupPhone.length > 0 && signupPhone.length < 10;
+  const isPhoneNumberTaken = signupPhone.length === 10 && usedPhoneNumbers.includes(signupPhone);
   const createModalPanelRef = useRef<HTMLDivElement>(null);
   const createAccountTriggerRef = useRef<HTMLAnchorElement>(null);
 
@@ -507,10 +455,6 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
     signupPhone.length >= 5 && !isSignupPhoneValid
       ? "Enter 10 digits for Bangladesh phone number."
       : undefined;
-  const signupPhoneInUseError =
-    isSignupPhoneValid && isPhoneNumberTaken
-      ? "This number is already associated with an account."
-      : undefined;
 
   const isUsernameValid = signupUsername.trim().length >= 3;
   const isPasswordValid = signupPassword.length >= 6;
@@ -547,13 +491,10 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
 
   const handleSignupSubmit = () => {
     if (signupStep === 1) {
-      setSignupStep1Attempted(true);
       if (!canContinueSignupStep1) return;
       setSignupStep(2);
-      setSignupStep2Attempted(false);
       return;
     }
-    setSignupStep2Attempted(true);
     if (!canContinueSignupStep2) return;
     setCreateModalOpen(false);
   };
@@ -567,20 +508,6 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
     setVerificationPopupOpen(true);
     setResendTimer(60);
   };
-
-  useEffect(() => {
-    if (signupPhone.length === 10) {
-      // Stop verification animation when 10th digit is entered
-      setIsPhoneVerifying(false);
-      setIsPhoneNumberTaken(usedPhoneNumbers.includes(signupPhone));
-    } else if (signupPhone.length > 0 && signupPhone.length < 10) {
-      // Keep verifying animation active while user is typing digits 1-9
-      setIsPhoneVerifying(true);
-    } else if (signupPhone.length === 0) {
-      // Stop verification when field is cleared
-      setIsPhoneVerifying(false);
-    }
-  }, [signupPhone]);
 
   useEffect(() => {
     if (!createModalOpen) return;
@@ -948,10 +875,8 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
                                 }
                                 // Only allow up to 10 digits
                                 digits = digits.slice(0, 10);
-                                const wasEmpty = signupPhone.length === 0;
                                 setSignupPhone(digits);
                                 if (isPhoneVerified) setIsPhoneVerified(false);
-                                // Animation will start automatically via useEffect when first digit is entered
                               }}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" && isSignupPhoneValid && !isPhoneNumberTaken) {
@@ -1166,7 +1091,7 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
                     Verify Phone Number
                   </h3>
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    We've sent a 4-digit verification code to +880{signupPhone}
+                    We&apos;ve sent a 4-digit verification code to +880{signupPhone}
                   </p>
                   <div className="mt-4">
                     <input

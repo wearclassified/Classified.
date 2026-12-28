@@ -30,12 +30,41 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const SITE_URL = "https://wearclassified.com";
+const SITE_DESCRIPTION =
+  "Elevated streetwear essentials, heavyweight silhouettes, and independent design from Dhaka. Not for everyone.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Classified.",
     template: "%s | Classified.",
   },
-  description: "Classified. — find, list, and connect with confidence.",
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Classified.",
+    title: "Classified. — Not for everyone",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    images: [
+      {
+        url: "/images/og-classified.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Classified. heavyweight streetwear campaign",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Classified. — Not for everyone",
+    description: SITE_DESCRIPTION,
+    images: ["/images/og-classified.jpg"],
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -44,6 +73,16 @@ export const metadata: Metadata = {
     shortcut: "/icon.svg",
     apple: "/apple-icon.png",
   },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Classified.",
+  url: SITE_URL,
+  logo: `${SITE_URL}/apple-icon.png`,
+  description: SITE_DESCRIPTION,
+  sameAs: ["https://www.instagram.com/wearclassified"],
 };
 
 export default function RootLayout({
@@ -62,6 +101,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html:
               "try{var t=Number(localStorage.getItem('classified_top_bar_hidden_until'));if(t>Date.now())document.documentElement.dataset.topBar='hidden';}catch(e){}",
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
           }}
         />
       </head>

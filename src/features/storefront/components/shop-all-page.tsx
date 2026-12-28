@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import {
   getDiscountPercent,
@@ -10,6 +10,7 @@ import {
   type StoreProduct,
 } from "../data/catalog";
 import { directoryCategories } from "../data/category-directory";
+import { useStorefrontWishlist } from "../hooks/use-storefront-wishlist";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
 
@@ -17,38 +18,6 @@ const MAX_PRICE_CAP = 5500;
 const MIN_PRICE_FLOOR = 0;
 
 const GSM_OPTIONS = [280, 320, 460, 480] as const;
-
-type ProductDirectoryMeta = {
-  categories: string[];
-  subcategories: string[];
-};
-
-const PRODUCT_DIRECTORY_MAP: Record<string, ProductDirectoryMeta> = {
-  "core-oversized-tee": {
-    categories: ["upperwear"],
-    subcategories: ["t-shirts"],
-  },
-  "acid-wash-oversized-tee": {
-    categories: ["upperwear"],
-    subcategories: ["t-shirts"],
-  },
-  "signature-hoodie": {
-    categories: ["warmwear"],
-    subcategories: ["hoodies"],
-  },
-  "heavyweight-zip-hoodie": {
-    categories: ["warmwear", "outerwear"],
-    subcategories: ["hoodies", "jackets"],
-  },
-  "utility-cargo-pant": {
-    categories: ["bottomwear"],
-    subcategories: ["cargo-pants"],
-  },
-  "classified-beanie": {
-    categories: ["add-ons"],
-    subcategories: ["headwear", "keychains"],
-  },
-};
 
 const LEGACY_CATEGORY_MAP: Record<string, string> = {
   tees: "upperwear",
@@ -107,21 +76,21 @@ function FilterSection({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-zinc-200 py-4 dark:border-zinc-800/90">
+    <div className="border-b border-zinc-200 py-5 dark:border-[#1f1f1f]">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full cursor-pointer items-center justify-between text-left text-[11.5px] font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+        className="flex w-full cursor-pointer items-center justify-between text-left font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-zinc-950 transition-colors hover:text-[#027559] dark:text-white dark:hover:text-[#03bf93]"
       >
         <span>{title}</span>
         <StoreIcon
           name={open ? "chevron-down" : "chevron-up"}
-          size={13}
-          className="text-zinc-500 dark:text-zinc-500"
+          size={14}
+          className="text-[#027559] dark:text-[#03bf93]"
         />
       </button>
-      {open ? <div className="mt-3">{children}</div> : null}
+      {open ? <div className="mt-3.5">{children}</div> : null}
     </div>
   );
 }
@@ -140,10 +109,10 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10.5px] font-medium leading-tight transition-colors ${
+      className={`min-h-8 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
         active
-          ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-          : "border-zinc-200 bg-zinc-100 text-zinc-700 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#171717] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-white"
+          ? "border-zinc-950 bg-zinc-950 text-white dark:border-[#03bf93] dark:bg-[#03bf93] dark:text-[#051410]"
+          : "border-zinc-300 bg-transparent text-zinc-900 hover:border-zinc-950 dark:border-[#2a2a2a] dark:bg-[#111111] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
       }`}
     >
       {children}
@@ -364,7 +333,25 @@ function ShopAllPageInner({
   const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_CAP);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const { wishlist, toggleWishlist } = useStorefrontWishlist();
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileFiltersOpen(false);
+        filterTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileFiltersOpen]);
 
   const activeFilterCount =
     selectedCategories.length +
@@ -381,7 +368,12 @@ function ShopAllPageInner({
     setSelectedSubcategories((subs) => subs.filter((id) => allowedSubs.has(id)));
   };
 
-  const toggleSubcategory = (subcategoryId: string) => {
+  const toggleSubcategory = (subcategoryId: string, parentCategoryId: string) => {
+    if (selectedCategories.length > 0 && !selectedCategories.includes(parentCategoryId)) {
+      setSelectedCategories([]);
+      setSelectedSubcategories([subcategoryId]);
+      return;
+    }
     setSelectedSubcategories((current) => toggleInList(current, subcategoryId));
   };
 
@@ -409,14 +401,6 @@ function ShopAllPageInner({
     else setMaxPrice(MAX_PRICE_CAP);
   };
 
-  const visibleCategoryGroups = useMemo(
-    () =>
-      selectedCategories.length > 0
-        ? directoryCategories.filter((cat) => selectedCategories.includes(cat.id))
-        : directoryCategories,
-    [selectedCategories],
-  );
-
   const catalogHeading = useMemo(() => {
     if (selectedSubcategories.length === 1) {
       const subId = selectedSubcategories[0];
@@ -436,9 +420,8 @@ function ShopAllPageInner({
 
   const filteredProducts = useMemo(() => {
     let list = storeProducts.filter((product) => {
-      const meta = PRODUCT_DIRECTORY_MAP[product.id];
-      const productCats = meta?.categories ?? [];
-      const productSubs = meta?.subcategories ?? [];
+      const productCats = product.directoryCategories ?? [];
+      const productSubs = product.directorySubcategories ?? [];
 
       if (
         selectedCategories.length > 0 &&
@@ -498,19 +481,131 @@ function ShopAllPageInner({
     sortBy,
   ]);
 
-  const toggleWishlist = (productId: string) => {
-    setWishlist((current) => {
-      const next = new Set(current);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
-    });
-  };
-
   const rangeMinLabel = formatCurrencyPrice(MIN_PRICE_FLOOR, currency);
   const rangeMaxLabel = formatCurrencyPrice(
     pricePreset === "4600-plus" ? MAX_PRICE_CAP : maxPrice,
     currency,
+  );
+
+  const renderFilterSections = (constrainCategories: boolean) => (
+    <>
+      <FilterSection title="By Category" defaultOpen>
+        <div
+          className={
+            constrainCategories
+              ? "scrollbar-hide max-h-72 space-y-4 overflow-y-auto pr-1"
+              : "space-y-4"
+          }
+        >
+          {directoryCategories.map((cat) => {
+            const isCatActive = selectedCategories.includes(cat.id);
+            return (
+              <div key={cat.id}>
+                <button
+                  type="button"
+                  aria-pressed={isCatActive}
+                  onClick={() => toggleCategory(cat.id)}
+                  className={`mb-2 cursor-pointer font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors ${
+                    isCatActive
+                      ? "text-[#027559] dark:text-[#03bf93]"
+                      : "text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+                <div className="flex flex-wrap gap-2">
+                  {cat.subcategories.map((sub) => (
+                    <FilterChip
+                      key={sub.id}
+                      active={selectedSubcategories.includes(sub.id)}
+                      onClick={() => toggleSubcategory(sub.id, cat.id)}
+                    >
+                      {sub.name}
+                    </FilterChip>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Price Range">
+        <p className="text-[13px] font-semibold text-zinc-950 tabular-nums dark:text-white">
+          {pricePreset === "4600-plus"
+            ? `${formatCurrencyPrice(4600, currency)}+`
+            : `${rangeMinLabel} – ${rangeMaxLabel}`}
+        </p>
+
+        <input
+          type="range"
+          min={2000}
+          max={MAX_PRICE_CAP}
+          step={100}
+          value={maxPrice}
+          aria-label="Maximum price"
+          onChange={(e) => {
+            setPricePreset(null);
+            setMaxPrice(Number(e.target.value));
+          }}
+          className="mt-3.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-zinc-200 accent-[#027559] dark:bg-zinc-800 dark:accent-[#03bf93]"
+        />
+
+        <p className="mt-4 font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-zinc-600 dark:text-zinc-400">
+          Quick Picks
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <FilterChip
+            active={pricePreset === "under-3000"}
+            onClick={() => applyPricePreset("under-3000")}
+          >
+            Under {formatCurrencyPrice(3000, currency)}
+          </FilterChip>
+          <FilterChip
+            active={pricePreset === "3000-4600"}
+            onClick={() => applyPricePreset("3000-4600")}
+          >
+            {formatCurrencyPrice(3000, currency)}–{formatCurrencyPrice(4600, currency)}
+          </FilterChip>
+          <FilterChip
+            active={pricePreset === "4600-plus"}
+            onClick={() => applyPricePreset("4600-plus")}
+          >
+            {formatCurrencyPrice(4600, currency)}+
+          </FilterChip>
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Fabric Weight">
+        <div className="flex flex-wrap gap-1.5">
+          {GSM_OPTIONS.map((gsm) => (
+            <FilterChip
+              key={gsm}
+              active={selectedGsm.includes(gsm)}
+              onClick={() => setSelectedGsm((current) => toggleInList(current, gsm))}
+            >
+              {gsm} GSM
+            </FilterChip>
+          ))}
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Availability">
+        <div className="flex flex-wrap gap-1.5">
+          {AVAILABILITY_OPTIONS.map((option) => (
+            <FilterChip
+              key={option.id}
+              active={selectedAvailability.includes(option.id)}
+              onClick={() =>
+                setSelectedAvailability((current) => toggleInList(current, option.id))
+              }
+            >
+              {option.label}
+            </FilterChip>
+          ))}
+        </div>
+      </FilterSection>
+    </>
   );
 
   return (
@@ -527,201 +622,193 @@ function ShopAllPageInner({
         id="all-products"
         className="mx-auto w-full scroll-mt-14 px-4 pt-6 sm:px-8 sm:pt-8 lg:scroll-mt-[72px] lg:pt-10 xl:px-16"
       >
-        {/* Top Meta Bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
-          <h2 className="text-xl font-semibold tracking-[-0.025em] text-zinc-950 dark:text-white sm:text-2xl">
-            {catalogHeading}
-          </h2>
+        {/* Top Meta & Controls Bar */}
+        <div className="mb-6 border-b border-zinc-200 pb-4 dark:border-[#1f1f1f] sm:mb-8 sm:pb-5">
+          <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            {/* Heading + Live Result Count */}
+            <div className="flex items-baseline justify-between gap-4 lg:justify-start lg:gap-4">
+              <h2 className="min-w-0 truncate text-xl font-extrabold uppercase tracking-[-0.025em] text-zinc-950 dark:text-white sm:text-2xl">
+                {catalogHeading}
+              </h2>
+              <p className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-500 tabular-nums dark:text-neutral-400">
+                {filteredProducts.length}{" "}
+                {filteredProducts.length === 1 ? "Result" : "Results"}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
-            <button
-              type="button"
-              aria-expanded={mobileFiltersOpen}
-              onClick={() => setMobileFiltersOpen((prev) => !prev)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 dark:border-zinc-700 dark:bg-[#141414] dark:text-zinc-200 lg:hidden"
-            >
-              <span>Filter</span>
-              {activeFilterCount > 0 ? (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[9px] font-bold text-white dark:bg-white dark:text-zinc-950">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
-
-            <p className="text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400 sm:text-xs">
-              Showing {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "Result" : "Results"}
-            </p>
-
-            <label className="inline-flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 sm:text-xs">
-              <span className="hidden sm:inline">Sort by:</span>
-              <select
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value as "featured" | "price-asc" | "price-desc")
-                }
-                aria-label="Sort products"
-                className="cursor-pointer rounded-full border border-transparent bg-zinc-600 px-3 py-1.5 text-[11px] font-medium text-white outline-none transition-colors hover:bg-zinc-700 focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-200 dark:text-zinc-950 dark:hover:bg-white"
+            {/* Filter (mobile/tablet) + Sort Controls */}
+            <div className="flex items-center justify-between gap-2.5 lg:justify-end">
+              <button
+                ref={filterTriggerRef}
+                type="button"
+                aria-expanded={mobileFiltersOpen}
+                aria-controls="mobile-filter-drawer"
+                onClick={() => setMobileFiltersOpen(true)}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] lg:hidden ${
+                  activeFilterCount > 0
+                    ? "border-[#027559] bg-[#027559]/10 text-[#027559] dark:border-[#03bf93] dark:bg-[#03bf93]/10 dark:text-[#03bf93]"
+                    : "border-zinc-300 bg-transparent text-zinc-900 hover:border-zinc-500 dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:hover:border-zinc-500"
+                }`}
               >
-                <option value="featured">Most Popular</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </label>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="text-[#027559] dark:text-[#03bf93]"
+                >
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                <span>Filter</span>
+                {activeFilterCount > 0 ? (
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#027559] px-1 font-sans text-[9px] font-bold leading-none text-white tabular-nums dark:bg-[#03bf93] dark:text-[#051410]">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <label className="inline-flex items-center gap-2.5">
+                <span className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-neutral-400 sm:inline">
+                  Sort
+                </span>
+                <span className="relative inline-flex items-center">
+                  <select
+                    value={sortBy}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as "featured" | "price-asc" | "price-desc")
+                    }
+                    aria-label="Sort products"
+                    className="min-h-9 cursor-pointer appearance-none rounded-full border border-zinc-300 bg-transparent py-1.5 pl-4 pr-9 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-900 outline-none transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#027559] dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:hover:border-zinc-500 dark:focus-visible:ring-[#03bf93]"
+                  >
+                    <option value="featured" className="bg-white text-zinc-950 dark:bg-[#0a0a0a] dark:text-white">
+                      Most Popular
+                    </option>
+                    <option value="price-asc" className="bg-white text-zinc-950 dark:bg-[#0a0a0a] dark:text-white">
+                      Price: Low to High
+                    </option>
+                    <option value="price-desc" className="bg-white text-zinc-950 dark:bg-[#0a0a0a] dark:text-white">
+                      Price: High to Low
+                    </option>
+                  </select>
+                  <StoreIcon
+                    name="chevron-down"
+                    size={13}
+                    className="pointer-events-none absolute right-3 text-[#027559] dark:text-[#03bf93]"
+                  />
+                </span>
+              </label>
+            </div>
           </div>
         </div>
 
         {/* Sidebar + Full-Width Product Grid */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)] xl:gap-10">
-          {/* Filter Sidebar */}
+          {/* Desktop Sticky Filter Sidebar */}
           <aside
             aria-label="Product filters"
-            className={`${
-              mobileFiltersOpen ? "block" : "hidden"
-            } lg:sticky lg:top-[88px] lg:block lg:self-start`}
+            className="hidden lg:sticky lg:top-[88px] lg:block lg:self-start"
           >
-            <div className="flex items-center justify-between pb-1">
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Filter</span>
-              {activeFilterCount > 0 ? (
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-[#1f1f1f]">
+              <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-400">
+                Filters
+              </span>
+              <button
+                type="button"
+                disabled={activeFilterCount === 0}
+                onClick={clearAllFilters}
+                className="cursor-pointer font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#027559] transition-opacity hover:opacity-75 disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#03bf93]"
+              >
+                Reset
+              </button>
+            </div>
+            {renderFilterSections(true)}
+          </aside>
+
+          {/* Mobile / Tablet Slide-Over Filter Drawer */}
+          <div
+            id="mobile-filter-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Product filters"
+            aria-hidden={!mobileFiltersOpen}
+            className={`fixed inset-0 z-50 lg:hidden ${
+              mobileFiltersOpen ? "pointer-events-auto" : "pointer-events-none"
+            }`}
+          >
+            <button
+              type="button"
+              aria-label="Close filters backdrop"
+              tabIndex={mobileFiltersOpen ? 0 : -1}
+              onClick={() => {
+                setMobileFiltersOpen(false);
+                filterTriggerRef.current?.focus();
+              }}
+              className={`absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+                mobileFiltersOpen ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            <aside
+              className={`absolute inset-y-0 left-0 flex h-dvh w-[min(86vw,340px)] flex-col border-r border-zinc-200 bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-[#1f1f1f] dark:bg-[#080808] ${
+                mobileFiltersOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+              }`}
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-[#1f1f1f]">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-xs font-extrabold uppercase tracking-[0.2em] text-zinc-950 dark:text-white">
+                    Filters
+                  </span>
+                  {activeFilterCount > 0 ? (
+                    <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#027559] px-1.5 font-sans text-[9.5px] font-bold leading-none text-white tabular-nums dark:bg-[#03bf93] dark:text-[#051410]">
+                      {activeFilterCount}
+                    </span>
+                  ) : null}
+                </div>
                 <button
                   type="button"
-                  onClick={clearAllFilters}
-                  className="cursor-pointer text-[11px] font-medium text-[#027559] underline-offset-2 hover:underline dark:text-[#03bf93]"
+                  aria-label="Close filters"
+                  onClick={() => {
+                    setMobileFiltersOpen(false);
+                    filterTriggerRef.current?.focus();
+                  }}
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-300 text-zinc-900 transition-colors hover:border-zinc-950 dark:border-[#2a2a2a] dark:text-zinc-100 dark:hover:border-zinc-500"
                 >
-                  Clear all
+                  <StoreIcon name="close" size={15} />
                 </button>
-              ) : null}
-            </div>
-
-            <FilterSection title="By Category">
-              <div className="flex flex-wrap gap-1.5">
-                {directoryCategories.map((category) => (
-                  <FilterChip
-                    key={category.id}
-                    active={selectedCategories.includes(category.id)}
-                    onClick={() => toggleCategory(category.id)}
-                  >
-                    {category.name}
-                  </FilterChip>
-                ))}
               </div>
-            </FilterSection>
 
-            <FilterSection
-              key={`subcats-${selectedCategories.length > 0 ? "open" : "idle"}`}
-              title="Subcategory"
-              defaultOpen={selectedCategories.length > 0 || selectedSubcategories.length > 0}
-            >
-              {selectedCategories.length === 1 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {visibleCategoryGroups[0]?.subcategories.map((sub) => (
-                    <FilterChip
-                      key={sub.id}
-                      active={selectedSubcategories.includes(sub.id)}
-                      onClick={() => toggleSubcategory(sub.id)}
-                    >
-                      {sub.name}
-                    </FilterChip>
-                  ))}
-                </div>
-              ) : (
-                <div className="scrollbar-hide max-h-64 space-y-3 overflow-y-auto pr-1">
-                  {visibleCategoryGroups.map((cat) => (
-                    <div key={cat.id}>
-                      <p className="mb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-500">
-                        {cat.name}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {cat.subcategories.map((sub) => (
-                          <FilterChip
-                            key={sub.id}
-                            active={selectedSubcategories.includes(sub.id)}
-                            onClick={() => toggleSubcategory(sub.id)}
-                          >
-                            {sub.name}
-                          </FilterChip>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </FilterSection>
+              <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-1">
+                {renderFilterSections(false)}
+              </div>
 
-            <FilterSection title="Price Range">
-              <p className="text-[11px] font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
-                {pricePreset === "4600-plus"
-                  ? `${formatCurrencyPrice(4600, currency)}+`
-                  : `${rangeMinLabel} – ${rangeMaxLabel}`}
-              </p>
-
-              <input
-                type="range"
-                min={2000}
-                max={MAX_PRICE_CAP}
-                step={100}
-                value={maxPrice}
-                aria-label="Maximum price"
-                onChange={(e) => {
-                  setPricePreset(null);
-                  setMaxPrice(Number(e.target.value));
-                }}
-                className="mt-3 h-1 w-full cursor-pointer appearance-none rounded-full bg-zinc-300 accent-zinc-950 dark:bg-zinc-700 dark:accent-white"
-              />
-
-              <p className="mt-3 text-[10.5px] text-zinc-500 dark:text-zinc-400">Quick Picks</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <FilterChip
-                  active={pricePreset === "under-3000"}
-                  onClick={() => applyPricePreset("under-3000")}
+              <div className="grid shrink-0 grid-cols-[auto_1fr] gap-2.5 border-t border-zinc-200 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 dark:border-[#1f1f1f] dark:bg-[#080808]">
+                <button
+                  type="button"
+                  disabled={activeFilterCount === 0}
+                  onClick={clearAllFilters}
+                  className="flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-zinc-300 px-5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-zinc-900 transition-colors hover:border-zinc-950 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2a2a2a] dark:text-white dark:hover:border-zinc-500"
                 >
-                  Under {formatCurrencyPrice(3000, currency)}
-                </FilterChip>
-                <FilterChip
-                  active={pricePreset === "3000-4600"}
-                  onClick={() => applyPricePreset("3000-4600")}
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileFiltersOpen(false);
+                    filterTriggerRef.current?.focus();
+                  }}
+                  className="flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-zinc-950 px-5 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-white transition-opacity hover:opacity-90 dark:bg-[#03bf93] dark:text-[#051410]"
                 >
-                  {formatCurrencyPrice(3000, currency)}–{formatCurrencyPrice(4600, currency)}
-                </FilterChip>
-                <FilterChip
-                  active={pricePreset === "4600-plus"}
-                  onClick={() => applyPricePreset("4600-plus")}
-                >
-                  {formatCurrencyPrice(4600, currency)}+
-                </FilterChip>
+                  Show {filteredProducts.length}{" "}
+                  {filteredProducts.length === 1 ? "Result" : "Results"}
+                </button>
               </div>
-            </FilterSection>
-
-            <FilterSection title="Fabric Weight">
-              <div className="flex flex-wrap gap-1.5">
-                {GSM_OPTIONS.map((gsm) => (
-                  <FilterChip
-                    key={gsm}
-                    active={selectedGsm.includes(gsm)}
-                    onClick={() => setSelectedGsm((current) => toggleInList(current, gsm))}
-                  >
-                    {gsm} GSM
-                  </FilterChip>
-                ))}
-              </div>
-            </FilterSection>
-
-            <FilterSection title="Availability">
-              <div className="flex flex-wrap gap-1.5">
-                {AVAILABILITY_OPTIONS.map((option) => (
-                  <FilterChip
-                    key={option.id}
-                    active={selectedAvailability.includes(option.id)}
-                    onClick={() =>
-                      setSelectedAvailability((current) => toggleInList(current, option.id))
-                    }
-                  >
-                    {option.label}
-                  </FilterChip>
-                ))}
-              </div>
-            </FilterSection>
-          </aside>
+            </aside>
+          </div>
 
           {/* 3-Column Minimalist Product Grid */}
           <div id="new-arrivals">

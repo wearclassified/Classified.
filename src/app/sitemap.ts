@@ -1,0 +1,45 @@
+import type { MetadataRoute } from "next";
+import { storeCategories, storeProducts } from "@/features/storefront/data/catalog";
+import { directoryCategories } from "@/features/storefront/data/category-directory";
+
+export const dynamic = "force-static";
+
+const BASE_URL = "https://wearclassified.com";
+const INFO_SLUGS = [
+  "about",
+  "contact",
+  "faq",
+  "size-guide",
+  "shipping-returns",
+  "privacy",
+  "terms",
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const staticRoutes = [
+    "/",
+    "/shop/",
+    "/categories/",
+    "/streets/",
+    "/membership/",
+  ];
+
+  const categoryRoutes = directoryCategories.map((c) => `/categories/${c.id}/`);
+  const collectionRoutes = storeCategories.map((c) => `/collections/${c.id}/`);
+  const productRoutes = storeProducts.map((p) => `/product/${p.id}/`);
+  const infoRoutes = INFO_SLUGS.map((slug) => `/${slug}/`);
+
+  const allRoutes = [
+    ...staticRoutes,
+    ...categoryRoutes,
+    ...collectionRoutes,
+    ...productRoutes,
+    ...infoRoutes,
+  ];
+
+  return allRoutes.map((route) => ({
+    url: `${BASE_URL}${route}`,
+    changeFrequency: route === "/" || route === "/shop/" ? "weekly" : "monthly",
+    priority: route === "/" ? 1 : route === "/shop/" ? 0.9 : route.startsWith("/product/") ? 0.8 : 0.7,
+  }));
+}

@@ -16,6 +16,8 @@ export type StoreProduct = {
   category: StoreCategoryId;
   categoryLabel?: string;
   subcategories?: string[];
+  directoryCategories?: string[];
+  directorySubcategories?: string[];
   price?: number;
   originalPrice?: number;
   image: string;
@@ -280,6 +282,8 @@ export const storeProducts: StoreProduct[] = [
     category: "tees",
     categoryLabel: "Oversized T-Shirt",
     subcategories: ["heavyweight"],
+    directoryCategories: ["upperwear"],
+    directorySubcategories: ["t-shirts"],
     price: 2490,
     originalPrice: 4980,
     image: "/images/product-core-oversized-tee.webp",
@@ -316,6 +320,8 @@ export const storeProducts: StoreProduct[] = [
     category: "hoodies",
     categoryLabel: "Oversized Hoodie",
     subcategories: ["oversized-hoodie", "drop-shoulder-hoodie", "heavyweight-hoodie", "fleece-hoodie"],
+    directoryCategories: ["warmwear"],
+    directorySubcategories: ["hoodies"],
     price: 4490,
     originalPrice: 8980,
     image: "/images/product-signature-hoodie.webp",
@@ -352,6 +358,8 @@ export const storeProducts: StoreProduct[] = [
     category: "pants",
     categoryLabel: "Baggy Pant",
     subcategories: ["baggy"],
+    directoryCategories: ["bottomwear"],
+    directorySubcategories: ["cargo-pants"],
     image: "/images/product-utility-cargo-pant.webp",
     hoverImage: "/images/category-cargo.webp",
     imageAlt: "Classified Utility Cargo Pant in relaxed heavyweight cotton with 3D flap pockets",
@@ -384,6 +392,8 @@ export const storeProducts: StoreProduct[] = [
     category: "addons",
     categoryLabel: "Streetwear Add-On",
     subcategories: ["headwraps", "beanies"],
+    directoryCategories: ["add-ons"],
+    directorySubcategories: ["headwear", "keychains"],
     image: "/images/product-classified-beanie.webp",
     hoverImage: "/images/category-accessories.webp",
     imageAlt: "Classified Streetwear Tag & Acrylic Accessory Charm",
@@ -412,6 +422,8 @@ export const storeProducts: StoreProduct[] = [
     category: "tees",
     categoryLabel: "Acid Wash T-Shirt",
     subcategories: ["acid-wash", "heavyweight"],
+    directoryCategories: ["upperwear"],
+    directorySubcategories: ["t-shirts"],
     price: 2690,
     originalPrice: 5380,
     image: "/images/subcategory-acid-wash.webp",
@@ -445,6 +457,8 @@ export const storeProducts: StoreProduct[] = [
     category: "hoodies",
     categoryLabel: "Zip-Up Hoodie",
     subcategories: ["zip-up-hoodie", "heavyweight-hoodie", "fleece-hoodie"],
+    directoryCategories: ["warmwear", "outerwear"],
+    directorySubcategories: ["hoodies", "jackets"],
     price: 4890,
     originalPrice: 9780,
     image: "/images/subcategory-hoodie-zip-up.webp",

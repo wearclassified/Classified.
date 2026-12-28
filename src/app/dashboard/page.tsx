@@ -17,7 +17,10 @@ export default function FounderDashboardPage() {
   const [copiedNotice, setCopiedNotice] = useState(false);
 
   useEffect(() => {
-    setCampaign(getStoredHeroCampaign());
+    const frame = window.requestAnimationFrame(() => {
+      setCampaign(getStoredHeroCampaign());
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const handleChange = <K extends keyof HeroCampaignData>(
