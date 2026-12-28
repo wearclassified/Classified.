@@ -78,26 +78,119 @@ const SUBMENU_THUMBNAILS: Record<string, { src: string; alt: string }> = {
     src: "/images/menu/knitwear.webp",
     alt: "Matte charcoal chunky rib knit sweater",
   },
-  // Ready for remaining categories once matching cutouts finish generating:
+  // BOTTOMWEAR (5/5 complete)
   "cargo-pants": {
     src: "/images/menu/bottomwear.webp",
     alt: "Matte black wide-leg cargo pants",
   },
+  jeans: {
+    src: "/images/menu/jeans.webp",
+    alt: "Matte charcoal wide-leg denim jeans",
+  },
+  trousers: {
+    src: "/images/menu/trousers.webp",
+    alt: "Matte charcoal pleated wide-leg trousers",
+  },
+  sweatpants: {
+    src: "/images/menu/sweatpants.webp",
+    alt: "Matte charcoal open-hem fleece sweatpants",
+  },
+  shorts: {
+    src: "/images/menu/shorts.webp",
+    alt: "Matte charcoal baggy utility cargo shorts",
+  },
+  // OUTERWEAR (4/4 complete)
   jackets: {
     src: "/images/menu/outerwear.webp",
     alt: "Matte black hooded puffer jacket",
   },
+  vests: {
+    src: "/images/menu/vests.webp",
+    alt: "Matte charcoal quilted puffer vest",
+  },
+  coats: {
+    src: "/images/menu/coats.webp",
+    alt: "Matte charcoal longline wool overcoat",
+  },
+  windbreakers: {
+    src: "/images/menu/windbreakers.webp",
+    alt: "Matte charcoal hooded shell windbreaker",
+  },
+  // COMBOS (3/3 complete)
+  "co-ords": {
+    src: "/images/menu/co-ords.webp",
+    alt: "Matte charcoal short-sleeve shirt and wide shorts co-ord set",
+  },
+  tracksuits: {
+    src: "/images/menu/tracksuits.webp",
+    alt: "Matte charcoal zip track jacket and wide pants tracksuit",
+  },
+  "matching-sets": {
+    src: "/images/menu/matching-sets.webp",
+    alt: "Matte charcoal hoodie and wide sweatpants matching set",
+  },
+  // ADD-ONS (7/7 complete)
   headwear: {
     src: "/images/menu/add-ons.webp",
     alt: "Matte black structured dad cap",
+  },
+  eyewear: {
+    src: "/images/menu/eyewear.webp",
+    alt: "Matte black rectangular streetwear sunglasses",
+  },
+  jewellery: {
+    src: "/images/menu/jewellery.webp",
+    alt: "Dark gunmetal Cuban link chain necklace",
+  },
+  bandanas: {
+    src: "/images/menu/bandanas.webp",
+    alt: "Matte charcoal tonal paisley bandana",
+  },
+  belts: {
+    src: "/images/menu/belts.webp",
+    alt: "Matte charcoal leather belt with gunmetal buckle",
+  },
+  socks: {
+    src: "/images/menu/socks.webp",
+    alt: "Matte charcoal ribbed crew socks",
+  },
+  keychains: {
+    src: "/images/menu/keychains.webp",
+    alt: "Matte black webbing carabiner keychain",
+  },
+  // CARRYWEAR (4/4 complete)
+  backpacks: {
+    src: "/images/menu/backpacks.webp",
+    alt: "Matte charcoal structured nylon backpack",
   },
   "crossbody-bags": {
     src: "/images/menu/carrywear.webp",
     alt: "Matte black nylon crossbody sling bag",
   },
+  "tote-bags": {
+    src: "/images/menu/tote-bags.webp",
+    alt: "Matte charcoal heavyweight canvas tote bag",
+  },
+  wallets: {
+    src: "/images/menu/wallets.webp",
+    alt: "Matte charcoal pebbled leather bifold wallet",
+  },
+  // FOOTWEAR (4/4 complete)
   sneakers: {
     src: "/images/menu/footwear.webp",
     alt: "Matte black chunky runner sneaker",
+  },
+  boots: {
+    src: "/images/menu/boots.webp",
+    alt: "Matte charcoal chunky lug-sole leather boot",
+  },
+  slides: {
+    src: "/images/menu/slides.webp",
+    alt: "Matte charcoal molded streetwear slide",
+  },
+  sandals: {
+    src: "/images/menu/sandals.webp",
+    alt: "Matte charcoal utilitarian strapped sandal",
   },
 };
 
