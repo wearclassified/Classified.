@@ -1117,7 +1117,11 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           </section>
 
           {/* BELOW-THE-FOLD: Editorial Narrative (starts right below mobile hero) */}
-          <div className="px-4 pb-[340px] pt-5 sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f]">
+          <div
+            className={`px-4 pt-5 transition-[padding-bottom] duration-200 motion-reduce:transition-none sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f] ${
+              detailsOpen ? "pb-[440px]" : "pb-[340px]"
+            }`}
+          >
           {/* Mobile & Tablet Title, Reviews & Description (exact rhythm of reference) */}
           <div className="border-b border-[#DEDCD5] pb-6 dark:border-[#1f1f1f] lg:hidden">
             <h1 className="text-balance font-serif text-[clamp(2rem,8.4vw,2.65rem)] font-medium leading-[1.02] tracking-[-0.025em] text-zinc-950 dark:text-white">
