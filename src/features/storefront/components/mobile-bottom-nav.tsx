@@ -18,8 +18,8 @@ export function MobileBottomNav({
   const rawPathname = usePathname() ?? "";
   const pathname = rawPathname === "/" ? "/" : rawPathname.replace(/\/+$/, "");
 
-  const isHomeActive = pathname === "/" && !cartOpen;
-  const isShopActive =
+  const isHubActive = pathname === "/" && !cartOpen;
+  const isStoreActive =
     !cartOpen &&
     (pathname.startsWith("/shop") ||
       pathname.startsWith("/categories") ||
@@ -51,30 +51,30 @@ export function MobileBottomNav({
       <Link
         href="/"
         prefetch={false}
-        aria-current={isHomeActive ? "page" : undefined}
+        aria-current={isHubActive ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/")}
         className="store-bottom-nav-item w-full"
       >
         <StoreIcon
-          name="home"
+          name="hub"
           size={19}
-          className={isHomeActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          className={isHubActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
         />
-        <span className="whitespace-nowrap">Home</span>
+        <span className="whitespace-nowrap">Hub</span>
       </Link>
       <Link
         href="/shop/"
         prefetch={false}
-        aria-current={isShopActive ? "page" : undefined}
+        aria-current={isStoreActive ? "page" : undefined}
         onClick={() => scrollTopIfCurrent(pathname === "/shop")}
         className="store-bottom-nav-item w-full"
       >
         <StoreIcon
-          name="grid"
+          name="store"
           size={19}
-          className={isShopActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          className={isStoreActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
         />
-        <span className="whitespace-nowrap">Shop</span>
+        <span className="whitespace-nowrap">Store</span>
       </Link>
       <Link
         href="/streets/"

@@ -14,6 +14,7 @@ export type StoreIconName =
   | "grid"
   | "heart"
   | "home"
+  | "hub"
   | "lock"
   | "mail"
   | "map-pin"
@@ -25,8 +26,10 @@ export type StoreIconName =
   | "shield"
   | "shirt"
   | "sparkles"
+  | "store"
   | "streets"
   | "tag"
+  | "trash"
   | "user"
   | "instagram"
   | "tiktok"
@@ -74,6 +77,16 @@ const iconContent: Record<StoreIconName, ReactNode> = {
   ),
   heart: <path d="M20.8 8.8c0 5.3-8.8 10.1-8.8 10.1S3.2 14.1 3.2 8.8A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 8.8 1.7Z" />,
   home: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" />,
+  hub: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <circle cx="5" cy="5" r="2.5" />
+      <circle cx="19" cy="5" r="2.5" />
+      <circle cx="5" cy="19" r="2.5" />
+      <circle cx="19" cy="19" r="2.5" />
+      <path d="M6.77 6.77 9.88 9.88M17.23 6.77 14.12 9.88M6.77 17.23 9.88 14.12M17.23 17.23 14.12 14.12" />
+    </>
+  ),
   lock: (
     <>
       <rect x="5" y="10" width="14" height="11" rx="1.5" />
@@ -112,6 +125,13 @@ const iconContent: Record<StoreIconName, ReactNode> = {
       <path d="M5 3v4M3 5h4" />
     </>
   ),
+  store: (
+    <>
+      <path d="M5 3.5H19L21.5 9.5V10a3.17 3.17 0 0 1-6.34 0 3.16 3.16 0 0 1-6.32 0A3.17 3.17 0 0 1 2.5 10V9.5L5 3.5Z" />
+      <path d="M9.5 3.5 8.84 10m5.66-6.5.66 6.5" />
+      <path d="M4.5 13v7.5h15V13M9 20.5V15.5h6v5" />
+    </>
+  ),
   streets: (
     <path
       fill="currentColor"
@@ -121,6 +141,14 @@ const iconContent: Record<StoreIconName, ReactNode> = {
   ),
   tag: (
     <path d="M12 2H2v10l9.29 9.29a2.41 2.41 0 0 0 3.42 0l7.29-7.29a2.41 2.41 0 0 0 0-3.42L12 2ZM7 7h.01" />
+  ),
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </>
   ),
   user: (
     <>

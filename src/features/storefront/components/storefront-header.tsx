@@ -120,7 +120,13 @@ export function StorefrontHeader({
     };
   }, []);
 
+  const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
+    searchOpen ? "open" : "closed",
+  );
+  const isSearchActive = searchOpen || searchPhase !== "closed";
+
   const openMegaMenu = (id: MegaNavId, immediate = false) => {
+    if (isSearchActive) return;
     if (megaCloseTimerRef.current) {
       clearTimeout(megaCloseTimerRef.current);
       megaCloseTimerRef.current = null;
@@ -200,9 +206,6 @@ export function StorefrontHeader({
       closeMegaMenu(false);
     }, 120);
   };
-  const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
-    searchOpen ? "open" : "closed",
-  );
   const onSearchCloseRef = useRef(onSearchClose);
 
   useEffect(() => {
@@ -333,7 +336,10 @@ export function StorefrontHeader({
               <Link
                 href="/"
                 aria-label="Classified home"
-                className={`pointer-events-auto inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${pillCardClass}`}
+                tabIndex={isSearchActive ? -1 : undefined}
+                className={`inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${
+                  isSearchActive ? "pointer-events-none" : "pointer-events-auto"
+                } ${pillCardClass}`}
               >
                 <BrandLogo showMark={false} className="text-[1.65rem] tracking-tight text-[#f5f5f5]" />
               </Link>
@@ -345,7 +351,9 @@ export function StorefrontHeader({
                   moveNavIndicator(activeMegaId);
                   scheduleCloseMegaMenu();
                 }}
-                className={`store-nav-sliding pointer-events-auto relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-[background-color,border-color,box-shadow] duration-200 ${pillCardClass}`}
+                className={`store-nav-sliding relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-[background-color,border-color,box-shadow] duration-200 ${
+                  isSearchActive ? "pointer-events-none" : "pointer-events-auto"
+                } ${pillCardClass}`}
               >
                 <span
                   ref={navIndicatorRef}
@@ -354,7 +362,7 @@ export function StorefrontHeader({
                   className="store-nav-indicator"
                 />
                 {megaNavigation.map((item, idx) => {
-                  const isActive = activeMegaId === item.id;
+                  const isActive = !isSearchActive && activeMegaId === item.id;
                   return (
                     <button
                       key={item.id}
@@ -362,20 +370,24 @@ export function StorefrontHeader({
                         navButtonRefs.current[item.id] = el;
                       }}
                       type="button"
+                      tabIndex={isSearchActive ? -1 : undefined}
                       aria-expanded={isActive}
                       aria-haspopup="true"
                       aria-controls="store-mega-panel"
                       data-active={isActive ? "true" : "false"}
                       onMouseEnter={() => {
+                        if (isSearchActive) return;
                         moveNavIndicator(item.id);
                         openMegaMenu(item.id);
                       }}
                       onFocus={() => {
+                        if (isSearchActive) return;
                         moveNavIndicator(item.id);
                         openMegaMenu(item.id, true);
                       }}
                       onBlur={() => moveNavIndicator(activeMegaId)}
                       onClick={() => {
+                        if (isSearchActive) return;
                         if (megaSwitchTimerRef.current) {
                           clearTimeout(megaSwitchTimerRef.current);
                           megaSwitchTimerRef.current = null;
@@ -383,6 +395,7 @@ export function StorefrontHeader({
                         setActiveMegaId((prev) => (prev === item.id ? null : item.id));
                       }}
                       onKeyDown={(event) => {
+                        if (isSearchActive) return;
                         if (event.key === "ArrowDown") {
                           event.preventDefault();
                           openMegaMenu(item.id, true);
@@ -421,31 +434,39 @@ export function StorefrontHeader({
                   onClose={onSearchClose}
                   onQuickView={onQuickView}
                 />
-                <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
-                  <StoreIcon name="bag" />
-                </HeaderAction>
-                {isLoggedIn ? (
-                  <Link
-                    href="/login/"
-                    aria-label="Account — profile"
-                    className="store-header-action"
-                  >
-                    <StoreIcon name="user" />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label="Account — log in"
-                    onClick={() => {
-                      closeMegaMenu();
-                      onSearchCloseRef.current();
-                      setLoginOpen(true);
-                    }}
-                    className="store-header-action"
-                  >
-                    <StoreIcon name="user" />
-                  </button>
-                )}
+                <div
+                  className={`flex items-center gap-2 ${
+                    isSearchActive ? "pointer-events-none" : "pointer-events-auto"
+                  }`}
+                >
+                  <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
+                    <StoreIcon name="bag" />
+                  </HeaderAction>
+                  {isLoggedIn ? (
+                    <Link
+                      href="/login/"
+                      aria-label="Account — profile"
+                      tabIndex={isSearchActive ? -1 : undefined}
+                      className="store-header-action"
+                    >
+                      <StoreIcon name="user" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label="Account — log in"
+                      tabIndex={isSearchActive ? -1 : undefined}
+                      onClick={() => {
+                        closeMegaMenu();
+                        onSearchCloseRef.current();
+                        setLoginOpen(true);
+                      }}
+                      className="store-header-action"
+                    >
+                      <StoreIcon name="user" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </header>
@@ -473,6 +494,7 @@ export function StorefrontHeader({
               <div
                 id="store-mega-panel"
                 onMouseEnter={() => {
+                  if (isSearchActive) return;
                   const keepId = activeMegaId ?? renderedMegaId;
                   if (keepId) openMegaMenu(keepId, true);
                 }}
@@ -607,7 +629,10 @@ export function StorefrontHeader({
             <Link
               href="/"
               aria-label="Classified home"
-              className={`store-mobile-logo pointer-events-auto inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${pillCardClass}`}
+              tabIndex={isSearchActive ? -1 : undefined}
+              className={`store-mobile-logo inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${
+                isSearchActive ? "pointer-events-none" : "pointer-events-auto"
+              } ${pillCardClass}`}
             >
               <BrandLogo showMark={false} className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>
@@ -682,6 +707,8 @@ function SearchHeaderAction({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [suppressHover, setSuppressHover] = useState(false);
   const isExpanded = phase !== "closed";
+  const trimmedQuery = query.trim();
+  const visibleResults = trimmedQuery ? results.slice(0, 4) : [];
 
   useEffect(() => {
     if (phase !== "open") {
@@ -705,15 +732,16 @@ function SearchHeaderAction({
   }
 
   function handleSearchKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (!results.length) return;
+    if (!visibleResults.length) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % results.length);
+      setActiveIndex((prev) => (prev + 1) % visibleResults.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+      setActiveIndex((prev) => (prev <= 0 ? visibleResults.length - 1 : prev - 1));
     } else if (event.key === "Enter") {
-      const target = results[activeIndex] ?? (results.length === 1 ? results[0] : null);
+      const target =
+        visibleResults[activeIndex] ?? (visibleResults.length === 1 ? visibleResults[0] : null);
       if (target) {
         event.preventDefault();
         onQuickView(target);
@@ -807,11 +835,12 @@ function SearchHeaderAction({
         )}
       </div>
 
-      {phase !== "closed" ? (
+      {phase !== "closed" && trimmedQuery ? (
         <SearchResultsDropdown
           phase={phase}
           query={query}
-          products={results}
+          products={visibleResults}
+          totalMatches={results.length}
           activeIndex={activeIndex}
           onActiveIndexChange={setActiveIndex}
           onQuickView={onQuickView}

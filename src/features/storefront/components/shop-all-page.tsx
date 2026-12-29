@@ -124,7 +124,16 @@ function toggleInList<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-const QUICK_SIZES = ["S", "M", "L", "XL"] as const;
+const APPAREL_QUICK_SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL"] as const;
+const FOOTWEAR_QUICK_SIZES = ["40", "41", "42", "43", "44", "45"] as const;
+const ONE_SIZE_QUICK = ["One Size"] as const;
+
+function getCardSizeOptions(product: StoreProduct): readonly string[] {
+  const dirCats = product.directoryCategories ?? [];
+  if (dirCats.includes("footwear")) return FOOTWEAR_QUICK_SIZES;
+  if (dirCats.includes("add-ons") || dirCats.includes("carrywear")) return ONE_SIZE_QUICK;
+  return APPAREL_QUICK_SIZES;
+}
 
 const RESPONSIVE_SRCSET_IMAGES = new Set([
   "/images/product-classified-beanie.webp",
@@ -148,126 +157,118 @@ function ShopProductCard({
   onQuickAdd: (size: string) => void;
 }) {
   const currency = useCurrency();
+  const sizeOptions = useMemo(() => getCardSizeOptions(product), [product]);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [sizePrompt, setSizePrompt] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!justAdded) return;
+    const timer = window.setTimeout(() => setJustAdded(false), 1100);
+    return () => window.clearTimeout(timer);
+  }, [justAdded]);
+
+  useEffect(() => {
+    if (!sizePrompt) return;
+    const timer = window.setTimeout(() => setSizePrompt(false), 1100);
+    return () => window.clearTimeout(timer);
+  }, [sizePrompt]);
+
   const discountPercent = getDiscountPercent(product.price, product.originalPrice);
-  const badgeLabel = product.dropBadge ?? (product.comingSoon ? "Coming Soon" : product.label);
+  const badgeText = product.comingSoon
+    ? "Coming Soon"
+    : discountPercent
+      ? `Save ${discountPercent}%`
+      : (product.dropBadge ?? product.label ?? null);
+  const isDiscountBadge = !product.comingSoon && Boolean(discountPercent);
 
   return (
-    <article className="card-green-hover group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-200/90 !bg-transparent transition-colors duration-300 dark:border-[#222222] dark:!bg-transparent">
-      {/* Framed Product Media */}
-      <div className="p-1.5 pb-0 sm:p-2.5 sm:pb-0">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-zinc-100 dark:bg-[#161616]">
-          <Link href={`/product/${product.id}/`} className="relative block h-full w-full">
+    <article className="flex min-w-0 flex-col bg-transparent">
+      {/* Open-Canvas Product Media (hover scoped strictly to image frame) */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-zinc-100 dark:bg-[#141414]">
+        <Link
+          href={`/product/${product.id}/`}
+          className="group/media relative block h-full w-full"
+        >
+          <img
+            src={product.image}
+            srcSet={
+              RESPONSIVE_SRCSET_IMAGES.has(product.image)
+                ? `${product.image.replace(/\.webp$/, "-300.webp")} 300w, ${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
+                : undefined
+            }
+            sizes="(max-width: 639px) 46vw, (max-width: 1023px) 31vw, 22vw"
+            alt={product.imageAlt}
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover object-top transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover/media:scale-[1.03] ${
+              product.hoverImage ? "group-hover/media:opacity-0" : ""
+            }`}
+          />
+          {product.hoverImage ? (
             <img
-              src={product.image}
-              srcSet={
-                RESPONSIVE_SRCSET_IMAGES.has(product.image)
-                  ? `${product.image.replace(/\.webp$/, "-300.webp")} 300w, ${product.image.replace(/\.webp$/, "-420.webp")} 420w, ${product.image} 720w`
-                  : undefined
-              }
-              sizes="(max-width: 639px) 46vw, (max-width: 1023px) 31vw, 22vw"
-              alt={product.imageAlt}
+              src={product.hoverImage}
+              alt=""
+              aria-hidden="true"
               loading="lazy"
               decoding="async"
-              className={`absolute inset-0 h-full w-full rounded-lg object-cover transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035] ${
-                product.hoverImage ? "group-hover:opacity-0" : ""
-              }`}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-0 transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover/media:scale-[1.03] group-hover/media:opacity-100"
             />
-            {product.hoverImage ? (
-              <img
-                src={product.hoverImage}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                decoding="async"
-                className="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover opacity-0 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035] group-hover:opacity-100"
-              />
-            ) : null}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-t from-black/25 via-transparent to-black/10"
-            />
-          </Link>
-
-          {badgeLabel ? (
-            <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full border border-white/15 !bg-black/75 px-2 py-0.5 font-mono text-[7.5px] font-medium uppercase leading-none tracking-[0.14em] !text-white backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-[9px] sm:tracking-[0.16em]">
-              {badgeLabel}
-            </span>
           ) : null}
+        </Link>
 
-          <button
-            type="button"
-            onClick={onToggleSaved}
-            aria-pressed={saved}
-            aria-label={`${saved ? "Remove" : "Save"} ${product.name} ${saved ? "from" : "to"} wishlist`}
-            className={`absolute right-1.5 top-1.5 z-10 -m-1.5 inline-flex cursor-pointer items-center justify-center p-1.5 transition-transform duration-200 hover:scale-110 active:scale-95 hover:text-white sm:right-2.5 sm:top-2.5 ${
-              saved ? "text-[#03bf93]" : "text-white/95"
+        {/* Bottom-left status / savings pill (matching reference card placement) */}
+        {badgeText ? (
+          <span
+            className={`pointer-events-none absolute bottom-2.5 left-2.5 rounded-[4px] px-2.5 py-1 font-sans text-[10px] font-semibold leading-none tracking-[0.02em] sm:bottom-3 sm:left-3 sm:text-[11px] ${
+              isDiscountBadge
+                ? "!bg-[#027559] !text-white dark:!bg-[#03bf93] dark:!text-[#051410]"
+                : "!bg-black !text-white dark:!bg-white dark:!text-black"
             }`}
           >
-            <StoreIcon
-              name="heart"
-              size={24}
-              className={`h-4 w-4 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] sm:h-6 sm:w-6 ${
-                saved ? "fill-[#03bf93]" : ""
-              }`}
-            />
-          </button>
+            {badgeText}
+          </span>
+        ) : null}
 
-          {!product.comingSoon ? (
-            <div
-              aria-label={`Quick add size for ${product.name}`}
-              className="absolute inset-x-1.5 bottom-1.5 z-10 hidden translate-y-2 items-center justify-between gap-1 rounded-md border border-white/15 !bg-black/75 p-1 opacity-0 backdrop-blur-md transition-[opacity,transform] duration-250 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none sm:inset-x-2 sm:bottom-2 sm:flex"
-            >
-              {QUICK_SIZES.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => onQuickAdd(size)}
-                  aria-label={`Add ${product.name} size ${size} to cart`}
-                  className="flex-1 cursor-pointer rounded py-1.5 font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.08em] !text-white transition-colors hover:!bg-[#03bf93] hover:!text-[#051410]"
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        {/* Quiet Wishlist Heart */}
+        <button
+          type="button"
+          onClick={onToggleSaved}
+          aria-pressed={saved}
+          aria-label={`${saved ? "Remove" : "Save"} ${product.name} ${saved ? "from" : "to"} wishlist`}
+          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-[transform,color] duration-150 ease-out hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#03bf93] sm:right-2.5 sm:top-2.5 ${
+            saved ? "text-[#03bf93]" : "text-white/95 hover:text-white"
+          }`}
+        >
+          <StoreIcon
+            name="heart"
+            size={20}
+            className={`h-[18px] w-[18px] drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)] sm:h-5 sm:w-5 ${
+              saved ? "fill-[#03bf93]" : ""
+            }`}
+          />
+        </button>
       </div>
 
-      {/* Product Details */}
-      <Link
-        href={`/product/${product.id}/`}
-        className="flex flex-1 flex-col px-2.5 pb-3 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3.5"
-      >
-        <h3 className="truncate text-[11px] font-bold uppercase leading-tight tracking-[0.05em] text-zinc-900 dark:text-[#f5f5f5] sm:text-[14px] sm:tracking-[0.06em]">
+      {/* Title & Price (hover scoped strictly to link) */}
+      <Link href={`/product/${product.id}/`} className="group/title mt-3 block min-w-0">
+        <h3 className="truncate font-sans text-[13px] font-normal leading-snug tracking-[-0.005em] text-zinc-900 transition-colors duration-150 ease-out group-hover/title:text-[#027559] sm:text-[14.5px] dark:text-zinc-100 dark:group-hover/title:text-[#03bf93]">
           {product.name}
         </h3>
-        <p className="mt-0.5 truncate font-mono text-[8.5px] uppercase tracking-[0.09em] text-zinc-500 dark:text-[#8a8a8a] sm:mt-1 sm:text-[10px] sm:tracking-[0.1em]">
-          {product.categoryLabel ?? product.tagline ?? "Streetwear Essential"}
-        </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-2 sm:gap-x-2 sm:gap-y-1.5 sm:pt-3">
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           {product.comingSoon ? (
-            <>
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-zinc-600 dark:text-[#b8b8b8] sm:text-[12px] sm:tracking-[0.1em]">
-                Coming Soon
-              </span>
-              <span className="rounded-full border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 font-mono text-[7.5px] font-medium uppercase leading-none tracking-[0.1em] text-zinc-500 dark:border-[#2e2e2e] dark:bg-[#141414] dark:text-[#8f8f8f] sm:px-2 sm:text-[9px] sm:tracking-[0.12em]">
-                Drop 01
-              </span>
-            </>
+            <span className="font-sans text-[12.5px] font-medium text-zinc-500 sm:text-[13.5px] dark:text-neutral-400">
+              Coming Soon
+            </span>
           ) : (
             <>
-              <span className="text-[11.5px] font-semibold tracking-[-0.01em] text-zinc-900 tabular-nums dark:text-white sm:text-[14.5px]">
+              <span className="font-sans text-[13px] font-semibold tracking-[-0.01em] text-zinc-950 tabular-nums sm:text-[14.5px] dark:text-white">
                 {formatCurrencyPrice(product.price ?? 0, currency)}
               </span>
               {product.originalPrice ? (
-                <span className="text-[9.5px] font-normal text-zinc-400 line-through tabular-nums dark:text-[#666666] sm:text-[12px]">
+                <span className="font-sans text-[11.5px] font-normal text-zinc-400 line-through tabular-nums sm:text-[13px] dark:text-neutral-500">
                   {formatCurrencyPrice(product.originalPrice, currency)}
-                </span>
-              ) : null}
-              {discountPercent ? (
-                <span className="rounded-full border border-[#03bf93]/35 bg-[#03bf93]/10 px-1.5 py-0.5 font-mono text-[7.5px] font-semibold uppercase leading-none tracking-[0.1em] text-[#027559] dark:border-[#03bf93]/30 dark:text-[#03bf93] sm:px-2 sm:text-[9px] sm:tracking-[0.12em]">
-                  {discountPercent}% OFF
                 </span>
               ) : null}
             </>
@@ -275,25 +276,67 @@ function ShopProductCard({
         </div>
       </Link>
 
-      {/* Full-Width Bottom Action */}
-      <div className="border-t border-zinc-200 dark:border-[#262626]">
-        {product.comingSoon ? (
-          <Link
-            href={`/product/${product.id}/`}
-            className="flex min-h-9 w-full items-center justify-center text-[9.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-[#9a9a9a] dark:hover:bg-white/5 dark:hover:text-white sm:min-h-11 sm:text-[10.5px] sm:tracking-[0.18em]"
-          >
-            Coming Soon
-          </Link>
-        ) : (
+      {/* Inline Size Selector Pills + Circular Quick-Add (+) Button */}
+      {!product.comingSoon ? (
+        <div
+          aria-label={`Select size and add ${product.name}`}
+          className="mt-2.5 flex items-center gap-1.5"
+        >
+          <div className="scrollbar-hide flex min-w-0 items-center gap-1 overflow-x-auto">
+            {sizeOptions.map((size) => {
+              const active = selectedSize === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSelectedSize((prev) => (prev === size ? null : size));
+                    setSizePrompt(false);
+                  }}
+                  className={`inline-flex h-[24px] min-w-[24px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[4px] border px-1.5 font-sans text-[9.5px] font-medium uppercase leading-none tracking-[0.02em] transition-[background-color,border-color,color,transform] duration-[120ms] ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] sm:h-[26px] sm:min-w-[26px] sm:px-1.5 sm:text-[10px] dark:focus-visible:ring-[#03bf93] ${
+                    active
+                      ? "border-black !bg-black font-semibold !text-white dark:border-white dark:!bg-white dark:!text-black"
+                      : sizePrompt
+                        ? "border-[#027559] bg-[#027559]/10 text-[#027559] dark:border-[#03bf93] dark:bg-[#03bf93]/15 dark:text-[#03bf93]"
+                        : "border-zinc-300/90 bg-transparent text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-white dark:hover:text-white"
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
-            onClick={() => onQuickAdd("M")}
-            className="flex min-h-9 w-full cursor-pointer items-center justify-center text-[9.5px] font-semibold uppercase tracking-[0.14em] text-zinc-900 transition-colors hover:bg-[#03bf93] hover:text-[#051410] dark:text-[#f5f5f5] dark:hover:bg-[#f5f5f5] dark:hover:text-[#080808] sm:min-h-11 sm:text-[10.5px] sm:tracking-[0.18em]"
+            onClick={() => {
+              const targetSize =
+                selectedSize ?? (sizeOptions.length === 1 ? sizeOptions[0] : null);
+              if (!targetSize) {
+                setSizePrompt(true);
+                return;
+              }
+              onQuickAdd(targetSize);
+              setJustAdded(true);
+            }}
+            aria-label={
+              selectedSize
+                ? `Add ${product.name} size ${selectedSize} to bag`
+                : sizeOptions.length === 1
+                  ? `Add ${product.name} (${sizeOptions[0]}) to bag`
+                  : `Select a size for ${product.name} before adding to bag`
+            }
+            className={`inline-flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 ease-out hover:scale-105 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] sm:h-[26px] sm:w-[26px] dark:focus-visible:ring-[#03bf93] ${
+              justAdded
+                ? "!bg-[#027559] !text-white dark:!bg-[#03bf93] dark:!text-[#051410]"
+                : "!bg-black !text-white hover:!bg-[#027559] dark:!bg-white dark:!text-black dark:hover:!bg-[#03bf93] dark:hover:!text-[#051410]"
+            }`}
           >
-            Add to Cart
+            <StoreIcon name={justAdded ? "check" : "plus"} size={13} />
           </button>
-        )}
-      </div>
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -823,7 +866,7 @@ function ShopAllPageInner({
           {/* 3-Column Minimalist Product Grid */}
           <div id="new-arrivals">
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product) => (
                   <ShopProductCard
                     key={product.id}

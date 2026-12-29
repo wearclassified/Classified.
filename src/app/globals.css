@@ -1642,3 +1642,57 @@ html.dark .storefront-shell .store-mega-panel {
     animation: none;
   }
 }
+
+/* Bag drawer motion & striped free-delivery progress fill */
+@keyframes bag-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bag-stripes-move {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 20px 0;
+  }
+}
+
+.bag-drawer-enter {
+  animation: bag-drawer-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bag-progress-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #027559 0px,
+    #027559 4px,
+    #059974 4px,
+    #059974 8px
+  );
+  background-size: 20px 20px;
+  animation: bag-stripes-move 1.4s linear infinite;
+}
+
+.dark .bag-progress-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #03bf93 0px,
+    #03bf93 4px,
+    #029673 4px,
+    #029673 8px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-drawer-enter,
+  .bag-progress-stripes {
+    animation: none;
+  }
+}
