@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { useStorefrontWishlist } from "../hooks/use-storefront-wishlist";
@@ -179,7 +179,11 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxClosing, setLightboxClosing] = useState(false);
   const [lightboxDirection, setLightboxDirection] = useState<"open" | "next" | "prev">("open");
+  const [floatingNavTop, setFloatingNavTop] = useState(72);
+  const [isNavStuck, setIsNavStuck] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const closeTimerRef = useRef<number | null>(null);
+  const sectionNavRef = useRef<HTMLElement | null>(null);
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lightboxFrameRef = useRef<HTMLDivElement | null>(null);
   const originRectRef = useRef<DOMRect | null>(null);
@@ -436,7 +440,33 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
 
     const updateActiveSection = () => {
       rafId = 0;
+
+      // Measure the live desktop header bottom so the sticky section bar docks cleanly below it
+      // whether the announcement bar is visible or dismissed.
+      if (window.innerWidth >= 1024) {
+        const headerEl = document.querySelector<HTMLElement>("header.store-header.lg\\:block");
+        const headerBottom = headerEl
+          ? Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom))
+          : 72;
+        setFloatingNavTop(headerBottom);
+        const navEl = sectionNavRef.current;
+        if (navEl) {
+          setIsNavStuck(navEl.getBoundingClientRect().top <= headerBottom + 2);
+        }
+      } else {
+        setIsNavStuck(false);
+      }
+
+      const galleryEl = document.getElementById("gallery");
       const reviewsEl = document.getElementById("reviews");
+      if (galleryEl && reviewsEl) {
+        const startTop = galleryEl.getBoundingClientRect().top;
+        const endBottom = reviewsEl.getBoundingClientRect().bottom - window.innerHeight;
+        const total = Math.max(1, endBottom - startTop);
+        const progress = Math.min(1, Math.max(0, -startTop / total));
+        setScrollProgress(progress);
+      }
+
       if (reviewsEl && reviewsEl.getBoundingClientRect().bottom <= window.innerHeight + 80) {
         setActiveSection("reviews");
         return;
@@ -445,7 +475,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
       const probeY =
         window.innerWidth < 1024
           ? Math.min(window.innerHeight * 0.42, 360)
-          : window.innerHeight * 0.34;
+          : window.innerHeight * 0.36;
       let current: SectionId = SECTION_LINKS[0].id;
 
       for (const link of SECTION_LINKS) {
@@ -474,6 +504,24 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
       }
     };
 
+    const headerEl = document.querySelector<HTMLElement>("header.store-header.lg\\:block");
+    const stickyShellEl = headerEl?.closest<HTMLElement>(".sticky");
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && (stickyShellEl || headerEl)
+        ? new ResizeObserver(() => onScrollOrResize())
+        : null;
+    if (resizeObserver && stickyShellEl) {
+      resizeObserver.observe(stickyShellEl);
+    } else if (resizeObserver && headerEl) {
+      resizeObserver.observe(headerEl);
+    }
+
+    const attrObserver = new MutationObserver(() => onScrollOrResize());
+    attrObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-top-bar"],
+    });
+
     updateActiveSection();
     // Capture-phase scroll listener catches scrolling whether it occurs on window, html, or body.
     document.addEventListener("scroll", onScrollOrResize, { passive: true, capture: true });
@@ -481,6 +529,8 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
     window.addEventListener("resize", onScrollOrResize, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      attrObserver.disconnect();
       document.removeEventListener("scroll", onScrollOrResize, true);
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
@@ -772,41 +822,93 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
 
           {/* BELOW-THE-FOLD: Editorial Narrative (starts right below mobile hero) */}
           <div className="px-4 pb-[210px] pt-6 sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f]">
-          {/* Desktop Section Jump Nav (lives inside floating mobile sheet on < lg) */}
+          {/* Desktop Sticky Section Jump Bar (locks cleanly underneath top header on scroll) */}
           <nav
+            ref={sectionNavRef}
             aria-label="Product sections"
-            className="scrollbar-hide hidden items-center gap-5 overflow-x-auto border-b border-[#DEDCD5] pb-3.5 dark:border-[#1f1f1f] lg:flex"
+            data-stuck={isNavStuck ? "true" : "false"}
+            style={{ top: `${floatingNavTop}px` }}
+            className={`sticky z-[25] hidden items-center justify-between gap-6 border-b py-3.5 transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none lg:flex ${
+              isNavStuck
+                ? "border-[#DEDCD5] bg-[#F6F5F2]/95 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md dark:border-[#242424] dark:bg-[#070707]/95 dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.85)]"
+                : "border-[#DEDCD5] bg-transparent dark:border-[#1f1f1f]"
+            }`}
           >
-            {SECTION_LINKS.map((link, index) => {
-              const active = activeSection === link.id;
-              return (
-                <div key={link.id} className="flex shrink-0 items-center gap-4 sm:gap-5">
-                  {index > 0 ? (
-                    <span aria-hidden="true" className="text-[11px] text-zinc-400 dark:text-neutral-600">
-                      /
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection(link.id)}
-                    className={`cursor-pointer whitespace-nowrap border-b-[1.5px] pb-1 font-sans text-[10.5px] font-medium uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
-                      active
-                        ? "border-[#027559] text-zinc-950 dark:border-[#03bf93] dark:text-white"
-                        : "border-transparent text-zinc-500 hover:text-zinc-950 dark:text-neutral-400 dark:hover:text-white"
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                </div>
-              );
-            })}
+            {/* Mask cropped imagery behind the floating top header pills once docked */}
+            <span
+              aria-hidden="true"
+              style={{ height: `${floatingNavTop}px` }}
+              className={`pointer-events-none absolute inset-x-0 bottom-full bg-[#F6F5F2]/95 backdrop-blur-md transition-opacity duration-200 motion-reduce:transition-none dark:bg-[#070707]/95 ${
+                isNavStuck ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            <div className="scrollbar-hide flex min-w-0 items-center gap-4 overflow-x-auto sm:gap-5">
+              {SECTION_LINKS.map((link, index) => {
+                const active = activeSection === link.id;
+                return (
+                  <Fragment key={link.id}>
+                    {index > 0 ? (
+                      <span
+                        aria-hidden="true"
+                        className="text-[11px] text-zinc-400 dark:text-neutral-600"
+                      >
+                        /
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(link.id)}
+                      className={`shrink-0 cursor-pointer whitespace-nowrap border-b-[1.5px] pb-1 font-sans text-[10.5px] uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
+                        active
+                          ? "border-[#027559] font-semibold text-zinc-950 dark:border-[#03bf93] dark:text-white"
+                          : "border-transparent font-medium text-zinc-500 hover:text-zinc-950 dark:text-neutral-400 dark:hover:text-white"
+                      }`}
+                    >
+                      {link.label}
+                    </button>
+                  </Fragment>
+                );
+              })}
+            </div>
+
+            <div
+              className={`flex shrink-0 items-center gap-4 transition-opacity duration-200 motion-reduce:transition-none ${
+                isNavStuck ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+            >
+              <span className="hidden max-w-[200px] truncate font-serif text-[14.5px] font-medium tracking-[-0.01em] text-zinc-800 xl:inline dark:text-zinc-200">
+                {product.name}.
+              </span>
+              <button
+                type="button"
+                tabIndex={isNavStuck ? 0 : -1}
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
+                  document.body.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="cursor-pointer whitespace-nowrap font-sans text-[10px] font-medium uppercase tracking-[0.15em] text-zinc-500 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+              >
+                Top <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">↑</span>
+              </button>
+            </div>
+
+            {/* Subtle GPU-composited emerald reading-progress line along the bottom border */}
+            <span
+              aria-hidden="true"
+              style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
+              className={`pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-[#027559] transition-opacity duration-200 motion-reduce:transition-none dark:bg-[#03bf93] ${
+                isNavStuck ? "opacity-100" : "opacity-0"
+              }`}
+            />
           </nav>
 
           {/* Product gallery. */}
           <section
             id="gallery"
             aria-labelledby="pdp-gallery-heading"
-            className="scroll-mt-32 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
+            className="scroll-mt-44 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
           >
             <div className="flex items-baseline justify-between gap-3">
               <h2
@@ -866,7 +968,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           <section
             id="details"
             aria-labelledby="pdp-material-heading"
-            className="scroll-mt-32 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
+            className="scroll-mt-44 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
           >
             <h2
               id="pdp-material-heading"
@@ -907,7 +1009,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           <section
             id="craft"
             aria-labelledby="pdp-construction-heading"
-            className="scroll-mt-32 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
+            className="scroll-mt-44 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
           >
             <h2
               id="pdp-construction-heading"
@@ -955,7 +1057,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           <section
             id="fit"
             aria-labelledby="pdp-fit-heading"
-            className="scroll-mt-32 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
+            className="scroll-mt-44 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
           >
             <h2
               id="pdp-fit-heading"
@@ -1004,7 +1106,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           <section
             id="care"
             aria-labelledby="pdp-care-heading"
-            className="scroll-mt-32 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
+            className="scroll-mt-44 border-b border-[#DEDCD5] py-10 dark:border-[#1f1f1f] sm:py-12"
           >
             <h2
               id="pdp-care-heading"
@@ -1014,6 +1116,28 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
             </h2>
 
             <div className="mt-4 border-t border-[#DEDCD5] dark:border-[#1f1f1f]">
+              <div className="lg:hidden">
+                <EditorialAccordion
+                  title="Product details"
+                  open={detailsOpen}
+                  onToggle={() => setDetailsOpen((prev) => !prev)}
+                >
+                  {product.description ? <p className="mb-3">{product.description}</p> : null}
+                  {product.specs?.length ? (
+                    <ul className="space-y-1.5">
+                      {product.specs.map((spec) => (
+                        <li key={spec} className="flex items-start gap-2">
+                          <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">
+                            ―
+                          </span>
+                          <span>{spec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </EditorialAccordion>
+              </div>
+
               <EditorialAccordion
                 title="Care instructions"
                 open={careOpen === "care"}
@@ -1066,7 +1190,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           <section
             id="reviews"
             aria-labelledby="pdp-reviews-heading"
-            className="scroll-mt-32 pt-10 sm:pt-12"
+            className="scroll-mt-44 pt-10 sm:pt-12"
           >
             <h2
               id="pdp-reviews-heading"
@@ -1302,7 +1426,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
               </button>
             </div>
 
-            {/* Row 4: Section Jump Nav */}
+            {/* Row 4: Section Jump Nav (matches desktop active emerald underline style) */}
             <nav
               aria-label="Product sections"
               className="mt-3.5 flex items-center justify-between border-t border-white/10 pt-3"
@@ -1310,7 +1434,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
               {SECTION_LINKS.map((link, index) => {
                 const active = activeSection === link.id;
                 return (
-                  <div key={link.id} className="contents">
+                  <Fragment key={link.id}>
                     {index > 0 ? (
                       <span aria-hidden="true" className="text-[9.5px] !text-white/35">
                         /
@@ -1319,13 +1443,19 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                     <button
                       type="button"
                       onClick={() => scrollToSection(link.id)}
-                      className={`cursor-pointer whitespace-nowrap font-sans text-[8.5px] font-medium uppercase tracking-[0.08em] transition-colors sm:text-[10px] sm:tracking-[0.12em] ${
+                      className={`relative cursor-pointer whitespace-nowrap pb-1 font-sans text-[8.5px] font-semibold uppercase tracking-[0.08em] transition-colors sm:text-[10px] sm:tracking-[0.12em] ${
                         active ? "!text-[#03bf93]" : "!text-white/75 hover:!text-white"
                       }`}
                     >
                       {link.label}
+                      {active ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full !bg-[#03bf93]"
+                        />
+                      ) : null}
                     </button>
-                  </div>
+                  </Fragment>
                 );
               })}
             </nav>
