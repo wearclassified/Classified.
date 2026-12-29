@@ -85,12 +85,23 @@ function FilterSection({
       >
         <span>{title}</span>
         <StoreIcon
-          name={open ? "chevron-down" : "chevron-up"}
+          name="chevron-down"
           size={14}
-          className="text-[#027559] dark:text-[#03bf93]"
+          className={`text-[#027559] transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-[#03bf93] ${
+            open ? "rotate-0" : "-rotate-180"
+          }`}
         />
       </button>
-      {open ? <div className="mt-3.5">{children}</div> : null}
+      <div
+        aria-hidden={!open}
+        className={`grid transition-[grid-template-rows,opacity,visibility] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          open ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="pt-3.5">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -662,7 +673,7 @@ function ShopAllPageInner({
   );
 
   return (
-    <div className="bg-[#F6F5F2] pb-14 text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5] sm:pb-20">
+    <div className="bg-[#ffffff] pb-14 text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5] sm:pb-20">
       {/* Oversized Centered Editorial Title ("The Shop") */}
       <div className="overflow-hidden border-b border-zinc-200 px-4 pt-6 dark:border-zinc-800/90 sm:px-8 sm:pt-10 lg:px-14 lg:pt-12">
         <h1 className="translate-y-[0.13em] select-none whitespace-nowrap text-center text-[clamp(2.35rem,9.5vw,8.5rem)] font-bold leading-[0.82] tracking-[-0.045em] text-zinc-950 dark:text-white">
@@ -697,7 +708,7 @@ function ShopAllPageInner({
                 aria-expanded={mobileFiltersOpen}
                 aria-controls="mobile-filter-drawer"
                 onClick={() => setMobileFiltersOpen(true)}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] lg:hidden ${
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-[color,background-color,border-color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] lg:hidden ${
                   activeFilterCount > 0
                     ? "border-[#027559] bg-[#027559]/10 text-[#027559] dark:border-[#03bf93] dark:bg-[#03bf93]/10 dark:text-[#03bf93]"
                     : "border-zinc-300 bg-transparent text-zinc-900 hover:border-zinc-500 dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:hover:border-zinc-500"
@@ -801,14 +812,18 @@ function ShopAllPageInner({
                 setMobileFiltersOpen(false);
                 filterTriggerRef.current?.focus();
               }}
-              className={`absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+              className={`absolute inset-0 bg-black/50 backdrop-blur-[4px] transition-opacity duration-[320ms] ease-out will-change-[opacity] motion-reduce:transition-none ${
                 mobileFiltersOpen ? "opacity-100" : "opacity-0"
               }`}
             />
 
             <aside
-              className={`absolute inset-y-0 left-0 flex h-dvh w-[min(86vw,340px)] flex-col border-r border-zinc-200 bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-[#1f1f1f] dark:bg-[#080808] ${
-                mobileFiltersOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+              style={{
+                transform: mobileFiltersOpen ? "translate3d(0, 0, 0)" : "translate3d(-100%, 0, 0)",
+                visibility: mobileFiltersOpen ? "visible" : "hidden",
+              }}
+              className={`absolute inset-y-0 left-0 flex h-dvh w-[min(86vw,340px)] flex-col border-r border-zinc-200 bg-white shadow-2xl transition-[transform,opacity,visibility] duration-[380ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none dark:border-[#1f1f1f] dark:bg-[#0a0a0a] ${
+                mobileFiltersOpen ? "opacity-100" : "opacity-90"
               }`}
             >
               <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-[#1f1f1f]">
@@ -839,7 +854,7 @@ function ShopAllPageInner({
                 {renderFilterSections(false)}
               </div>
 
-              <div className="grid shrink-0 grid-cols-[auto_1fr] gap-2.5 border-t border-zinc-200 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 dark:border-[#1f1f1f] dark:bg-[#080808]">
+              <div className="grid shrink-0 grid-cols-[auto_1fr] gap-2.5 border-t border-zinc-200 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 dark:border-[#1f1f1f] dark:bg-[#0a0a0a]">
                 <button
                   type="button"
                   disabled={activeFilterCount === 0}

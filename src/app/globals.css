@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #F6F5F2;
+  --background: #ffffff;
   --foreground: #171717;
   --cb-input-bg: #ffffff;
   --cb-input-text: #18181b;
@@ -1207,17 +1207,17 @@ textarea:focus-visible {
 html:not(.dark) .storefront-shell,
 html:not(.dark) .storefront-shell #street-motion,
 html:not(.dark) .storefront-shell #editorial-lookbook {
-  background-color: #F6F5F2;
+  background-color: #ffffff;
   color: #111111;
 }
 
 html:not(.dark) .storefront-shell [class*="bg-[#080808]"] {
-  background-color: #F6F5F2;
+  background-color: #ffffff;
 }
 
 html:not(.dark) .storefront-shell [class*="bg-[#080808]/80"],
 html:not(.dark) .storefront-shell [class*="bg-[#080808]/95"] {
-  background-color: rgb(246 245 242 / 0.88);
+  background-color: rgb(255 255 255 / 0.88);
 }
 
 html:not(.dark) .storefront-shell [class*="bg-[#080808]/85"] {

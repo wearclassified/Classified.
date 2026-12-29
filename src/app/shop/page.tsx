@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ShopRoute() {
   return (
     <StorefrontPageShell>
-      <Suspense fallback={<div className="min-h-dvh bg-[#F6F5F2] dark:bg-[#080808]" />}>
+      <Suspense fallback={<div className="min-h-dvh bg-[#ffffff] dark:bg-[#080808]" />}>
         <ShopAllPage />
       </Suspense>
     </StorefrontPageShell>

@@ -120,7 +120,7 @@ function CollectionGraphicBanner({
       {/* Soft bottom dissolve into page background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#F6F5F2] dark:to-[#080808]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#ffffff] dark:to-[#080808]"
       />
 
       <div className="store-container relative">

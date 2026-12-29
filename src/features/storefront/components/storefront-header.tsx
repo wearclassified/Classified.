@@ -299,6 +299,10 @@ export function StorefrontHeader({
   }, [searchPhase]);
 
   const showSearchBackdrop = searchPhase !== "closed";
+  const isSearchDimmed = searchPhase === "open";
+  const searchSiblingClass = `${
+    isSearchActive ? "pointer-events-none select-none" : "pointer-events-auto"
+  } ${isSearchDimmed ? "opacity-35 blur-[5px]" : ""}`;
 
   return (
     <>
@@ -337,9 +341,7 @@ export function StorefrontHeader({
                 href="/"
                 aria-label="Classified home"
                 tabIndex={isSearchActive ? -1 : undefined}
-                className={`inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${
-                  isSearchActive ? "pointer-events-none" : "pointer-events-auto"
-                } ${pillCardClass}`}
+                className={`inline-flex h-11 w-fit items-center rounded-full px-4 leading-none transition-[background-color,border-color,box-shadow,opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass} ${pillCardClass}`}
               >
                 <BrandLogo showMark={false} className="text-[1.65rem] tracking-tight text-[#f5f5f5]" />
               </Link>
@@ -351,9 +353,7 @@ export function StorefrontHeader({
                   moveNavIndicator(activeMegaId);
                   scheduleCloseMegaMenu();
                 }}
-                className={`store-nav-sliding relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-[background-color,border-color,box-shadow] duration-200 ${
-                  isSearchActive ? "pointer-events-none" : "pointer-events-auto"
-                } ${pillCardClass}`}
+                className={`store-nav-sliding relative flex h-11 items-center gap-1 rounded-full px-[3px] transition-[background-color,border-color,box-shadow,opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass} ${pillCardClass}`}
               >
                 <span
                   ref={navIndicatorRef}
@@ -435,9 +435,7 @@ export function StorefrontHeader({
                   onQuickView={onQuickView}
                 />
                 <div
-                  className={`flex items-center gap-2 ${
-                    isSearchActive ? "pointer-events-none" : "pointer-events-auto"
-                  }`}
+                  className={`flex items-center gap-2 transition-[opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass}`}
                 >
                   <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
                     <StoreIcon name="bag" />
@@ -630,9 +628,7 @@ export function StorefrontHeader({
               href="/"
               aria-label="Classified home"
               tabIndex={isSearchActive ? -1 : undefined}
-              className={`store-mobile-logo inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-[background-color,border-color,box-shadow] duration-200 ${
-                isSearchActive ? "pointer-events-none" : "pointer-events-auto"
-              } ${pillCardClass}`}
+              className={`store-mobile-logo inline-flex h-10 w-fit items-center rounded-full px-3.5 leading-none transition-[background-color,border-color,box-shadow,opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass} ${pillCardClass}`}
             >
               <BrandLogo showMark={false} className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>

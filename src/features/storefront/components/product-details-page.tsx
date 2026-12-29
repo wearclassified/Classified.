@@ -863,7 +863,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
             addToCart(product, selectedSize);
             setJustAdded(true);
           }}
-          className="flex h-[50px] flex-1 cursor-pointer items-center justify-center rounded-lg !bg-black px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-white transition-colors hover:!bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F2] dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-black"
+          className="flex h-[50px] flex-1 cursor-pointer items-center justify-center rounded-lg !bg-black px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-white transition-colors hover:!bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff] dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-black"
         >
           {product.comingSoon ? "Coming Soon" : justAdded ? "Added ✓" : "Add to Bag"}
         </button>
@@ -940,12 +940,12 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   );
 
   return (
-    <div className="bg-[#F6F5F2] text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5]">
+    <div className="bg-[#ffffff] text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5]">
       {/* Full-width frosted header backdrop once docked so cropped text/imagery never peeks behind pills */}
       <div
         aria-hidden="true"
         style={{ height: `${dockRect.top}px` }}
-        className={`pointer-events-none fixed inset-x-0 top-0 z-[24] bg-[#F6F5F2]/95 backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none dark:bg-[#070707]/95 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[24] bg-[#ffffff]/95 backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none dark:bg-[#070707]/95 ${
           isNavDocked ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -967,7 +967,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   width: "100%",
                 }
           }
-          className="fixed z-[25] flex items-center justify-between gap-6 border-b border-[#DEDCD5] bg-[#F6F5F2]/95 px-4 py-3 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md sm:px-8 lg:px-0 lg:py-3.5 dark:border-[#242424] dark:bg-[#070707]/95 dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.85)]"
+          className="fixed z-[25] flex items-center justify-between gap-6 border-b border-[#DEDCD5] bg-[#ffffff]/95 px-4 py-3 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md sm:px-8 lg:px-0 lg:py-3.5 dark:border-[#242424] dark:bg-[#070707]/95 dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.85)]"
         >
           {renderSectionTabButtons(true)}
 

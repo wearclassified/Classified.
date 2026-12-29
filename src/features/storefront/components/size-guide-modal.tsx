@@ -97,7 +97,7 @@ export function SizeGuideModal({
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="scrollbar-hide relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-[#F6F5F2] p-4 text-zinc-950 shadow-[0_24px_70px_rgba(0,0,0,0.35)] motion-safe:animate-[cb-modal-in_240ms_cubic-bezier(0.22,1,0.36,1)_both] sm:rounded-[24px] sm:p-7 dark:border-white/15 dark:bg-[#141414] dark:text-white dark:shadow-[0_24px_70px_rgba(0,0,0,0.7)]"
+        className="scrollbar-hide relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-black/10 bg-[#ffffff] p-4 text-zinc-950 shadow-[0_24px_70px_rgba(0,0,0,0.35)] motion-safe:animate-[cb-modal-in_240ms_cubic-bezier(0.22,1,0.36,1)_both] sm:rounded-[24px] sm:p-7 dark:border-white/15 dark:bg-[#141414] dark:text-white dark:shadow-[0_24px_70px_rgba(0,0,0,0.7)]"
       >
         {/* Header — scoped strictly to this product's category */}
         <div className="flex items-start justify-between gap-3 border-b border-[#DEDCD5] pb-4 sm:gap-4 sm:pb-5 dark:border-white/12">

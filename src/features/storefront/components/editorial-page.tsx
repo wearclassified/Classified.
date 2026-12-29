@@ -1276,7 +1276,7 @@ export function ContactPage() {
               <div className="pt-1">
                 <button
                   type="submit"
-                  className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl !bg-black px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-white transition-colors hover:!bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F2] dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-[#141414]"
+                  className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl !bg-black px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-white transition-colors hover:!bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff] dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-[#141414]"
                 >
                   <span>Submit Inquiry</span>
                   <StoreIcon name="arrow-right" size={16} />

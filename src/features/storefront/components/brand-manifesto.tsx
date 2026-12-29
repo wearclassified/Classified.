@@ -302,7 +302,7 @@ export function BrandManifesto() {
       ref={sectionRef}
       id="manifesto"
       aria-label="The Manifesto and Private Access"
-      className="store-manifesto relative w-full overflow-hidden rounded-none border-y !border-[#e4e2dc] !bg-[#f6f5f2] !text-[#0a0a0a] transition-colors duration-300 dark:!border-[#161616] dark:!bg-[#080808] dark:!text-[#f5f5f5]"
+      className="store-manifesto relative w-full overflow-hidden rounded-none border-y !border-[#e4e2dc] !bg-[#ffffff] !text-[#0a0a0a] transition-colors duration-300 dark:!border-[#161616] dark:!bg-[#080808] dark:!text-[#f5f5f5]"
     >
       <div
         id="membership"

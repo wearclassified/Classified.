@@ -762,10 +762,10 @@ function OverlayFrame({
       ? "fixed inset-0 z-[80] flex items-start justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
       : "fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4";
   const panelClass = isDrawer
-    ? "bag-drawer-enter relative z-10 flex h-dvh w-full max-w-[460px] flex-col overflow-hidden border-l border-zinc-200 bg-[#F6F5F2] text-zinc-950 shadow-2xl dark:border-[#242424] dark:bg-[#0a0a0a] dark:text-[#f5f5f5]"
+    ? "bag-drawer-enter relative z-10 flex h-dvh w-full max-w-[460px] flex-col overflow-hidden border-l border-zinc-200 bg-[#ffffff] text-zinc-950 shadow-2xl dark:border-[#242424] dark:bg-[#0a0a0a] dark:text-[#f5f5f5]"
     : align === "top"
-      ? "relative z-10 mt-14 flex max-h-[85dvh] w-full max-w-[700px] flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-[#F6F5F2] p-5 text-zinc-950 shadow-2xl dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white sm:mt-20 sm:p-7"
-      : "relative z-10 flex max-h-[90dvh] w-full max-w-[760px] flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-[#F6F5F2] p-5 text-zinc-950 shadow-2xl dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white sm:p-7";
+      ? "relative z-10 mt-14 flex max-h-[85dvh] w-full max-w-[700px] flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-[#ffffff] p-5 text-zinc-950 shadow-2xl dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white sm:mt-20 sm:p-7"
+      : "relative z-10 flex max-h-[90dvh] w-full max-w-[760px] flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-[#ffffff] p-5 text-zinc-950 shadow-2xl dark:border-[#2a2a2a] dark:bg-[#101010] dark:text-white sm:p-7";
 
   return (
     <div className={wrapperClass}>
