@@ -24,6 +24,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
@@ -1543,4 +1544,101 @@ html.dark .storefront-shell .store-mega-panel {
   background-color: #ffffff;
   border-color: #e4e4e7;
   color: #0a0a0a;
+}
+
+@keyframes pdp-lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pdp-lightbox-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pdp-lightbox-img-open {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pdp-lightbox-img-close {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.95);
+  }
+}
+
+@keyframes pdp-lightbox-slide-next {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pdp-lightbox-slide-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.pdp-lightbox-enter {
+  animation: pdp-lightbox-in 260ms ease-out both;
+}
+
+.pdp-lightbox-exit {
+  animation: pdp-lightbox-out 200ms ease-out both;
+}
+
+.pdp-lightbox-img-open {
+  animation: pdp-lightbox-img-open 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pdp-lightbox-img-close {
+  animation: pdp-lightbox-img-close 200ms ease-out both;
+}
+
+.pdp-lightbox-img-next {
+  animation: pdp-lightbox-slide-next 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pdp-lightbox-img-prev {
+  animation: pdp-lightbox-slide-prev 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-lightbox-enter,
+  .pdp-lightbox-exit,
+  .pdp-lightbox-img-open,
+  .pdp-lightbox-img-close,
+  .pdp-lightbox-img-next,
+  .pdp-lightbox-img-prev {
+    animation: none;
+  }
 }

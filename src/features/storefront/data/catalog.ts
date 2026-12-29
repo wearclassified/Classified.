@@ -22,6 +22,8 @@ export type StoreProduct = {
   originalPrice?: number;
   image: string;
   hoverImage?: string;
+  heroImageLight?: string;
+  heroImageDark?: string;
   imageAlt: string;
   label?: string;
   dropBadge?: string;
@@ -288,6 +290,8 @@ export const storeProducts: StoreProduct[] = [
     originalPrice: 4980,
     image: "/images/product-core-oversized-tee.webp",
     hoverImage: "/images/category-tees.webp",
+    heroImageLight: "/images/hero-model-light.webp",
+    heroImageDark: "/images/hero-model-dark.webp",
     imageAlt: "Classified Core Oversized Tee in heavyweight black cotton featuring Greek statue back print",
     label: "New",
     dropBadge: "Trending",
@@ -428,6 +432,8 @@ export const storeProducts: StoreProduct[] = [
     originalPrice: 5380,
     image: "/images/subcategory-acid-wash.webp",
     hoverImage: "/images/subcategory-heavyweight.webp",
+    heroImageLight: "/images/manifesto-genesis-black.webp",
+    heroImageDark: "/images/manifesto-genesis-white.webp",
     imageAlt: "Classified Acid Wash Oversized Tee in vintage charcoal wash",
     label: "Limited",
     dropBadge: "Limited",

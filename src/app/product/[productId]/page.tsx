@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProductDetailsPage } from "@/features/storefront/components/catalog-pages";
+import { ProductDetailsPage } from "@/features/storefront/components/product-details-page";
 import { StorefrontPageShell } from "@/features/storefront/components/storefront-page-shell";
 import { storeProducts } from "@/features/storefront/data/catalog";
 

@@ -19,9 +19,10 @@ const geistMono = Geist_Mono({
 const editorialSerif = Cormorant_Garamond({
   variable: "--font-editorial-serif",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 export const viewport: Viewport = {
