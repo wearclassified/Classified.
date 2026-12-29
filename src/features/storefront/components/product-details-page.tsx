@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { getDiscountPercent, type StoreProduct } from "../data/catalog";
+import { directoryCategories } from "../data/category-directory";
 import { useStorefrontWishlist } from "../hooks/use-storefront-wishlist";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
@@ -169,6 +170,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const [colorOverride, setColorOverride] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState<SectionId>("gallery");
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
   const [careOpen, setCareOpen] = useState<"care" | "shipping" | "exchange" | null>(null);
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
@@ -179,8 +181,18 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxClosing, setLightboxClosing] = useState(false);
   const [lightboxDirection, setLightboxDirection] = useState<"open" | "next" | "prev">("open");
-  const [floatingNavTop, setFloatingNavTop] = useState(72);
-  const [isNavStuck, setIsNavStuck] = useState(false);
+  const [dockRect, setDockRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    isDesktop: boolean;
+  }>({
+    top: 72,
+    left: 0,
+    width: 0,
+    isDesktop: true,
+  });
+  const [isNavDocked, setIsNavDocked] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const closeTimerRef = useRef<number | null>(null);
   const sectionNavRef = useRef<HTMLElement | null>(null);
@@ -438,27 +450,53 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   useEffect(() => {
     let rafId = 0;
 
+    const findVisibleHeader = () =>
+      Array.from(document.querySelectorAll<HTMLElement>("header.store-header")).find(
+        (el) => el.getBoundingClientRect().height > 0,
+      ) ?? null;
+
     const updateActiveSection = () => {
       rafId = 0;
 
-      // Measure the live desktop header bottom so the sticky section bar docks cleanly below it
-      // whether the announcement bar is visible or dismissed.
-      if (window.innerWidth >= 1024) {
-        const headerEl = document.querySelector<HTMLElement>("header.store-header.lg\\:block");
-        const headerBottom = headerEl
-          ? Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom))
-          : 72;
-        setFloatingNavTop(headerBottom);
-        const navEl = sectionNavRef.current;
-        if (navEl) {
-          setIsNavStuck(navEl.getBoundingClientRect().top <= headerBottom + 2);
-        }
-      } else {
-        setIsNavStuck(false);
-      }
-
       const galleryEl = document.getElementById("gallery");
       const reviewsEl = document.getElementById("reviews");
+      const isDesktop = window.innerWidth >= 1024;
+
+      // Measure the live visible header bottom (mobile 56px / desktop 72px, plus announcement bar)
+      // and the unified in-flow nav slot so the fixed section bar locks directly below "Classified."
+      // across all viewports.
+      const headerEl = findVisibleHeader();
+      const headerBottom = headerEl
+        ? Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom))
+        : isDesktop
+          ? 72
+          : 56;
+      const navEl = sectionNavRef.current;
+      if (navEl) {
+        const navRect = navEl.getBoundingClientRect();
+        const pastNav = navRect.top <= headerBottom;
+        const beforeFooter = reviewsEl
+          ? reviewsEl.getBoundingClientRect().bottom > headerBottom + 80
+          : true;
+        const nextDocked = pastNav && beforeFooter && navRect.width > 0;
+        setDockRect((prev) => {
+          const nextLeft = isDesktop ? Math.round(navRect.left) : 0;
+          const nextWidth = isDesktop ? Math.round(navRect.width) : window.innerWidth;
+          if (
+            prev.top === headerBottom &&
+            prev.left === nextLeft &&
+            prev.width === nextWidth &&
+            prev.isDesktop === isDesktop
+          ) {
+            return prev;
+          }
+          return { top: headerBottom, left: nextLeft, width: nextWidth, isDesktop };
+        });
+        setIsNavDocked(nextDocked);
+      } else {
+        setIsNavDocked(false);
+      }
+
       if (galleryEl && reviewsEl) {
         const startTop = galleryEl.getBoundingClientRect().top;
         const endBottom = reviewsEl.getBoundingClientRect().bottom - window.innerHeight;
@@ -473,7 +511,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
       }
 
       const probeY =
-        window.innerWidth < 1024
+        !isDesktop
           ? Math.min(window.innerHeight * 0.42, 360)
           : window.innerHeight * 0.36;
       let current: SectionId = SECTION_LINKS[0].id;
@@ -504,16 +542,14 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
       }
     };
 
-    const headerEl = document.querySelector<HTMLElement>("header.store-header.lg\\:block");
+    const headerEl = findVisibleHeader();
     const stickyShellEl = headerEl?.closest<HTMLElement>(".sticky");
     const resizeObserver =
-      typeof ResizeObserver !== "undefined" && (stickyShellEl || headerEl)
-        ? new ResizeObserver(() => onScrollOrResize())
-        : null;
-    if (resizeObserver && stickyShellEl) {
-      resizeObserver.observe(stickyShellEl);
-    } else if (resizeObserver && headerEl) {
-      resizeObserver.observe(headerEl);
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => onScrollOrResize()) : null;
+    if (resizeObserver) {
+      if (stickyShellEl) resizeObserver.observe(stickyShellEl);
+      else if (headerEl) resizeObserver.observe(headerEl);
+      if (sectionNavRef.current) resizeObserver.observe(sectionNavRef.current);
     }
 
     const attrObserver = new MutationObserver(() => onScrollOrResize());
@@ -554,11 +590,89 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
     setReviewText("");
   };
 
+  const categoryTrail = useMemo(() => {
+    const dirCatId = product.directoryCategories?.[0];
+    const dirSubId = product.directorySubcategories?.[0];
+    const dirCat = dirCatId
+      ? directoryCategories.find((cat) => cat.id === dirCatId)
+      : undefined;
+    const dirSub =
+      dirCat && dirSubId
+        ? dirCat.subcategories.find((sub) => sub.id === dirSubId)
+        : undefined;
+
+    const toTitleCase = (value: string) =>
+      value
+        .toLowerCase()
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    return {
+      categoryName: dirCat ? toTitleCase(dirCat.name) : undefined,
+      categoryHref: dirCat ? `/shop/?category=${dirCat.id}` : "/shop/",
+      subcategoryName: dirSub?.name ?? product.categoryLabel,
+      subcategoryHref: dirSub?.href ?? (dirCat ? `/shop/?category=${dirCat.id}` : "/shop/"),
+    };
+  }, [product.categoryLabel, product.directoryCategories, product.directorySubcategories]);
+
+  const descriptionText =
+    product.description ??
+    product.tagline ??
+    `${product.name} — engineered in Dhaka with ${specSummary.toLowerCase()}.`;
+
   const renderBuyBox = () => (
     <div className="flex w-full flex-col">
-      {/* Price */}
-      <div className="flex flex-wrap items-baseline gap-3">
-        <p className="font-serif text-[clamp(2.45rem,3.3vw,3.05rem)] font-semibold leading-none tracking-[-0.015em] text-zinc-950 lining-nums tabular-nums dark:text-white">
+      {/* Breadcrumb (matches reference top context line using live directory routes) */}
+      <nav
+        aria-label="Product breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 font-sans text-[12px] font-normal text-zinc-500 dark:text-neutral-400"
+      >
+        <Link
+          href="/shop/"
+          className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+        >
+          Shop
+        </Link>
+        {categoryTrail.categoryName ? (
+          <>
+            <span aria-hidden="true" className="text-zinc-400 dark:text-neutral-600">
+              /
+            </span>
+            <Link
+              href={categoryTrail.categoryHref}
+              className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+            >
+              {categoryTrail.categoryName}
+            </Link>
+          </>
+        ) : null}
+        {categoryTrail.subcategoryName ? (
+          <>
+            <span aria-hidden="true" className="text-zinc-400 dark:text-neutral-600">
+              /
+            </span>
+            <Link
+              href={categoryTrail.subcategoryHref}
+              className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+            >
+              {categoryTrail.subcategoryName}
+            </Link>
+          </>
+        ) : null}
+      </nav>
+
+      {/* Product Title */}
+      <h2 className="mt-2.5 text-balance font-serif text-[clamp(1.85rem,2.4vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-zinc-950 dark:text-white">
+        {product.name}.
+      </h2>
+
+      {/* Price Row: Strikethrough original → Primary current price → Discount pill */}
+      <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+        {!product.comingSoon && product.originalPrice && discountPercent ? (
+          <span className="font-sans text-[15px] font-normal text-zinc-400 line-through lining-nums tabular-nums dark:text-neutral-500">
+            {formatCurrencyPrice(product.originalPrice, currency)}
+          </span>
+        ) : null}
+        <p className="font-serif text-[clamp(2rem,2.7vw,2.4rem)] font-semibold leading-none tracking-[-0.015em] text-zinc-950 lining-nums tabular-nums dark:text-white">
           {product.comingSoon ? (
             "Coming soon"
           ) : (
@@ -580,31 +694,88 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           )}
         </p>
         {!product.comingSoon && product.originalPrice && discountPercent ? (
-          <div className="flex items-center gap-2">
-            <span className="font-sans text-[12.5px] text-zinc-400 line-through lining-nums tabular-nums dark:text-neutral-500">
-              {formatCurrencyPrice(product.originalPrice, currency)}
-            </span>
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#027559] dark:text-[#03bf93]">
-              −{discountPercent}%
-            </span>
-          </div>
+          <span className="inline-flex items-center rounded-full !bg-black px-2.5 py-1 font-sans text-[10.5px] font-semibold tracking-[0.03em] !text-white dark:!bg-white dark:!text-black">
+            {discountPercent}% Off
+          </span>
         ) : null}
       </div>
 
-      {/* Color Swatches — auto-syncs Black (light mode) / Off-White (dark mode) until overridden */}
-      <div className="mt-8">
-        <p className="font-sans text-[12px] font-normal uppercase tracking-[0.14em] text-zinc-700 dark:text-neutral-300">
-          Color —{" "}
-          {hasDualCutout && !colorOverride ? (
-            <>
-              <span className="font-medium text-zinc-950 dark:hidden">Black</span>
-              <span className="hidden font-medium text-white dark:inline">Off-White</span>
-            </>
-          ) : (
-            <span className="font-medium text-zinc-950 dark:text-white">{activeColor.label}</span>
-          )}
+      {/* Reviews Row (honest project state — links directly to #reviews) */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-0.5 text-[14px] leading-none"
+        >
+          {[1, 2, 3, 4, 5].map((star) => (
+            <span
+              key={star}
+              className={
+                reviewSubmitted && star <= reviewRating
+                  ? "text-[#027559] dark:text-[#03bf93]"
+                  : "text-zinc-300 dark:text-neutral-700"
+              }
+            >
+              ★
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setReviewFormOpen(true);
+            scrollToSection("reviews");
+          }}
+          className="cursor-pointer font-sans text-[12px] text-zinc-600 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+        >
+          {reviewSubmitted ? "1 Preview note" : "No reviews yet"}
+          <span className="mx-1.5 text-zinc-300 dark:text-neutral-700">·</span>
+          <span className="border-b border-[#027559]/70 pb-[1px] font-medium text-zinc-900 dark:border-[#03bf93]/70 dark:text-zinc-200">
+            Write a review
+          </span>
+        </button>
+      </div>
+
+      {/* Description (clamped with inline expand toggle) */}
+      <div className="mt-5">
+        <p className="font-sans text-[13px] font-semibold tracking-[0.01em] text-zinc-950 dark:text-white">
+          Description
         </p>
-        <div className="mt-3.5 flex items-center gap-2.5">
+        <p
+          className={`mt-2 font-sans text-[13px] leading-[1.6] text-zinc-600 dark:text-neutral-400 ${
+            descExpanded ? "" : "line-clamp-3"
+          }`}
+        >
+          {descriptionText}
+        </p>
+        {descriptionText.length > 130 ? (
+          <button
+            type="button"
+            aria-expanded={descExpanded}
+            onClick={() => setDescExpanded((prev) => !prev)}
+            className="mt-1 cursor-pointer border-b border-[#027559] pb-[1px] font-sans text-[12px] font-medium text-zinc-900 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:border-[#03bf93] dark:text-zinc-200 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+          >
+            {descExpanded ? "less" : "more"}
+          </button>
+        ) : null}
+      </div>
+
+      {/* Available Color (rounded-square outer frame swatches) */}
+      <div className="mt-5">
+        <p className="font-sans text-[13px] font-semibold tracking-[0.01em] text-zinc-950 dark:text-white">
+          Available Color{" "}
+          <span className="font-normal text-zinc-500 dark:text-neutral-400">
+            —{" "}
+            {hasDualCutout && !colorOverride ? (
+              <>
+                <span className="text-zinc-700 dark:hidden">Black</span>
+                <span className="hidden text-zinc-200 dark:inline">Off-White</span>
+              </>
+            ) : (
+              <span className="text-zinc-700 dark:text-zinc-200">{activeColor.label}</span>
+            )}
+          </span>
+        </p>
+        <div className="mt-2.5 flex items-center gap-2.5">
           {COLOR_OPTIONS.map((option) => {
             const isOverrideActive = selectedColor === option.id;
             const ringClass =
@@ -625,11 +796,11 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   setSelectedColor(option.id);
                   setColorOverride(true);
                 }}
-                className={`inline-flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-none p-[3px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${ringClass}`}
+                className={`inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-lg p-[3px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${ringClass}`}
               >
                 <span
                   style={{ backgroundColor: option.hex }}
-                  className={`block h-full w-full ${
+                  className={`block h-full w-full rounded-[5px] ${
                     option.id === "off-white"
                       ? "border border-zinc-300/70 dark:border-transparent"
                       : "border border-black/10 dark:border-white/20"
@@ -641,20 +812,18 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
         </div>
       </div>
 
-      {/* Size Selector */}
+      {/* Size Selector (pill buttons matching reference) */}
       {!product.comingSoon ? (
-        <div className="mt-10">
+        <div className="mt-5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-sans text-[12px] font-normal uppercase tracking-[0.14em] text-zinc-700 dark:text-neutral-300">
-              Select Size
+            <span className="font-sans text-[13px] font-semibold tracking-[0.01em] text-zinc-950 dark:text-white">
+              Size
             </span>
-            <SerifLink href="/size-guide/">Size guide</SerifLink>
+            <SerifLink href="/size-guide/" className="text-[14.5px]">
+              Size guide
+            </SerifLink>
           </div>
-          <div
-            className={`mt-4 flex flex-wrap items-center gap-y-2 ${
-              sizeOptions.length > 1 ? "justify-between gap-x-2" : "justify-start"
-            }`}
-          >
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {sizeOptions.map((item) => {
               const active = selectedSize === item;
               return (
@@ -663,10 +832,10 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedSize(item)}
-                  className={`min-h-9 cursor-pointer border-b-[2px] px-1.5 pb-1.5 font-sans text-[13.5px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
+                  className={`inline-flex h-[40px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border px-3 font-sans text-[12.5px] uppercase tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
                     active
-                      ? "border-[#027559] font-medium text-zinc-950 dark:border-[#03bf93] dark:text-white"
-                      : "border-transparent font-normal text-zinc-800 hover:text-zinc-950 dark:text-neutral-300 dark:hover:text-white"
+                      ? "border-black !bg-black font-semibold !text-white dark:border-white dark:!bg-white dark:!text-black"
+                      : "border-zinc-200 bg-zinc-200/55 font-medium text-zinc-800 hover:border-zinc-400 hover:bg-zinc-200/90 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600"
                   }`}
                 >
                   {item}
@@ -676,13 +845,13 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           </div>
         </div>
       ) : (
-        <p className="mt-8 font-sans text-sm leading-relaxed text-zinc-600 dark:text-neutral-400">
+        <p className="mt-5 font-sans text-sm leading-relaxed text-zinc-600 dark:text-neutral-400">
           Part of the upcoming Drop 01 preview collection. Not yet open for orders.
         </p>
       )}
 
       {/* Add to Bag + Wishlist Row */}
-      <div className="mt-9 flex items-stretch gap-3">
+      <div className="mt-6 flex items-stretch gap-2.5">
         <button
           type="button"
           disabled={product.comingSoon}
@@ -690,7 +859,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
             addToCart(product, selectedSize);
             setJustAdded(true);
           }}
-          className="flex h-[54px] flex-1 cursor-pointer items-center justify-center rounded-none bg-black px-5 font-sans text-[12.5px] font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F2] dark:bg-white dark:text-black dark:hover:bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-black"
+          className="flex h-[50px] flex-1 cursor-pointer items-center justify-center rounded-lg !bg-black px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-white transition-colors hover:!bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F2] dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200 dark:focus-visible:ring-[#03bf93] dark:focus-visible:ring-offset-black"
         >
           {product.comingSoon ? "Coming Soon" : justAdded ? "Added ✓" : "Add to Bag"}
         </button>
@@ -700,25 +869,24 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           onClick={() => toggleWishlist(product.id)}
           aria-pressed={isSaved}
           aria-label={`${isSaved ? "Remove" : "Save"} ${product.name} ${isSaved ? "from" : "to"} wishlist`}
-          className={`inline-flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-none border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
+          className={`inline-flex h-[50px] w-[50px] shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
             isSaved
               ? "border-[#027559] bg-[#027559]/10 text-[#027559] dark:border-[#03bf93] dark:bg-[#03bf93]/15 dark:text-[#03bf93]"
               : "border-zinc-900 bg-transparent text-zinc-950 hover:bg-zinc-950/5 dark:border-white/60 dark:text-white dark:hover:border-white"
           }`}
         >
-          <StoreIcon name="heart" size={21} className={isSaved ? "fill-current" : ""} />
+          <StoreIcon name="heart" size={20} className={isSaved ? "fill-current" : ""} />
         </button>
       </div>
 
-      {/* Product details accordion */}
-      <div className="mt-9">
-        <EditorialAccordion
-          title="Product details"
-          open={detailsOpen}
-          onToggle={() => setDetailsOpen((prev) => !prev)}
-        >
-          {product.description ? <p className="mb-3">{product.description}</p> : null}
-          {product.specs?.length ? (
+      {/* Specs & details accordion */}
+      {product.specs?.length ? (
+        <div className="mt-5">
+          <EditorialAccordion
+            title="Product details"
+            open={detailsOpen}
+            onToggle={() => setDetailsOpen((prev) => !prev)}
+          >
             <ul className="space-y-1.5">
               {product.specs.map((spec) => (
                 <li key={spec} className="flex items-start gap-2">
@@ -729,44 +897,172 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                 </li>
               ))}
             </ul>
-          ) : null}
-        </EditorialAccordion>
-      </div>
+          </EditorialAccordion>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const renderSectionTabButtons = (interactive: boolean) => (
+    <div className="scrollbar-hide flex w-full min-w-0 items-center justify-between gap-1.5 overflow-x-auto lg:w-auto lg:justify-start lg:gap-5">
+      {SECTION_LINKS.map((link, index) => {
+        const active = activeSection === link.id;
+        return (
+          <Fragment key={link.id}>
+            {index > 0 ? (
+              <span
+                aria-hidden="true"
+                className="text-[10px] text-zinc-400 dark:text-neutral-600 lg:text-[11px]"
+              >
+                /
+              </span>
+            ) : null}
+            <button
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={() => scrollToSection(link.id)}
+              className={`shrink-0 cursor-pointer whitespace-nowrap border-b-[1.5px] pb-1 font-sans text-[9.5px] uppercase tracking-[0.11em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] sm:text-[10px] sm:tracking-[0.14em] lg:text-[10.5px] lg:tracking-[0.16em] dark:focus-visible:ring-[#03bf93] ${
+                active
+                  ? "border-[#027559] font-semibold text-zinc-950 dark:border-[#03bf93] dark:text-white"
+                  : "border-transparent font-medium text-zinc-500 hover:text-zinc-950 dark:text-neutral-400 dark:hover:text-white"
+              }`}
+            >
+              {link.label}
+            </button>
+          </Fragment>
+        );
+      })}
     </div>
   );
 
   return (
     <div className="bg-[#F6F5F2] text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5]">
+      {/* Full-width frosted header backdrop once docked so cropped text/imagery never peeks behind pills */}
+      <div
+        aria-hidden="true"
+        style={{ height: `${dockRect.top}px` }}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[24] bg-[#F6F5F2]/95 backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none dark:bg-[#070707]/95 ${
+          isNavDocked ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Unified Fixed Section Jump Bar (locks beneath "Classified." on mobile, tablet & desktop) */}
+      {isNavDocked && dockRect.width > 0 ? (
+        <nav
+          aria-label="Product sections"
+          style={
+            dockRect.isDesktop
+              ? {
+                  top: `${dockRect.top}px`,
+                  left: `${dockRect.left}px`,
+                  width: `${dockRect.width}px`,
+                }
+              : {
+                  top: `${dockRect.top}px`,
+                  left: 0,
+                  width: "100%",
+                }
+          }
+          className="fixed z-[25] flex items-center justify-between gap-6 border-b border-[#DEDCD5] bg-[#F6F5F2]/95 px-4 py-3 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md sm:px-8 lg:px-0 lg:py-3.5 dark:border-[#242424] dark:bg-[#070707]/95 dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.85)]"
+        >
+          {renderSectionTabButtons(true)}
+
+          <div className="hidden shrink-0 items-center gap-4 lg:flex">
+            <span className="hidden max-w-[200px] truncate font-serif text-[14.5px] font-medium tracking-[-0.01em] text-zinc-800 xl:inline dark:text-zinc-200">
+              {product.name}.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
+                document.body.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer whitespace-nowrap font-sans text-[10px] font-medium uppercase tracking-[0.15em] text-zinc-500 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+            >
+              Top <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">↑</span>
+            </button>
+          </div>
+
+          <span
+            aria-hidden="true"
+            style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-[#027559] dark:bg-[#03bf93]"
+          />
+        </nav>
+      ) : null}
+
       <div className="w-full lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(330px,26vw,410px)] lg:gap-10 lg:px-8 xl:gap-14 xl:px-16">
         {/* LEFT COLUMN: Seamless Hero (Title + Portrait) + Narrative Sections */}
         <div className="min-w-0">
           <section
             aria-label={product.name}
-            className="flex flex-row items-stretch lg:grid lg:min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-6 xl:gap-10"
+            className="flex flex-col lg:grid lg:min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-6 xl:gap-10"
           >
-            {/* Left Editorial Serif Title */}
-            <div className="relative z-10 flex w-[45%] shrink-0 flex-col justify-start pl-4 pr-1 pt-8 sm:w-[44%] sm:pl-8 sm:pt-12 lg:order-1 lg:w-auto lg:justify-center lg:px-0 lg:py-10">
+            {/* Mobile & Tablet Breadcrumb (top context line matching reference) */}
+            <nav
+              aria-label="Product breadcrumb"
+              className={`flex flex-wrap items-center gap-1.5 px-4 pb-2 pt-3 font-sans text-[12px] font-normal text-zinc-500 dark:text-neutral-400 sm:px-8 lg:hidden ${
+                hasDualCutout ? "bg-[#eceae3] dark:bg-[#141414]" : "bg-transparent"
+              }`}
+            >
+              <Link
+                href="/shop/"
+                className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+              >
+                Shop
+              </Link>
+              {categoryTrail.categoryName ? (
+                <>
+                  <span aria-hidden="true" className="text-zinc-400 dark:text-neutral-600">
+                    /
+                  </span>
+                  <Link
+                    href={categoryTrail.categoryHref}
+                    className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+                  >
+                    {categoryTrail.categoryName}
+                  </Link>
+                </>
+              ) : null}
+              {categoryTrail.subcategoryName ? (
+                <>
+                  <span aria-hidden="true" className="text-zinc-400 dark:text-neutral-600">
+                    /
+                  </span>
+                  <Link
+                    href={categoryTrail.subcategoryHref}
+                    className="transition-colors hover:text-[#027559] dark:hover:text-[#03bf93]"
+                  >
+                    {categoryTrail.subcategoryName}
+                  </Link>
+                </>
+              ) : null}
+            </nav>
+
+            {/* Desktop Left Editorial Serif Title */}
+            <div className="relative z-10 hidden flex-col justify-center lg:order-1 lg:flex lg:py-10">
               <div>
-                <h1 className="text-balance font-serif text-[clamp(2.2rem,9.2vw,5.8rem)] font-medium leading-[0.92] tracking-[-0.03em] text-zinc-950 lg:text-[clamp(2.85rem,6.1vw,5.8rem)] dark:text-white">
+                <h1 className="text-balance font-serif text-[clamp(2.85rem,6.1vw,5.8rem)] font-medium leading-[0.92] tracking-[-0.03em] text-zinc-950 dark:text-white">
                   {product.name}.
                 </h1>
-                <p className="mt-2.5 font-sans text-[13.5px] font-normal leading-snug tracking-[-0.01em] text-zinc-900 sm:mt-3.5 sm:text-[16px] lg:mt-4 lg:text-[20px] xl:text-[21px] dark:text-zinc-200">
+                <p className="mt-4 font-sans text-[20px] font-normal leading-snug tracking-[-0.01em] text-zinc-900 xl:text-[21px] dark:text-zinc-200">
                   {product.categoryLabel ?? product.tagline ?? "Classified. Essential"}
                 </p>
-                <p className="mt-2 font-sans text-[11.5px] font-normal tracking-[0.04em] text-zinc-600 sm:text-[12.5px] lg:mt-3.5 lg:tracking-[0.06em] xl:text-[13px] dark:text-neutral-400">
+                <p className="mt-3.5 font-sans text-[12.5px] font-normal tracking-[0.06em] text-zinc-600 xl:text-[13px] dark:text-neutral-400">
                   {specSummary}
                 </p>
               </div>
             </div>
 
-            {/* Center / Right Portrait */}
+            {/* Center / Right Portrait (full-bleed stacked on mobile, centered portrait on desktop) */}
             <div
-              className={`flex min-w-0 flex-1 items-end justify-end lg:order-2 lg:justify-center lg:pt-2 ${
-                hasDualCutout ? "pt-1 pr-2 sm:pr-6 lg:pr-0" : "pt-0"
+              className={`flex min-w-0 flex-1 items-end justify-center lg:order-2 lg:pt-2 ${
+                hasDualCutout ? "bg-[#eceae3] dark:bg-[#141414] lg:bg-transparent lg:dark:bg-transparent" : ""
               }`}
             >
               {hasDualCutout ? (
-                <div className="relative -ml-4 aspect-[4/5] w-[calc(100%+1rem)] max-w-[330px] bg-transparent sm:ml-0 sm:w-full sm:max-w-[380px] lg:max-h-[calc(100dvh-80px)] lg:max-w-[min(100%,calc((100dvh-80px)*0.82))]">
+                <div className="relative aspect-[4/4.25] w-full max-w-[440px] bg-transparent lg:aspect-[4/5] lg:max-h-[calc(100dvh-80px)] lg:max-w-[min(100%,calc((100dvh-80px)*0.82))]">
                   {colorOverride ? (
                     <Image
                       src={
@@ -778,7 +1074,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                       fill
                       priority
                       unoptimized
-                      sizes="(max-width: 1023px) 58vw, 44vw"
+                      sizes="(max-width: 1023px) 100vw, 44vw"
                       className="object-contain object-bottom"
                     />
                   ) : (
@@ -789,7 +1085,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                         fill
                         priority
                         unoptimized
-                        sizes="(max-width: 1023px) 58vw, 44vw"
+                        sizes="(max-width: 1023px) 100vw, 44vw"
                         className="object-contain object-bottom dark:hidden"
                       />
                       <Image
@@ -798,21 +1094,21 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                         fill
                         priority
                         unoptimized
-                        sizes="(max-width: 1023px) 58vw, 44vw"
+                        sizes="(max-width: 1023px) 100vw, 44vw"
                         className="hidden object-contain object-bottom dark:block"
                       />
                     </>
                   )}
                 </div>
               ) : (
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-900 sm:aspect-[4/5] lg:max-h-[calc(100dvh-80px)] lg:max-w-[min(100%,calc((100dvh-80px)*0.8))]">
+                <div className="relative aspect-[4/4.25] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-900 sm:aspect-[4/4] lg:aspect-[4/5] lg:max-h-[calc(100dvh-80px)] lg:max-w-[min(100%,calc((100dvh-80px)*0.8))]">
                   <Image
                     src={product.image}
                     alt={product.imageAlt}
                     fill
                     priority
                     unoptimized
-                    sizes="(max-width: 1023px) 55vw, 44vw"
+                    sizes="(max-width: 1023px) 100vw, 44vw"
                     className="object-cover object-top"
                   />
                 </div>
@@ -821,87 +1117,81 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           </section>
 
           {/* BELOW-THE-FOLD: Editorial Narrative (starts right below mobile hero) */}
-          <div className="px-4 pb-[210px] pt-6 sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f]">
-          {/* Desktop Sticky Section Jump Bar (locks cleanly underneath top header on scroll) */}
-          <nav
-            ref={sectionNavRef}
-            aria-label="Product sections"
-            data-stuck={isNavStuck ? "true" : "false"}
-            style={{ top: `${floatingNavTop}px` }}
-            className={`sticky z-[25] hidden items-center justify-between gap-6 border-b py-3.5 transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none lg:flex ${
-              isNavStuck
-                ? "border-[#DEDCD5] bg-[#F6F5F2]/95 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md dark:border-[#242424] dark:bg-[#070707]/95 dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.85)]"
-                : "border-[#DEDCD5] bg-transparent dark:border-[#1f1f1f]"
-            }`}
-          >
-            {/* Mask cropped imagery behind the floating top header pills once docked */}
-            <span
-              aria-hidden="true"
-              style={{ height: `${floatingNavTop}px` }}
-              className={`pointer-events-none absolute inset-x-0 bottom-full bg-[#F6F5F2]/95 backdrop-blur-md transition-opacity duration-200 motion-reduce:transition-none dark:bg-[#070707]/95 ${
-                isNavStuck ? "opacity-100" : "opacity-0"
-              }`}
-            />
+          <div className="px-4 pb-[340px] pt-5 sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f]">
+          {/* Mobile & Tablet Title, Reviews & Description (exact rhythm of reference) */}
+          <div className="border-b border-[#DEDCD5] pb-6 dark:border-[#1f1f1f] lg:hidden">
+            <h1 className="text-balance font-serif text-[clamp(2rem,8.4vw,2.65rem)] font-medium leading-[1.02] tracking-[-0.025em] text-zinc-950 dark:text-white">
+              {product.name}.
+            </h1>
 
-            <div className="scrollbar-hide flex min-w-0 items-center gap-4 overflow-x-auto sm:gap-5">
-              {SECTION_LINKS.map((link, index) => {
-                const active = activeSection === link.id;
-                return (
-                  <Fragment key={link.id}>
-                    {index > 0 ? (
-                      <span
-                        aria-hidden="true"
-                        className="text-[11px] text-zinc-400 dark:text-neutral-600"
-                      >
-                        /
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection(link.id)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap border-b-[1.5px] pb-1 font-sans text-[10.5px] uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:focus-visible:ring-[#03bf93] ${
-                        active
-                          ? "border-[#027559] font-semibold text-zinc-950 dark:border-[#03bf93] dark:text-white"
-                          : "border-transparent font-medium text-zinc-500 hover:text-zinc-950 dark:text-neutral-400 dark:hover:text-white"
-                      }`}
-                    >
-                      {link.label}
-                    </button>
-                  </Fragment>
-                );
-              })}
-            </div>
-
-            <div
-              className={`flex shrink-0 items-center gap-4 transition-opacity duration-200 motion-reduce:transition-none ${
-                isNavStuck ? "opacity-100" : "pointer-events-none opacity-0"
-              }`}
-            >
-              <span className="hidden max-w-[200px] truncate font-serif text-[14.5px] font-medium tracking-[-0.01em] text-zinc-800 xl:inline dark:text-zinc-200">
-                {product.name}.
-              </span>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-0.5 text-[14px] leading-none"
+              >
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    className={
+                      reviewSubmitted && star <= reviewRating
+                        ? "text-[#027559] dark:text-[#03bf93]"
+                        : "text-zinc-300 dark:text-neutral-700"
+                    }
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
               <button
                 type="button"
-                tabIndex={isNavStuck ? 0 : -1}
                 onClick={() => {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                  document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
-                  document.body.scrollTo({ top: 0, behavior: "smooth" });
+                  setReviewFormOpen(true);
+                  scrollToSection("reviews");
                 }}
-                className="cursor-pointer whitespace-nowrap font-sans text-[10px] font-medium uppercase tracking-[0.15em] text-zinc-500 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+                className="cursor-pointer font-sans text-[12.5px] text-zinc-600 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
               >
-                Top <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">↑</span>
+                {reviewSubmitted ? "1 Preview note" : "No reviews yet"}
+                <span className="mx-1.5 text-zinc-300 dark:text-neutral-700">·</span>
+                <span className="border-b-[1.5px] border-[#027559] pb-[1px] font-medium text-zinc-950 dark:border-[#03bf93] dark:text-zinc-100">
+                  Write a review
+                </span>
               </button>
             </div>
 
-            {/* Subtle GPU-composited emerald reading-progress line along the bottom border */}
-            <span
-              aria-hidden="true"
-              style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
-              className={`pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-[#027559] transition-opacity duration-200 motion-reduce:transition-none dark:bg-[#03bf93] ${
-                isNavStuck ? "opacity-100" : "opacity-0"
-              }`}
-            />
+            <div className="mt-4">
+              <p className="font-sans text-[13px] font-semibold tracking-[0.01em] text-zinc-950 dark:text-white">
+                Description
+              </p>
+              <p
+                className={`mt-1.5 font-sans text-[13.5px] leading-[1.58] text-zinc-600 dark:text-neutral-400 ${
+                  descExpanded ? "" : "line-clamp-3"
+                }`}
+              >
+                {descriptionText}
+              </p>
+              {descriptionText.length > 130 ? (
+                <button
+                  type="button"
+                  aria-expanded={descExpanded}
+                  onClick={() => setDescExpanded((prev) => !prev)}
+                  className="mt-1 cursor-pointer border-b-[1.5px] border-[#027559] pb-[1px] font-sans text-[12.5px] font-medium text-zinc-950 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:border-[#03bf93] dark:text-zinc-100 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+                >
+                  {descExpanded ? "less" : "more"}
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Unified In-Flow Section Jump Bar (hands off seamlessly to fixed bar across all viewports) */}
+          <nav
+            ref={sectionNavRef}
+            aria-label={isNavDocked ? undefined : "Product sections"}
+            aria-hidden={isNavDocked}
+            className={`flex items-center justify-between gap-6 border-b border-[#DEDCD5] bg-transparent py-3 dark:border-[#1f1f1f] lg:py-3.5 ${
+              isNavDocked ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
+          >
+            {renderSectionTabButtons(!isNavDocked)}
           </nav>
 
           {/* Product gallery. */}
@@ -1116,28 +1406,6 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
             </h2>
 
             <div className="mt-4 border-t border-[#DEDCD5] dark:border-[#1f1f1f]">
-              <div className="lg:hidden">
-                <EditorialAccordion
-                  title="Product details"
-                  open={detailsOpen}
-                  onToggle={() => setDetailsOpen((prev) => !prev)}
-                >
-                  {product.description ? <p className="mb-3">{product.description}</p> : null}
-                  {product.specs?.length ? (
-                    <ul className="space-y-1.5">
-                      {product.specs.map((spec) => (
-                        <li key={spec} className="flex items-start gap-2">
-                          <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">
-                            ―
-                          </span>
-                          <span>{spec}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </EditorialAccordion>
-              </div>
-
               <EditorialAccordion
                 title="Care instructions"
                 open={careOpen === "care"}
@@ -1283,16 +1551,21 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
         </div>
         </div>
 
-          {/* Floating Frosted Dark Purchase Sheet (Mobile & Tablet, sits above MobileBottomNav) */}
+          {/* Floating Dark Frosted Purchase Card (Mobile & Tablet, sits above MobileBottomNav) */}
           <div
             role="region"
             aria-label="Quick purchase options"
-            className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+72px)] z-30 mx-auto max-w-md rounded-[22px] border border-white/15 bg-black/75 p-4 text-white shadow-[0_18px_45px_rgba(0,0,0,0.45)] backdrop-blur-2xl dark:border-white/20 dark:bg-[#141414]/82 sm:p-5 lg:hidden"
+            className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+72px)] z-30 mx-auto max-w-md rounded-[24px] border border-white/15 bg-black/84 px-4 pb-3 pt-4 !text-white shadow-[0_18px_45px_rgba(0,0,0,0.45)] backdrop-blur-2xl dark:border-white/18 dark:bg-[#141414]/88 dark:shadow-[0_18px_45px_rgba(0,0,0,0.6)] sm:px-5 sm:pt-5 lg:hidden"
           >
-            {/* Row 1: Price + vertical divider + Swatches */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-                <p className="font-serif text-[clamp(1.7rem,7vw,2.1rem)] font-medium leading-none tracking-[-0.015em] !text-white lining-nums tabular-nums">
+            {/* Row 1: Strikethrough → Primary Price + Discount Pill | Swatches + Color Label */}
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                {!product.comingSoon && product.originalPrice && discountPercent ? (
+                  <span className="font-sans text-[12px] font-normal !text-white/50 line-through lining-nums tabular-nums">
+                    {formatCurrencyPrice(product.originalPrice, currency)}
+                  </span>
+                ) : null}
+                <p className="font-serif text-[clamp(1.65rem,6.8vw,2rem)] font-semibold leading-none tracking-[-0.015em] !text-white lining-nums tabular-nums">
                   {product.comingSoon ? (
                     "Coming soon"
                   ) : (
@@ -1314,25 +1587,24 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   )}
                 </p>
                 {!product.comingSoon && product.originalPrice && discountPercent ? (
-                  <span className="font-sans text-[11px] !text-white/55 line-through lining-nums tabular-nums">
-                    {formatCurrencyPrice(product.originalPrice, currency)}
+                  <span className="inline-flex items-center rounded-full !bg-white px-2.5 py-0.5 font-sans text-[10px] font-semibold tracking-[0.03em] !text-black">
+                    {discountPercent}% Off
                   </span>
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
-                <span aria-hidden="true" className="h-7 w-px bg-white/25" />
-                <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {COLOR_OPTIONS.map((option) => {
                     const isOverrideActive = selectedColor === option.id;
                     const activeRing =
                       hasDualCutout && !colorOverride
                         ? option.id === "black"
                           ? "border-[1.5px] border-[#03bf93] dark:border-white/25"
-                          : "border border-white/30 dark:border-[1.5px] dark:border-[#03bf93]"
+                          : "border border-white/25 dark:border-[1.5px] dark:border-[#03bf93]"
                         : isOverrideActive
                           ? "border-[1.5px] border-[#03bf93]"
-                          : "border border-white/30";
+                          : "border border-white/25";
                     return (
                       <button
                         key={option.id}
@@ -1343,32 +1615,46 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                           setSelectedColor(option.id);
                           setColorOverride(true);
                         }}
-                        className={`inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-none p-[2px] transition-colors ${activeRing}`}
+                        className={`inline-flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-lg p-[2px] transition-colors ${activeRing}`}
                       >
                         <span
                           style={{ backgroundColor: option.hex }}
-                          className="block h-full w-full border border-white/20"
+                          className="block h-full w-full rounded-[5px] border border-white/20"
                         />
                       </button>
                     );
                   })}
                 </div>
+                <span className="hidden font-sans text-[11.5px] font-medium !text-white/80 min-[390px]:inline">
+                  {hasDualCutout && !colorOverride ? (
+                    <>
+                      <span className="dark:hidden">Black</span>
+                      <span className="hidden dark:inline">Off-White</span>
+                    </>
+                  ) : (
+                    activeColor.label
+                  )}
+                </span>
               </div>
             </div>
 
-            {/* Row 2: Size guide + vertical divider + sizes */}
+            {/* Row 2: Size label + Size guide */}
             {!product.comingSoon ? (
-              <div className="mt-3.5 flex items-center gap-3">
-                <Link
-                  href="/size-guide/"
-                  className="shrink-0 border-b border-[#03bf93] pb-[1px] font-serif text-[13.5px] italic font-medium leading-tight !text-white transition-colors hover:!text-[#03bf93]"
-                >
-                  Size guide
-                </Link>
-                <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/25" />
+              <div className="mt-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-sans text-[12.5px] font-semibold !text-white">
+                    Size
+                  </span>
+                  <Link
+                    href="/size-guide/"
+                    className="border-b-[1.5px] border-[#03bf93] pb-[1px] font-serif text-[14px] italic font-medium leading-tight !text-white transition-colors hover:!text-[#03bf93]"
+                  >
+                    Size guide
+                  </Link>
+                </div>
                 <div
-                  className={`flex min-w-0 flex-1 items-center ${
-                    sizeOptions.length > 1 ? "justify-between gap-1" : "justify-start"
+                  className={`scrollbar-hide mt-2 flex items-center gap-1.5 overflow-x-auto ${
+                    sizeOptions.length > 1 ? "justify-between" : "justify-start"
                   }`}
                 >
                   {sizeOptions.map((item) => {
@@ -1379,10 +1665,12 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSelectedSize(item)}
-                        className={`min-h-7 cursor-pointer whitespace-nowrap border-b-2 px-1 pb-0.5 font-sans text-[11px] uppercase tracking-[0.04em] transition-colors sm:text-[12px] ${
+                        className={`inline-flex h-9 min-w-[44px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2 font-sans text-[11.5px] uppercase tracking-[0.04em] transition-colors ${
+                          sizeOptions.length === 1 ? "max-w-[110px]" : ""
+                        } ${
                           active
-                            ? "border-[#03bf93] font-semibold !text-white"
-                            : "border-transparent font-normal !text-white/75 hover:!text-white"
+                            ? "!bg-white font-semibold !text-black"
+                            : "bg-white/12 font-medium !text-white/85 hover:bg-white/20"
                         }`}
                       >
                         {item}
@@ -1392,7 +1680,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                 </div>
               </div>
             ) : (
-              <p className="mt-3 font-sans text-[11px] !text-white/70">
+              <p className="mt-3 font-sans text-[11.5px] !text-white/70">
                 Drop 01 preview — not yet open for orders.
               </p>
             )}
@@ -1406,7 +1694,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   addToCart(product, selectedSize);
                   setJustAdded(true);
                 }}
-                className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-sm !bg-white px-4 font-sans text-[11.5px] font-semibold uppercase tracking-[0.18em] !text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:h-12"
+                className="flex h-12 flex-1 cursor-pointer items-center justify-center rounded-xl !bg-white px-4 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] !text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {product.comingSoon ? "Coming Soon" : justAdded ? "Added ✓" : "Add to Bag"}
               </button>
@@ -1416,56 +1704,56 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                 onClick={() => toggleWishlist(product.id)}
                 aria-pressed={isSaved}
                 aria-label={`${isSaved ? "Remove" : "Save"} ${product.name} ${isSaved ? "from" : "to"} wishlist`}
-                className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-colors sm:h-12 sm:w-12 ${
+                className={`inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
                   isSaved
                     ? "border-[#03bf93] bg-[#03bf93]/20 !text-[#03bf93]"
-                    : "border-white/45 bg-transparent !text-white hover:border-white"
+                    : "border-white/40 bg-transparent !text-white hover:border-white"
                 }`}
               >
                 <StoreIcon name="heart" size={19} className={isSaved ? "fill-current" : ""} />
               </button>
             </div>
 
-            {/* Row 4: Section Jump Nav (matches desktop active emerald underline style) */}
-            <nav
-              aria-label="Product sections"
-              className="mt-3.5 flex items-center justify-between border-t border-white/10 pt-3"
-            >
-              {SECTION_LINKS.map((link, index) => {
-                const active = activeSection === link.id;
-                return (
-                  <Fragment key={link.id}>
-                    {index > 0 ? (
-                      <span aria-hidden="true" className="text-[9.5px] !text-white/35">
-                        /
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection(link.id)}
-                      className={`relative cursor-pointer whitespace-nowrap pb-1 font-sans text-[8.5px] font-semibold uppercase tracking-[0.08em] transition-colors sm:text-[10px] sm:tracking-[0.12em] ${
-                        active ? "!text-[#03bf93]" : "!text-white/75 hover:!text-white"
-                      }`}
-                    >
-                      {link.label}
-                      {active ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full !bg-[#03bf93]"
-                        />
-                      ) : null}
-                    </button>
-                  </Fragment>
-                );
-              })}
-            </nav>
+            {/* Row 4: Product details accordion (matches reference card footer) */}
+            {product.specs?.length ? (
+              <div className="mt-3 border-t border-white/12">
+                <button
+                  type="button"
+                  aria-expanded={detailsOpen}
+                  onClick={() => setDetailsOpen((prev) => !prev)}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 py-2.5 text-left font-sans text-[13.5px] font-medium !text-white"
+                >
+                  <span>Product details</span>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block shrink-0 font-sans text-[20px] font-light leading-none !text-white/80 transition-transform duration-200 ${
+                      detailsOpen ? "rotate-45 !text-[#03bf93]" : ""
+                    }`}
+                  >
+                    +
+                  </span>
+                </button>
+                {detailsOpen ? (
+                  <ul className="scrollbar-hide max-h-32 space-y-1.5 overflow-y-auto pb-2 text-[12px] leading-relaxed !text-white/75">
+                    {product.specs.map((spec) => (
+                      <li key={spec} className="flex items-start gap-2">
+                        <span aria-hidden="true" className="!text-[#03bf93]">
+                          ―
+                        </span>
+                        <span>{spec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           <aside
             aria-label="Purchase options"
             className="hidden lg:block"
           >
-            <div className="scrollbar-hide sticky top-[72px] flex max-h-[calc(100dvh-72px)] min-h-[calc(100dvh-72px)] flex-col overflow-y-auto pb-8 pt-16">
+            <div className="scrollbar-hide sticky top-[72px] flex max-h-[calc(100dvh-72px)] min-h-[calc(100dvh-72px)] flex-col overflow-y-auto pb-8 pt-10">
               <div className="my-auto w-full">{renderBuyBox()}</div>
             </div>
           </aside>
