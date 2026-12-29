@@ -1,6 +1,5 @@
 import { BrandManifesto } from "./brand-manifesto";
 import { CategorySection } from "./category-section";
-import { EditorialShowcaseLoader } from "./editorial-showcase-loader";
 import { HeroSection } from "./hero-section";
 import { SectionReveal } from "./section-reveal";
 import { StorefrontFooter } from "./storefront-footer";
@@ -25,7 +24,6 @@ export function StorefrontHome() {
       }
       belowDrops={
         <>
-          <EditorialShowcaseLoader />
           <SectionReveal delayMs={40}>
             <StreetMotionSection />
           </SectionReveal>

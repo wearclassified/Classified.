@@ -7,10 +7,13 @@ import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
 import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
+import { EditionsMegaMenu } from "./editions-mega-menu";
 import { LaunchpadMegaMenu } from "./launchpad-mega-menu";
+import { OriginMegaMenu } from "./origin-mega-menu";
 import { ShopMegaMenu } from "./shop-mega-menu";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
+import { UndergroundMegaMenu } from "./underground-mega-menu";
 
 const SearchResultsDropdown = dynamic(
   () => import("./storefront-overlays").then((m) => m.SearchResultsDropdown),
@@ -49,6 +52,9 @@ export function StorefrontHeader({
   const [megaClosing, setMegaClosing] = useState(false);
   const [shopSession, setShopSession] = useState(0);
   const [launchpadSession, setLaunchpadSession] = useState(0);
+  const [editionsSession, setEditionsSession] = useState(0);
+  const [originSession, setOriginSession] = useState(0);
+  const [undergroundSession, setUndergroundSession] = useState(0);
   const [hoveredLink, setHoveredLink] = useState<MegaNavLink | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -149,6 +155,9 @@ export function StorefrontHeader({
           setHoveredLink(null);
           if (id === "shop") setShopSession((count) => count + 1);
           if (id === "launchpad") setLaunchpadSession((count) => count + 1);
+          if (id === "editions") setEditionsSession((count) => count + 1);
+          if (id === "origin") setOriginSession((count) => count + 1);
+          if (id === "underground") setUndergroundSession((count) => count + 1);
         }
         return id;
       });
@@ -163,6 +172,9 @@ export function StorefrontHeader({
         setHoveredLink(null);
         if (id === "shop") setShopSession((count) => count + 1);
         if (id === "launchpad") setLaunchpadSession((count) => count + 1);
+        if (id === "editions") setEditionsSession((count) => count + 1);
+        if (id === "origin") setOriginSession((count) => count + 1);
+        if (id === "underground") setUndergroundSession((count) => count + 1);
         return id;
       });
     }, 55);
@@ -493,6 +505,9 @@ export function StorefrontHeader({
             const isMenuVisible = Boolean(activeMegaId && !megaClosing);
             const isShopMenu = displayItem?.id === "shop";
             const isLaunchpadMenu = displayItem?.id === "launchpad";
+            const isEditionsMenu = displayItem?.id === "editions";
+            const isOriginMenu = displayItem?.id === "origin";
+            const isUndergroundMenu = displayItem?.id === "underground";
             return (
               <div
                 id="store-mega-panel"
@@ -518,6 +533,21 @@ export function StorefrontHeader({
                   ) : isLaunchpadMenu ? (
                     <LaunchpadMegaMenu
                       key={launchpadSession}
+                      onClose={closeMegaMenu}
+                    />
+                  ) : isEditionsMenu ? (
+                    <EditionsMegaMenu
+                      key={editionsSession}
+                      onClose={closeMegaMenu}
+                    />
+                  ) : isOriginMenu ? (
+                    <OriginMegaMenu
+                      key={originSession}
+                      onClose={closeMegaMenu}
+                    />
+                  ) : isUndergroundMenu ? (
+                    <UndergroundMegaMenu
+                      key={undergroundSession}
                       onClose={closeMegaMenu}
                     />
                   ) : (

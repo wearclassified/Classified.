@@ -4,7 +4,7 @@ import { StorefrontPageShell } from "@/features/storefront/components/storefront
 
 export const metadata: Metadata = {
   title: "Categories",
-  description: "Browse Classified. categories, drops, editions, and editorial sections.",
+  description: "Browse Classified. categories, drops, and editions.",
 };
 
 export default function CategoriesRoute() {

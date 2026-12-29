@@ -12,13 +12,15 @@ type LaunchpadItem = {
   icon: LaunchpadIconId;
   previewImage: string;
   previewAlt: string;
+  previewEyebrow: string;
   previewTitle: string;
   imagePosition?: string;
 };
 
 const DEFAULT_PREVIEW = {
   id: "default-launchpad",
-  title: "The Next Wave.",
+  eyebrow: "06 Style Profiles · Launchpad",
+  title: "The Style Index.",
   image: "/images/subcategory-hoodie-heavyweight.webp",
   alt: "Classified heavyweight black hoodie campaign teaser",
   imagePosition: "object-top",
@@ -32,8 +34,9 @@ const LAUNCHPAD_ITEMS: LaunchpadItem[] = [
     href: "/drops/latest/",
     icon: "tee",
     previewImage: "/images/product-core-oversized-tee.webp",
-    previewAlt: "Classified Drop 01 Core Oversized Tee",
-    previewTitle: "Drop 01 — Live Now.",
+    previewAlt: "Classified ST-01 Concrete Uniform poster",
+    previewEyebrow: "Now Showing · 04 Styles",
+    previewTitle: "ST-01 · Concrete Uniform.",
     imagePosition: "object-top",
   },
   {
@@ -42,8 +45,9 @@ const LAUNCHPAD_ITEMS: LaunchpadItem[] = [
     href: "/drops/upcoming/",
     icon: "hoodie",
     previewImage: "/images/product-utility-cargo-pant.webp",
-    previewAlt: "Classified upcoming Utility Cargo Pant release",
-    previewTitle: "Utility Cargo — Coming Soon.",
+    previewAlt: "Classified ST-05 Utility Cargo poster",
+    previewEyebrow: "In Preview · 02 Styles",
+    previewTitle: "ST-05 · Utility Cargo.",
     imagePosition: "object-center",
   },
   {
@@ -51,10 +55,11 @@ const LAUNCHPAD_ITEMS: LaunchpadItem[] = [
     label: "Drop Calendar",
     href: "/drops/calendar/",
     icon: "calendar",
-    previewImage: "/images/product-classified-beanie.webp",
-    previewAlt: "Classified scheduled drop accessories",
-    previewTitle: "Release Schedule.",
-    imagePosition: "object-center",
+    previewImage: "/images/subcategory-hoodie-heavyweight.webp",
+    previewAlt: "Classified release slate calendar preview",
+    previewEyebrow: "Release Slate · 06 Entries",
+    previewTitle: "Style Release Calendar.",
+    imagePosition: "object-top",
   },
   {
     id: "release-stories",
@@ -63,7 +68,8 @@ const LAUNCHPAD_ITEMS: LaunchpadItem[] = [
     icon: "book",
     previewImage: "/images/campaign-dhaka.webp",
     previewAlt: "Classified Dhaka release campaign story",
-    previewTitle: "Behind Each Drop.",
+    previewEyebrow: "Storylines · 06 Chapters",
+    previewTitle: "Behind Each Style.",
     imagePosition: "object-center",
   },
 ];
@@ -134,6 +140,7 @@ export function LaunchpadMegaMenu({ onClose }: LaunchpadMegaMenuProps) {
   const preview = activeItem
     ? {
         id: activeItem.id,
+        eyebrow: activeItem.previewEyebrow,
         title: activeItem.previewTitle,
         image: activeItem.previewImage,
         alt: activeItem.previewAlt,
@@ -178,7 +185,7 @@ export function LaunchpadMegaMenu({ onClose }: LaunchpadMegaMenuProps) {
             onClick={() => onClose(false)}
             className="group/all mt-6 inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] !text-[#03bf93] transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#03bf93] dark:!text-[#027559] dark:focus-visible:ring-[#027559] xl:text-[11px]"
           >
-            <span>Explore Drops</span>
+            <span>Explore Styles</span>
             <span
               aria-hidden="true"
               className="inline-block transition-transform duration-200 ease-out group-hover/all:translate-x-0.5 motion-reduce:transition-none"
@@ -266,18 +273,27 @@ export function LaunchpadMegaMenu({ onClose }: LaunchpadMegaMenuProps) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
           />
-          <span className="absolute inset-x-4 bottom-4 flex items-center gap-2">
+          <span className="sr-only">Open</span>
+          <span className="absolute inset-x-4 bottom-4 flex flex-col gap-1">
             <span
-              key={preview.title}
-              className="mega-img-enter truncate text-[13.5px] font-semibold tracking-[-0.015em] !text-white xl:text-[15px]"
+              key={preview.eyebrow}
+              className="mega-img-enter font-mono text-[9px] font-semibold uppercase tracking-[0.18em] !text-[#03bf93]"
             >
-              {preview.title}
+              {preview.eyebrow}
             </span>
-            <span
-              aria-hidden="true"
-              className="inline-block shrink-0 text-[13px] leading-none !text-[#03bf93] transition-transform duration-200 ease-out group-hover/preview:translate-x-0.5 motion-reduce:transition-none"
-            >
-              →
+            <span className="flex items-center gap-2">
+              <span
+                key={preview.title}
+                className="mega-img-enter truncate text-[13.5px] font-semibold tracking-[-0.015em] !text-white xl:text-[15px]"
+              >
+                {preview.title}
+              </span>
+              <span
+                aria-hidden="true"
+                className="inline-block shrink-0 text-[13px] leading-none !text-[#03bf93] transition-transform duration-200 ease-out group-hover/preview:translate-x-0.5 motion-reduce:transition-none"
+              >
+                →
+              </span>
             </span>
           </span>
         </Link>

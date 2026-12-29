@@ -27,6 +27,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/drops/upcoming/",
     "/drops/calendar/",
     "/drops/stories/",
+    "/editions/seasonal/",
+    "/editions/core/",
+    "/editions/limited/",
+    "/origin/manifesto/",
+    "/origin/craftsmanship/",
+    "/origin/garment-care/",
+    "/track-order/",
+    "/underground/culture/",
+    "/underground/artists/",
+    "/underground/stories/",
+    "/underground/events/",
   ];
 
   const categoryRoutes = directoryCategories.map((c) => `/categories/${c.id}/`);

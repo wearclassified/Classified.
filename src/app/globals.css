@@ -1079,31 +1079,6 @@ nextjs-portal {
   border-color: rgba(3, 191, 147, 0.78);
 }
 
-@keyframes editorial-card-flip-in {
-  0% {
-    opacity: 0;
-    transform: perspective(1200px) translate3d(38%, 0, -60px) rotateY(165deg) scale(0.84);
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
-  }
-}
-
-@keyframes editorial-panel-fade-in {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @media (min-width: 640px) {
   .store-container {
     padding-inline: 2rem;
@@ -1205,8 +1180,7 @@ textarea:focus-visible {
 
 /* Light mode storefront overrides when html does not have .dark */
 html:not(.dark) .storefront-shell,
-html:not(.dark) .storefront-shell #street-motion,
-html:not(.dark) .storefront-shell #editorial-lookbook {
+html:not(.dark) .storefront-shell #street-motion {
   background-color: #ffffff;
   color: #111111;
 }
@@ -1246,16 +1220,6 @@ html:not(.dark) .storefront-shell h2:not(.store-hero h2):not(.store-manifesto h2
 html:not(.dark) .storefront-shell h3:not(.store-hero h3):not(.store-manifesto h3):not(.store-footer h3),
 html:not(.dark) .storefront-shell #street-motion-heading,
 html:not(.dark) .storefront-shell #latest-drops-heading {
-  color: #000000;
-}
-
-html:not(.dark) .storefront-shell #editorial-lookbook [data-wordmark-text] {
-  -webkit-text-stroke-width: 0px;
-}
-
-html:not(.dark) .storefront-shell #editorial-lookbook p.text-white,
-html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-white"],
-html:not(.dark) .storefront-shell #editorial-lookbook [class*="text-[#b3b3b3]"] {
   color: #000000;
 }
 
