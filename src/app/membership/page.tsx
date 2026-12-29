@@ -6,6 +6,29 @@ import Link from "next/link";
 import { StorefrontPageShell } from "@/features/storefront/components/storefront-page-shell";
 import { StoreIcon } from "@/features/storefront/components/store-icon";
 
+const PRIVILEGES = [
+  {
+    tag: "01 / Priority",
+    title: "15-Min Early Access",
+    body: "Private passcodes dispatched via SMS and email prior to general public release to secure your size.",
+  },
+  {
+    tag: "02 / Archive",
+    title: "Deadstock & Vault",
+    body: "Access unreleased studio colorway samples, overstock prototypes, and retired archival graphics.",
+  },
+  {
+    tag: "03 / Artwork",
+    title: "Collector Art Cards",
+    body: "Every member unboxing includes an individually numbered 100×150mm heavy cardstock collector's art print.",
+  },
+  {
+    tag: "04 / Concierge",
+    title: "Dedicated Concierge",
+    body: "Direct line to our studio for bespoke size consulting, doorstep swaps, and private showroom visits.",
+  },
+] as const;
+
 export default function MembershipRoute() {
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
@@ -17,164 +40,183 @@ export default function MembershipRoute() {
 
   return (
     <StorefrontPageShell>
-      <div className="store-container pb-20 pt-10 sm:pb-28 sm:pt-16">
-        {/* Hero Banner */}
-        <div className="relative overflow-hidden rounded-xl border border-[#262626] bg-[#0c0c0c] px-6 py-12 sm:px-12 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:px-12 lg:pb-24 lg:pt-14">
+        <Link
+          href="/shop/"
+          className="inline-flex items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-600 transition-colors hover:text-[#027559] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#027559] dark:text-neutral-400 dark:hover:text-[#03bf93] dark:focus-visible:ring-[#03bf93]"
+        >
+          <span aria-hidden="true" className="text-[#027559] dark:text-[#03bf93]">
+            ←
+          </span>
+          <span>Back to Shop</span>
+        </Link>
+
+        {/* Hero Banner (intentionally obsidian editorial block with light/dark parity) */}
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-black/15 !bg-[#111111] px-6 py-12 !text-white sm:mt-8 sm:px-12 sm:py-16 lg:py-20 dark:border-white/15">
           <div className="relative z-10 max-w-2xl">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#0B6B57]">The Private Allocation</p>
-            <h1 className="mt-4 text-[clamp(2.5rem,6vw,4.5rem)] font-bold uppercase leading-[0.92] tracking-[-0.05em] text-[#f5f5f5]">
-              CLASSIFIED.
+            <p className="font-sans text-[10px] font-medium uppercase tracking-[0.26em] !text-[#03bf93]">
+              The Private Allocation
+            </p>
+            <h1 className="mt-3 font-serif text-[clamp(2.6rem,6.4vw,4.75rem)] font-medium leading-[0.92] tracking-[-0.03em] !text-white">
+              Classified.
               <br />
-              INNER CIRCLE
+              Inner Circle.
             </h1>
-            <p className="mt-6 text-sm leading-7 text-[#bbb] sm:text-base sm:leading-8">
-              We produce strictly numbered drop runs. Once an archive release sells out, it will never be reprinted. Membership guarantees priority drop access, private collection previews, and collector unboxing allocation.
+            <p className="mt-5 max-w-xl font-sans text-[14px] leading-relaxed !text-white/75 sm:text-[15.5px] sm:leading-7">
+              We produce strictly numbered drop runs. Once an archive release sells out, it will
+              never be reprinted. Membership guarantees priority drop access, private collection
+              previews, and collector unboxing allocation.
             </p>
 
             {/* Signup Form */}
             <div className="mt-8 max-w-md">
               {joined ? (
-                <div className="rounded-lg border border-[#0B6B57]/50 bg-[#0B6B57]/10 p-5">
-                  <div className="flex items-center gap-3 text-white">
-                    <StoreIcon name="check" size={20} className="text-[#0B6B57]" />
-                    <p className="text-xs font-semibold uppercase tracking-wider">
+                <div className="rounded-xl border border-[#03bf93]/45 bg-[#03bf93]/12 p-5">
+                  <div className="flex items-center gap-2.5 !text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full !bg-[#03bf93] !text-black">
+                      <StoreIcon name="check" size={14} />
+                    </span>
+                    <p className="font-sans text-[11.5px] font-semibold uppercase tracking-[0.14em] !text-white">
                       Welcome to the Inner Circle
                     </p>
                   </div>
-                  <p className="mt-2 text-[11px] leading-5 text-[#aaa]">
-                    Your access has been registered for <span className="font-mono text-white">{email}</span>. You will receive private drop allocation codes 15 minutes before Drop 02 goes live.
+                  <p className="mt-2.5 font-sans text-[12.5px] leading-relaxed !text-white/75">
+                    Your preview registration was recorded locally for{" "}
+                    <span className="font-medium !text-white">{email}</span>.
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleJoin} className="flex flex-col gap-2 sm:flex-row">
+                <form onSubmit={handleJoin} className="flex flex-col gap-2.5 sm:flex-row">
                   <input
+                    id="membership-email"
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your personal email"
-                    className="min-h-12 flex-1 rounded-md border border-[#333] bg-[#141414] px-4 text-xs text-white placeholder:text-[#666] outline-none focus:border-white"
+                    className="min-h-12 flex-1 !rounded-xl border border-white/20 !bg-white/10 px-4 font-sans text-[13px] !text-white placeholder:!text-white/50 outline-none transition-colors focus:border-[#03bf93]"
                   />
-                  <button type="submit" className="store-button-primary min-h-12 justify-center">
-                    Request Access
-                    <StoreIcon name="arrow-right" size={16} />
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl !bg-white px-5 font-sans text-[11.5px] font-semibold uppercase tracking-[0.14em] !text-black transition-colors hover:!bg-zinc-200"
+                  >
+                    <span>Request Access</span>
+                    <StoreIcon name="arrow-right" size={15} />
                   </button>
                 </form>
               )}
-              <p className="mt-3 text-[10px] uppercase tracking-wider text-[#666]">
-                Guaranteed allocation · Zero spam · Unsubscribe anytime
+              <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.16em] !text-white/50">
+                Guaranteed allocation · Zero spam · Preview signup
               </p>
             </div>
           </div>
 
           {/* Background graphic watermark */}
-          <div className="pointer-events-none absolute -bottom-16 -right-16 select-none opacity-5 sm:opacity-10">
-            <span className="font-serif text-[280px] font-bold text-white">C.</span>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-16 -right-10 select-none opacity-[0.06] sm:-right-12 sm:opacity-[0.09]"
+          >
+            <span className="font-serif text-[260px] font-bold leading-none !text-white">C.</span>
           </div>
         </div>
 
         {/* Member Privileges */}
-        <div className="mt-16 border-t border-[#262626] pt-12 sm:mt-24 sm:pt-16">
-          <p className="text-[9px] uppercase tracking-[0.25em] text-[#888]">Inner Circle Privileges</p>
-          <h2 className="mt-3 text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
-            Reserved Exclusively For Members
+        <div className="mt-14 border-t border-[#DEDCD5] pt-10 sm:pt-12 dark:border-white/12">
+          <p className="font-sans text-[10px] font-medium uppercase tracking-[0.24em] text-[#027559] dark:text-[#03bf93]">
+            Inner Circle Privileges
+          </p>
+          <h2 className="mt-2 font-serif text-[clamp(1.85rem,3.4vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-zinc-950 dark:text-white">
+            Reserved exclusively for members.
           </h2>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-6">
-              <span className="font-mono text-xs text-[#0B6B57]">01 / PRIORITY</span>
-              <h3 className="mt-3 text-sm font-semibold uppercase tracking-wider text-white">
-                15-Min Early Access
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-[#999]">
-                Private passcodes dispatched via SMS and email prior to general public release to secure your size.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-6">
-              <span className="font-mono text-xs text-[#0B6B57]">02 / ARCHIVE</span>
-              <h3 className="mt-3 text-sm font-semibold uppercase tracking-wider text-white">
-                Deadstock &amp; Vault
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-[#999]">
-                Access unreleased studio colorway samples, overstock prototypes, and retired archival graphics.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-6">
-              <span className="font-mono text-xs text-[#0B6B57]">03 / ARTWORK</span>
-              <h3 className="mt-3 text-sm font-semibold uppercase tracking-wider text-white">
-                Collector Art Cards
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-[#999]">
-                Every member unboxing includes an individually numbered 100×150mm heavy cardstock collector&apos;s art print.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[#262626] bg-[#0d0d0d] p-6">
-              <span className="font-mono text-xs text-[#0B6B57]">04 / CONCIERGE</span>
-              <h3 className="mt-3 text-sm font-semibold uppercase tracking-wider text-white">
-                Dedicated Concierge
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-[#999]">
-                Direct line to our studio for bespoke size consulting, doorstep swaps, and private showroom visits.
-              </p>
-            </div>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PRIVILEGES.map((item) => (
+              <div
+                key={item.tag}
+                className="rounded-2xl border border-[#DEDCD5] bg-black/[0.02] p-6 transition-colors duration-200 hover:border-[#027559]/60 hover:bg-black/[0.035] dark:border-white/12 dark:bg-[#141414] dark:hover:border-[#03bf93]/60 dark:hover:bg-white/[0.05]"
+              >
+                <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#027559] tabular-nums dark:text-[#03bf93]">
+                  {item.tag}
+                </span>
+                <h3 className="mt-3 font-serif text-[1.35rem] font-semibold leading-tight text-zinc-950 dark:text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-zinc-600 dark:text-neutral-400">
+                  {item.body}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* Member Packaging Showcase */}
-        <div className="mt-16 border-t border-[#262626] pt-12 sm:mt-24 sm:pt-16">
+        <div className="mt-14 border-t border-[#DEDCD5] pt-10 sm:pt-12 dark:border-white/12">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <p className="text-[9px] uppercase tracking-[0.25em] text-[#888]">Collector Presentation</p>
-              <h2 className="mt-3 text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
-                The Member Unboxing
-              </h2>
-              <p className="mt-4 text-xs leading-6 text-[#aaa] sm:text-sm sm:leading-7">
-                Each piece ordered by an Inner Circle member is hand-packed in our magnetic rigid presentation box with custom seal tissue and an edition certificate signed by the Dhaka studio atelier.
+              <p className="font-sans text-[10px] font-medium uppercase tracking-[0.24em] text-[#027559] dark:text-[#03bf93]">
+                Collector Presentation
               </p>
-              <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-mono uppercase text-[#0B6B57]">
-                <span className="rounded-md border border-[#0B6B57]/40 px-2.5 py-1">Magnetic Rigid Box</span>
-                <span className="rounded-md border border-[#0B6B57]/40 px-2.5 py-1">Archival Tissue Wrap</span>
-                <span className="rounded-md border border-[#0B6B57]/40 px-2.5 py-1">Numbered Art Print</span>
+              <h2 className="mt-2 font-serif text-[clamp(1.85rem,3.4vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-zinc-950 dark:text-white">
+                The member unboxing.
+              </h2>
+              <p className="mt-4 max-w-lg font-sans text-[13.5px] leading-relaxed text-zinc-600 sm:text-[15px] dark:text-neutral-400">
+                Each piece ordered by an Inner Circle member is hand-packed in our magnetic rigid
+                presentation box with custom seal tissue and an edition certificate signed by the
+                Dhaka studio atelier.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Magnetic Rigid Box", "Archival Tissue Wrap", "Numbered Art Print"].map(
+                  (badge) => (
+                    <span
+                      key={badge}
+                      className="rounded-lg border border-[#027559]/35 px-3 py-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#027559] dark:border-[#03bf93]/35 dark:text-[#03bf93]"
+                    >
+                      {badge}
+                    </span>
+                  ),
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="relative aspect-square overflow-hidden rounded-lg border border-[#262626]">
-                <Image
-                  src="/images/packaging-box.webp"
-                  alt="Classified Member Box"
-                  fill
-                  unoptimized
-                  sizes="300px"
-                  className="rounded-lg object-cover"
-                />
-              </div>
-              <div className="relative aspect-square overflow-hidden rounded-lg border border-[#262626]">
-                <Image
-                  src="/images/packaging-tags.webp"
-                  alt="Classified Member Tags"
-                  fill
-                  unoptimized
-                  sizes="300px"
-                  className="rounded-lg object-cover"
-                />
-              </div>
+              {[
+                { src: "/images/packaging-box.webp", alt: "Classified Member Box" },
+                { src: "/images/packaging-tags.webp", alt: "Classified Member Tags" },
+              ].map((img) => (
+                <div
+                  key={img.src}
+                  className="group relative aspect-square overflow-hidden rounded-2xl border border-[#DEDCD5] bg-zinc-200 dark:border-white/12 dark:bg-zinc-900"
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 1023px) 46vw, 24vw"
+                    className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Sign In CTA */}
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#262626] pt-8">
+        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-[#DEDCD5] pt-8 sm:flex-row sm:items-center dark:border-white/12">
           <div>
-            <h3 className="text-lg font-bold uppercase text-white">Already Registered?</h3>
-            <p className="text-xs text-[#888]">Sign in to access your saved pieces and member profile.</p>
+            <h2 className="font-serif text-[clamp(1.6rem,2.6vw,2rem)] font-semibold leading-none tracking-[-0.02em] text-zinc-950 dark:text-white">
+              Already registered?
+            </h2>
+            <p className="mt-1.5 font-sans text-[13px] text-zinc-600 dark:text-neutral-400">
+              Sign in to access your saved pieces and member profile.
+            </p>
           </div>
-          <Link href="/login/" className="store-button-primary">
-            Sign In to Account
-            <StoreIcon name="arrow-right" size={16} />
+          <Link
+            href="/login/"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl !bg-black px-5 font-sans text-[11.5px] font-semibold uppercase tracking-[0.14em] !text-white transition-colors hover:!bg-zinc-800 dark:!bg-white dark:!text-black dark:hover:!bg-zinc-200"
+          >
+            <span>Sign In to Account</span>
+            <StoreIcon name="arrow-right" size={15} />
           </Link>
         </div>
       </div>

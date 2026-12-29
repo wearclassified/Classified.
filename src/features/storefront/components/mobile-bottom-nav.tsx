@@ -19,11 +19,14 @@ export function MobileBottomNav({
   const pathname = rawPathname === "/" ? "/" : rawPathname.replace(/\/+$/, "");
 
   const isHomeActive = pathname === "/" && !cartOpen;
-  const isCategoryActive =
-    !cartOpen && (pathname.startsWith("/categories") || pathname.startsWith("/collections"));
+  const isShopActive =
+    !cartOpen &&
+    (pathname.startsWith("/shop") ||
+      pathname.startsWith("/categories") ||
+      pathname.startsWith("/collections") ||
+      pathname.startsWith("/product"));
   const isStreetsActive = !cartOpen && pathname.startsWith("/streets");
-  const isShopFallbackActive = !cartOpen && !onCart && pathname === "/shop";
-  const isBagActive = cartOpen || isShopFallbackActive;
+  const isBagActive = cartOpen;
   const isProfileActive =
     !cartOpen && (pathname.startsWith("/login") || pathname.startsWith("/dashboard"));
 
@@ -60,18 +63,18 @@ export function MobileBottomNav({
         <span className="whitespace-nowrap">Home</span>
       </Link>
       <Link
-        href="/categories/"
+        href="/shop/"
         prefetch={false}
-        aria-current={isCategoryActive ? "page" : undefined}
-        onClick={() => scrollTopIfCurrent(pathname === "/categories")}
+        aria-current={isShopActive ? "page" : undefined}
+        onClick={() => scrollTopIfCurrent(pathname === "/shop")}
         className="store-bottom-nav-item w-full"
       >
         <StoreIcon
           name="grid"
           size={19}
-          className={isCategoryActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          className={isShopActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
         />
-        <span className="whitespace-nowrap">Category</span>
+        <span className="whitespace-nowrap">Shop</span>
       </Link>
       <Link
         href="/streets/"
@@ -108,7 +111,6 @@ export function MobileBottomNav({
           href="/shop/"
           prefetch={false}
           aria-label={bagAriaLabel}
-          aria-current={isShopFallbackActive ? "page" : undefined}
           onClick={() => scrollTopIfCurrent(pathname === "/shop")}
           className="store-bottom-nav-item relative w-full"
         >

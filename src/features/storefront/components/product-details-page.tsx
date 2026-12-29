@@ -7,6 +7,7 @@ import { formatCurrencyPrice, useCurrency } from "../currency";
 import { getDiscountPercent, type StoreProduct } from "../data/catalog";
 import { directoryCategories } from "../data/category-directory";
 import { useStorefrontWishlist } from "../hooks/use-storefront-wishlist";
+import { SizeGuideModal } from "./size-guide-modal";
 import { StoreIcon } from "./store-icon";
 import { useStorefrontActions } from "./storefront-page-shell";
 
@@ -170,6 +171,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const [colorOverride, setColorOverride] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState<SectionId>("gallery");
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [careOpen, setCareOpen] = useState<"care" | "shipping" | "exchange" | null>(null);
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
@@ -196,6 +198,8 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const closeTimerRef = useRef<number | null>(null);
   const sectionNavRef = useRef<HTMLElement | null>(null);
+  const mobileCardRef = useRef<HTMLDivElement | null>(null);
+  const backToShopRef = useRef<HTMLDivElement | null>(null);
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lightboxFrameRef = useRef<HTMLDivElement | null>(null);
   const originRectRef = useRef<DOMRect | null>(null);
@@ -819,7 +823,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
             <span className="font-sans text-[13px] font-semibold tracking-[0.01em] text-zinc-950 dark:text-white">
               Size
             </span>
-            <SerifLink href="/size-guide/" className="text-[14.5px]">
+            <SerifLink onClick={() => setSizeGuideOpen(true)} className="text-[14.5px]">
               Size guide
             </SerifLink>
           </div>
@@ -1118,7 +1122,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
 
           {/* BELOW-THE-FOLD: Editorial Narrative (starts right below mobile hero) */}
           <div
-            className={`px-4 pt-5 transition-[padding-bottom] duration-200 motion-reduce:transition-none sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f] ${
+            className={`px-4 pt-5 sm:px-8 lg:border-t lg:border-[#DEDCD5] lg:px-0 lg:pb-24 lg:pt-10 dark:lg:border-[#1f1f1f] ${
               detailsOpen ? "pb-[440px]" : "pb-[340px]"
             }`}
           >
@@ -1392,7 +1396,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                 {product.fit ?? "Signature relaxed streetwear silhouette."}
                 {product.modelStats ? ` ${product.modelStats}` : ""}
               </p>
-              <SerifLink href="/size-guide/">Size guide</SerifLink>
+              <SerifLink onClick={() => setSizeGuideOpen(true)}>Size guide</SerifLink>
             </div>
           </section>
 
@@ -1540,7 +1544,10 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
               </form>
             ) : null}
 
-            <div className="mt-10 border-t border-[#DEDCD5] pt-6 dark:border-[#1f1f1f]">
+            <div
+              ref={backToShopRef}
+              className="mt-10 border-t border-[#DEDCD5] pt-6 dark:border-[#1f1f1f]"
+            >
               <Link
                 href="/shop/"
                 className="inline-flex items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-700 transition-colors hover:text-[#027559] dark:text-neutral-300 dark:hover:text-[#03bf93]"
@@ -1557,6 +1564,7 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
 
           {/* Floating Dark Frosted Purchase Card (Mobile & Tablet, sits above MobileBottomNav) */}
           <div
+            ref={mobileCardRef}
             role="region"
             aria-label="Quick purchase options"
             className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+72px)] z-30 mx-auto max-w-md rounded-[24px] border border-white/15 bg-black/84 px-4 pb-3 pt-4 !text-white shadow-[0_18px_45px_rgba(0,0,0,0.45)] backdrop-blur-2xl dark:border-white/18 dark:bg-[#141414]/88 dark:shadow-[0_18px_45px_rgba(0,0,0,0.6)] sm:px-5 sm:pt-5 lg:hidden"
@@ -1649,12 +1657,13 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                   <span className="font-sans text-[12.5px] font-semibold !text-white">
                     Size
                   </span>
-                  <Link
-                    href="/size-guide/"
-                    className="border-b-[1.5px] border-[#03bf93] pb-[1px] font-serif text-[14px] italic font-medium leading-tight !text-white transition-colors hover:!text-[#03bf93]"
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="cursor-pointer border-b-[1.5px] border-[#03bf93] pb-[1px] font-serif text-[14px] italic font-medium leading-tight !text-white transition-colors hover:!text-[#03bf93]"
                   >
                     Size guide
-                  </Link>
+                  </button>
                 </div>
                 <div
                   className={`scrollbar-hide mt-2 flex items-center gap-1.5 overflow-x-auto ${
@@ -1724,7 +1733,40 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
                 <button
                   type="button"
                   aria-expanded={detailsOpen}
-                  onClick={() => setDetailsOpen((prev) => !prev)}
+                  onClick={() => {
+                    const willOpen = !detailsOpen;
+                    const oldCardRect = mobileCardRef.current?.getBoundingClientRect();
+                    const oldBackRect = backToShopRef.current?.getBoundingClientRect();
+                    const backWasInViewAboveCard = Boolean(
+                      oldCardRect &&
+                        oldBackRect &&
+                        oldBackRect.bottom > 0 &&
+                        oldBackRect.top < oldCardRect.top + 80,
+                    );
+
+                    setDetailsOpen(willOpen);
+
+                    if (willOpen && backWasInViewAboveCard) {
+                      window.requestAnimationFrame(() => {
+                        const cardRect = mobileCardRef.current?.getBoundingClientRect();
+                        const backRect = backToShopRef.current?.getBoundingClientRect();
+                        if (!cardRect || !backRect) return;
+                        const desiredBottom = cardRect.top - 24;
+                        if (backRect.bottom > desiredBottom) {
+                          const delta = Math.ceil(backRect.bottom - desiredBottom);
+                          const reduceMotion = window.matchMedia(
+                            "(prefers-reduced-motion: reduce)",
+                          ).matches;
+                          const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
+                          if (window.scrollY === 0 && document.body.scrollTop > 0) {
+                            document.body.scrollBy({ top: delta, behavior });
+                          } else {
+                            window.scrollBy({ top: delta, behavior });
+                          }
+                        }
+                      });
+                    }
+                  }}
                   className="flex w-full cursor-pointer items-center justify-between gap-3 py-2.5 text-left font-sans text-[13.5px] font-medium !text-white"
                 >
                   <span>Product details</span>
@@ -1860,6 +1902,14 @@ export function ProductDetailsPage({ product }: { product: StoreProduct }) {
           </div>
         </div>
       ) : null}
+
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        productCategory={product.category}
+        directoryCategories={product.directoryCategories}
+        categoryLabel={product.categoryLabel}
+        onClose={() => setSizeGuideOpen(false)}
+      />
     </div>
   );
 }
