@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
 import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
+import { LaunchpadMegaMenu } from "./launchpad-mega-menu";
 import { ShopMegaMenu } from "./shop-mega-menu";
 import { StoreIcon } from "./store-icon";
 import { TopAnnouncementBar } from "./top-announcement-bar";
@@ -47,6 +48,7 @@ export function StorefrontHeader({
   const [renderedMegaId, setRenderedMegaId] = useState<MegaNavId | null>(null);
   const [megaClosing, setMegaClosing] = useState(false);
   const [shopSession, setShopSession] = useState(0);
+  const [launchpadSession, setLaunchpadSession] = useState(0);
   const [hoveredLink, setHoveredLink] = useState<MegaNavLink | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -146,6 +148,7 @@ export function StorefrontHeader({
         if (prev !== id) {
           setHoveredLink(null);
           if (id === "shop") setShopSession((count) => count + 1);
+          if (id === "launchpad") setLaunchpadSession((count) => count + 1);
         }
         return id;
       });
@@ -159,6 +162,7 @@ export function StorefrontHeader({
         if (prev === id) return prev;
         setHoveredLink(null);
         if (id === "shop") setShopSession((count) => count + 1);
+        if (id === "launchpad") setLaunchpadSession((count) => count + 1);
         return id;
       });
     }, 55);
@@ -488,6 +492,7 @@ export function StorefrontHeader({
             const displayItem = megaNavigation.find((item) => item.id === renderedMegaId) ?? null;
             const isMenuVisible = Boolean(activeMegaId && !megaClosing);
             const isShopMenu = displayItem?.id === "shop";
+            const isLaunchpadMenu = displayItem?.id === "launchpad";
             return (
               <div
                 id="store-mega-panel"
@@ -508,6 +513,11 @@ export function StorefrontHeader({
                   isShopMenu ? (
                     <ShopMegaMenu
                       key={shopSession}
+                      onClose={closeMegaMenu}
+                    />
+                  ) : isLaunchpadMenu ? (
+                    <LaunchpadMegaMenu
+                      key={launchpadSession}
                       onClose={closeMegaMenu}
                     />
                   ) : (

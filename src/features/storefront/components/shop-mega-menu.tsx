@@ -378,93 +378,101 @@ export function ShopMegaMenu({ onClose }: ShopMegaMenuProps) {
     categories: DirectoryCategory[],
     colOffset: number,
     isHidden: boolean,
-  ) => (
-    <ul className="grid h-full min-h-0 grid-rows-[repeat(4,minmax(0,1fr))] gap-1" role="list">
-      {categories.map((category, rowIndex) => {
-        const index = colOffset + rowIndex;
-        const isActive = activeCategoryId === category.id;
-        const thumb = MENU_THUMBNAILS[category.id];
-        return (
-          <li key={category.id} className="flex min-h-0 items-center">
-            <Link
-              ref={(el) => {
-                categoryRefs.current[category.id] = el;
-              }}
-              href={`/categories/${category.id}/`}
-              tabIndex={isHidden ? -1 : undefined}
-              onPointerDown={(event) => {
-                lastPointerTypeRef.current = event.pointerType;
-              }}
-              onPointerEnter={(event) => {
-                if (isHidden || event.pointerType !== "mouse") return;
-                scheduleCategory(category.id, { x: event.clientX, y: event.clientY });
-              }}
-              onFocus={() => {
-                if (isHidden) return;
-                clearTimers();
-                setHoveredSubId(null);
-                setActiveCategoryId(category.id);
-              }}
-              onKeyDown={(event) => handleCategoryKeyDown(event, index)}
-              onClick={(event) => {
-                // On touch devices, first tap previews subcategories; second tap navigates.
-                if (lastPointerTypeRef.current !== "mouse" && activeCategoryId !== category.id) {
-                  event.preventDefault();
+  ) => {
+    const linkPaddingClass = hasActiveCategory
+      ? "pl-4 pr-3 xl:pl-6 xl:pr-4"
+      : colOffset === 0
+        ? "pl-5 pr-2 xl:pl-7 xl:pr-3"
+        : "pl-2 pr-5 xl:pl-3 xl:pr-7";
+
+    return (
+      <ul className="grid h-full min-h-0 grid-rows-[repeat(4,minmax(0,1fr))] gap-0" role="list">
+        {categories.map((category, rowIndex) => {
+          const index = colOffset + rowIndex;
+          const isActive = activeCategoryId === category.id;
+          const thumb = MENU_THUMBNAILS[category.id];
+          return (
+            <li key={category.id} className="flex h-full min-h-0 w-full items-stretch">
+              <Link
+                ref={(el) => {
+                  categoryRefs.current[category.id] = el;
+                }}
+                href={`/categories/${category.id}/`}
+                tabIndex={isHidden ? -1 : undefined}
+                onPointerDown={(event) => {
+                  lastPointerTypeRef.current = event.pointerType;
+                }}
+                onPointerEnter={(event) => {
+                  if (isHidden || event.pointerType !== "mouse") return;
+                  scheduleCategory(category.id, { x: event.clientX, y: event.clientY });
+                }}
+                onFocus={() => {
+                  if (isHidden) return;
                   clearTimers();
                   setHoveredSubId(null);
                   setActiveCategoryId(category.id);
-                  return;
-                }
-                onClose(false);
-              }}
-              className="group/cat flex w-full items-center gap-3 rounded-lg py-1.5 pr-1 outline-none focus-visible:ring-1 focus-visible:ring-[#03bf93] dark:focus-visible:ring-[#027559] xl:gap-4"
-            >
-              <span
-                className={`flex shrink-0 items-center justify-center transition-[width,height] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                  hasActiveCategory
-                    ? "h-[56px] w-[56px] xl:h-[72px] xl:w-[72px]"
-                    : "h-[64px] w-[64px] xl:h-[80px] xl:w-[80px]"
-                }`}
+                }}
+                onKeyDown={(event) => handleCategoryKeyDown(event, index)}
+                onClick={(event) => {
+                  // On touch devices, first tap previews subcategories; second tap navigates.
+                  if (lastPointerTypeRef.current !== "mouse" && activeCategoryId !== category.id) {
+                    event.preventDefault();
+                    clearTimers();
+                    setHoveredSubId(null);
+                    setActiveCategoryId(category.id);
+                    return;
+                  }
+                  onClose(false);
+                }}
+                className={`group/cat flex h-full w-full items-center gap-3 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#03bf93] dark:focus-visible:ring-[#027559] xl:gap-4 ${linkPaddingClass}`}
               >
-                {thumb ? (
-                  <img
-                    src={thumb.src}
-                    alt={thumb.alt}
-                    width={80}
-                    height={80}
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full select-none object-contain"
-                  />
-                ) : null}
-              </span>
-              <span className="flex min-w-0 items-center gap-1">
                 <span
-                  className={`truncate text-[11px] font-bold uppercase tracking-[0.045em] transition-colors duration-200 ease-out motion-reduce:transition-none xl:text-[12.5px] ${
-                    isActive
-                      ? "!text-[#03bf93] dark:!text-[#027559]"
-                      : "!text-[#f5f5f5] group-hover/cat:!text-[#03bf93] dark:!text-[#0a0a0a] dark:group-hover/cat:!text-[#027559]"
+                  className={`flex shrink-0 items-center justify-center transition-[width,height] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    hasActiveCategory
+                      ? "h-[56px] w-[56px] xl:h-[72px] xl:w-[72px]"
+                      : "h-[64px] w-[64px] xl:h-[80px] xl:w-[80px]"
                   }`}
                 >
-                  {category.name}
+                  {thumb ? (
+                    <img
+                      src={thumb.src}
+                      alt={thumb.alt}
+                      width={80}
+                      height={80}
+                      loading="eager"
+                      decoding="async"
+                      className="h-full w-full select-none object-contain"
+                    />
+                  ) : null}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={`inline-block shrink-0 text-[10.5px] leading-none transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none !text-[#03bf93] dark:!text-[#027559] xl:text-[11.5px] ${
-                    isActive
-                      ? "translate-x-0 opacity-100"
-                      : "-translate-x-1 opacity-0 group-hover/cat:translate-x-0 group-hover/cat:opacity-100"
-                  }`}
-                >
-                  →
+                <span className="flex min-w-0 items-center gap-1">
+                  <span
+                    className={`truncate text-[11px] font-bold uppercase tracking-[0.045em] transition-colors duration-200 ease-out motion-reduce:transition-none xl:text-[12.5px] ${
+                      isActive
+                        ? "!text-[#03bf93] dark:!text-[#027559]"
+                        : "!text-[#f5f5f5] group-hover/cat:!text-[#03bf93] dark:!text-[#0a0a0a] dark:group-hover/cat:!text-[#027559]"
+                    }`}
+                  >
+                    {category.name}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block shrink-0 text-[10.5px] leading-none transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none !text-[#03bf93] dark:!text-[#027559] xl:text-[11.5px] ${
+                      isActive
+                        ? "translate-x-0 opacity-100"
+                        : "-translate-x-1 opacity-0 group-hover/cat:translate-x-0 group-hover/cat:opacity-100"
+                    }`}
+                  >
+                    →
+                  </span>
                 </span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
 
   return (
     <div
@@ -531,12 +539,8 @@ export function ShopMegaMenu({ onClose }: ShopMegaMenuProps) {
       {/* Left Category Column — UPPERWEAR..OUTERWEAR (hidden when right column is active) */}
       <div
         aria-hidden={activeSide === "right"}
-        className={`h-full min-h-0 min-w-0 overflow-hidden transition-[opacity,padding] duration-[220ms] ease-out motion-reduce:transition-none ${
-          activeSide === "right"
-            ? "pointer-events-none px-0 opacity-0"
-            : activeSide === "left"
-              ? "pl-4 pr-3 opacity-100 xl:pl-6 xl:pr-4"
-              : "pl-5 pr-2 opacity-100 xl:pl-7 xl:pr-3"
+        className={`h-full min-h-0 min-w-0 overflow-hidden transition-[opacity] duration-[220ms] ease-out motion-reduce:transition-none ${
+          activeSide === "right" ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
         {renderCategoryColumn(leftCategories, 0, activeSide === "right")}
@@ -557,12 +561,8 @@ export function ShopMegaMenu({ onClose }: ShopMegaMenuProps) {
       {/* Right Category Column — COMBOS..FOOTWEAR (hidden when left column is active) */}
       <div
         aria-hidden={activeSide === "left"}
-        className={`h-full min-h-0 min-w-0 overflow-hidden transition-[opacity,padding] duration-[220ms] ease-out motion-reduce:transition-none ${
-          activeSide === "left"
-            ? "pointer-events-none px-0 opacity-0"
-            : activeSide === "right"
-              ? "pl-4 pr-3 opacity-100 xl:pl-6 xl:pr-4"
-              : "pl-2 pr-5 opacity-100 xl:pl-3 xl:pr-7"
+        className={`h-full min-h-0 min-w-0 overflow-hidden transition-[opacity] duration-[220ms] ease-out motion-reduce:transition-none ${
+          activeSide === "left" ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
         {renderCategoryColumn(rightCategories, 4, activeSide === "left")}

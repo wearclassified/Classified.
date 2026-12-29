@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { storeCategories, storeProducts } from "@/features/storefront/data/catalog";
 import { directoryCategories } from "@/features/storefront/data/category-directory";
+import { styleProfiles } from "@/features/storefront/data/styles";
 
 export const dynamic = "force-static";
 
@@ -22,10 +23,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/categories/",
     "/streets/",
     "/membership/",
+    "/drops/latest/",
+    "/drops/upcoming/",
+    "/drops/calendar/",
+    "/drops/stories/",
   ];
 
   const categoryRoutes = directoryCategories.map((c) => `/categories/${c.id}/`);
   const collectionRoutes = storeCategories.map((c) => `/collections/${c.id}/`);
+  const styleRoutes = styleProfiles.map((s) => `/drops/styles/${s.id}/`);
   const productRoutes = storeProducts.map((p) => `/product/${p.id}/`);
   const infoRoutes = INFO_SLUGS.map((slug) => `/${slug}/`);
 
@@ -33,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticRoutes,
     ...categoryRoutes,
     ...collectionRoutes,
+    ...styleRoutes,
     ...productRoutes,
     ...infoRoutes,
   ];
