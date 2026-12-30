@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getIsLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
+import { LoginForm } from "@/features/auth/components/login-form";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { storeProducts } from "../data/catalog";
 import reelsData from "../data/instagram-reels.json";
@@ -871,13 +873,43 @@ function LocalPostCard({
 // ---------------------------------------------------------------------------
 export function StreetsPage() {
   const currency = useCurrency();
+  const isLoggedIn = useSyncExternalStore(subscribeAuth, getIsLoggedIn, () => false);
   const { state, toggleLike, toggleSave, addComment, addLocalPost, removeLocalPost } =
     useStreetsFeedStore();
   const [tab, setTab] = useState<FeedTab>("all");
   const [sortBy, setSortBy] = useState<FeedSort>("latest");
   const [composerText, setComposerText] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   const feedScrollRef = useRef<HTMLElement>(null);
+
+  const requireLogin = useCallback(
+    (action: () => void) => {
+      if (!isLoggedIn) {
+        setLoginPromptOpen(true);
+        return;
+      }
+      action();
+    },
+    [isLoggedIn],
+  );
+
+  useEffect(() => {
+    if (!loginPromptOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (document.querySelector('[data-nested-auth-modal="true"]')) return;
+        setLoginPromptOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [loginPromptOpen]);
 
   const scrollFeedToTop = () => {
     feedScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -934,6 +966,10 @@ export function StreetsPage() {
 
   const handleComposerSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!isLoggedIn) {
+      setLoginPromptOpen(true);
+      return;
+    }
     if (!composerText.trim()) return;
     addLocalPost(composerText);
     setComposerText("");
@@ -997,7 +1033,7 @@ export function StreetsPage() {
                   { id: "all", label: "News Feed", count: syncedReels.length + FEATURED_STYLE_POSTS.length + state.localPosts.length },
                   { id: "reels", label: "Reels", count: syncedReels.length },
                   { id: "styles", label: "Style Drops", count: FEATURED_STYLE_POSTS.length },
-                  { id: "saved", label: "Saved", count: state.savedIds.length },
+                  { id: "saved", label: "Saved", count: isLoggedIn ? state.savedIds.length : 0 },
                 ] as const
               ).map((item) => {
                 const active = tab === item.id;
@@ -1007,6 +1043,10 @@ export function StreetsPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => {
+                      if (item.id === "saved" && !isLoggedIn) {
+                        setLoginPromptOpen(true);
+                        return;
+                      }
                       setTab(item.id);
                       scrollFeedToTop();
                     }}
@@ -1115,14 +1155,20 @@ export function StreetsPage() {
                 { id: "all", label: "News Feed" },
                 { id: "reels", label: "Reels" },
                 { id: "styles", label: "Style Drops" },
-                { id: "saved", label: `Saved (${state.savedIds.length})` },
+                { id: "saved", label: isLoggedIn ? `Saved (${state.savedIds.length})` : "Saved" },
               ] as const
             ).map((item) => (
               <button
                 key={item.id}
                 type="button"
                 aria-pressed={tab === item.id}
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  if (item.id === "saved" && !isLoggedIn) {
+                    setLoginPromptOpen(true);
+                    return;
+                  }
+                  setTab(item.id);
+                }}
                 className={`min-h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
                   tab === item.id
                     ? "!bg-black !text-white dark:!bg-white dark:!text-black"
@@ -1177,7 +1223,7 @@ export function StreetsPage() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setComposerOpen(true)}
+                  onClick={() => requireLogin(() => setComposerOpen(true))}
                   className="h-10 min-w-0 flex-1 cursor-pointer rounded-full bg-zinc-100 px-4 text-left font-sans text-[13.5px] text-zinc-500 transition-colors hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:text-neutral-400 dark:hover:bg-white/[0.1]"
                 >
                   Drop a note on Classified. Street...
@@ -1265,10 +1311,10 @@ export function StreetsPage() {
                       liked={state.likedIds.includes(entry.id)}
                       saved={state.savedIds.includes(entry.id)}
                       comments={state.comments[entry.id] ?? []}
-                      onToggleLike={() => toggleLike(entry.id)}
-                      onToggleSave={() => toggleSave(entry.id)}
-                      onAddComment={(text) => addComment(entry.id, text)}
-                      onDelete={() => removeLocalPost(entry.id)}
+                      onToggleLike={() => requireLogin(() => toggleLike(entry.id))}
+                      onToggleSave={() => requireLogin(() => toggleSave(entry.id))}
+                      onAddComment={(text) => requireLogin(() => addComment(entry.id, text))}
+                      onDelete={() => requireLogin(() => removeLocalPost(entry.id))}
                     />
                   );
                 }
@@ -1281,9 +1327,9 @@ export function StreetsPage() {
                       liked={state.likedIds.includes(entry.id)}
                       saved={state.savedIds.includes(entry.id)}
                       comments={state.comments[entry.id] ?? []}
-                      onToggleLike={() => toggleLike(entry.id)}
-                      onToggleSave={() => toggleSave(entry.id)}
-                      onAddComment={(text) => addComment(entry.id, text)}
+                      onToggleLike={() => requireLogin(() => toggleLike(entry.id))}
+                      onToggleSave={() => requireLogin(() => toggleSave(entry.id))}
+                      onAddComment={(text) => requireLogin(() => addComment(entry.id, text))}
                     />
                   );
                 }
@@ -1294,9 +1340,9 @@ export function StreetsPage() {
                     liked={state.likedIds.includes(entry.id)}
                     saved={state.savedIds.includes(entry.id)}
                     comments={state.comments[entry.id] ?? []}
-                    onToggleLike={() => toggleLike(entry.id)}
-                    onToggleSave={() => toggleSave(entry.id)}
-                    onAddComment={(text) => addComment(entry.id, text)}
+                    onToggleLike={() => requireLogin(() => toggleLike(entry.id))}
+                    onToggleSave={() => requireLogin(() => toggleSave(entry.id))}
+                    onAddComment={(text) => requireLogin(() => addComment(entry.id, text))}
                   />
                 );
               })}
@@ -1450,6 +1496,37 @@ export function StreetsPage() {
           </div>
         </aside>
       </div>
+
+      {loginPromptOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in to Classified"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setLoginPromptOpen(false);
+            }
+          }}
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
+        >
+          <div className="flex w-full max-w-md flex-col items-center gap-3">
+            <p className="text-center font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90">
+              Sign in required · Street interactions
+            </p>
+            <div className="relative w-full">
+              <button
+                type="button"
+                aria-label="Close login dialog"
+                onClick={() => setLoginPromptOpen(false)}
+                className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DEDCD5] bg-white/95 text-zinc-700 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-zinc-200 dark:hover:border-[#03bf93] dark:hover:text-white"
+              >
+                <StoreIcon name="close" size={16} />
+              </button>
+              <LoginForm onLoginSuccess={() => setLoginPromptOpen(false)} />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

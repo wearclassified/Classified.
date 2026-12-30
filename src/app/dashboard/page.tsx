@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PrivateAuthGate } from "@/features/auth/components/private-auth-gate";
 import { StoreIcon } from "@/features/storefront/components/store-icon";
 import {
   defaultHeroCampaign,
@@ -12,6 +13,18 @@ import {
 } from "@/features/storefront/data/hero-campaign";
 
 export default function FounderDashboardPage() {
+  return (
+    <PrivateAuthGate
+      sectionLabel="Founder Studio"
+      description="Sign in to access the campaign studio."
+      standalone
+    >
+      <FounderDashboardContent />
+    </PrivateAuthGate>
+  );
+}
+
+function FounderDashboardContent() {
   const [campaign, setCampaign] = useState<HeroCampaignData>(defaultHeroCampaign);
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);

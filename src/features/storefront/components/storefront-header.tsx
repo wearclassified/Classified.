@@ -14,7 +14,25 @@ import {
 } from "@/features/auth/profile-avatar";
 import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
+import {
+  EMPTY_INBOX_STORE,
+  INBOX_THREADS,
+  readInboxSnapshot,
+  subscribeInbox,
+} from "../inbox-store";
+import {
+  CATALOG_NOTIFICATIONS,
+  EMPTY_NOTIFICATIONS_STATE,
+  readNotificationsSnapshot,
+  subscribeNotifications,
+} from "../notifications-store";
 import { EditionsMegaMenu } from "./editions-mega-menu";
+import {
+  DesktopInboxPopover,
+  DesktopNotificationsPopover,
+  FacebookBellIcon,
+  FacebookMessengerIcon,
+} from "./header-popovers";
 import { LaunchpadMegaMenu } from "./launchpad-mega-menu";
 import { OriginMegaMenu } from "./origin-mega-menu";
 import { ShopMegaMenu } from "./shop-mega-menu";
@@ -66,11 +84,31 @@ export function StorefrontHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activePopover, setActivePopover] = useState<"inbox" | "notifications" | null>(null);
+  const desktopActionsRef = useRef<HTMLDivElement>(null);
+  const inboxBtnRef = useRef<HTMLButtonElement>(null);
+  const notificationsBtnRef = useRef<HTMLButtonElement>(null);
   const profileAvatar = useSyncExternalStore(
     subscribeProfileAvatar,
     readProfileAvatarSnapshot,
     () => EMPTY_PROFILE_AVATAR,
   );
+  const notifState = useSyncExternalStore(
+    subscribeNotifications,
+    readNotificationsSnapshot,
+    () => EMPTY_NOTIFICATIONS_STATE,
+  );
+  const inboxState = useSyncExternalStore(
+    subscribeInbox,
+    readInboxSnapshot,
+    () => EMPTY_INBOX_STORE,
+  );
+  const unreadNotificationsCount = CATALOG_NOTIFICATIONS.filter(
+    (item) => !notifState.dismissedIds.includes(item.id) && !notifState.readIds.includes(item.id),
+  ).length;
+  const unreadInboxCount = INBOX_THREADS.filter(
+    (thread) => !inboxState.readThreads.includes(thread.id),
+  ).length;
   const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -143,6 +181,13 @@ export function StorefrontHeader({
   const pathname = usePathname() ?? "";
   const isStreetsPage = pathname === "/streets" || pathname.startsWith("/streets/");
   const isProfilePage = pathname === "/profile" || pathname.startsWith("/profile/");
+  const isInboxPage =
+    pathname === "/inbox" ||
+    pathname.startsWith("/inbox/") ||
+    pathname === "/messages" ||
+    pathname.startsWith("/messages/");
+  const isNotificationsPage =
+    pathname === "/notifications" || pathname.startsWith("/notifications/");
   const hideDesktopSearch = isProfilePage;
   const hideMobileSearch = isStreetsPage || isProfilePage;
   const hideMobileBag = isStreetsPage || isProfilePage;
@@ -154,6 +199,7 @@ export function StorefrontHeader({
 
   const openMegaMenu = (id: MegaNavId, immediate = false) => {
     if (isSearchActive) return;
+    setActivePopover(null);
     if (megaCloseTimerRef.current) {
       clearTimeout(megaCloseTimerRef.current);
       megaCloseTimerRef.current = null;
@@ -257,7 +303,11 @@ export function StorefrontHeader({
   }, []);
 
   useEffect(() => {
-    const syncAuth = () => setIsLoggedIn(getIsLoggedIn());
+    const syncAuth = () => {
+      const next = getIsLoggedIn();
+      setIsLoggedIn(next);
+      if (!next) setActivePopover(null);
+    };
     syncAuth();
     window.addEventListener(AUTH_CHANGE_EVENT, syncAuth);
     window.addEventListener("storage", syncAuth);
@@ -311,9 +361,33 @@ export function StorefrontHeader({
   }, [activeMegaId, closeMegaMenu]);
 
   useEffect(() => {
+    if (!activePopover) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (desktopActionsRef.current && !desktopActionsRef.current.contains(event.target as Node)) {
+        setActivePopover(null);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        const prev = activePopover;
+        setActivePopover(null);
+        if (prev === "inbox") inboxBtnRef.current?.focus();
+        if (prev === "notifications") notificationsBtnRef.current?.focus();
+      }
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activePopover]);
+
+  useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       if (searchOpen) {
         closeMegaMenu();
+        setActivePopover(null);
         setSearchPhase("open");
         return;
       }
@@ -466,23 +540,117 @@ export function StorefrontHeader({
                 })}
               </nav>
 
-              <div className="store-desktop-actions pointer-events-auto flex h-11 w-full items-center justify-end gap-2">
+              <div
+                ref={desktopActionsRef}
+                data-authed={isLoggedIn ? "true" : "false"}
+                className="store-desktop-actions relative pointer-events-auto flex h-11 w-full items-center justify-end gap-1 xl:gap-2"
+              >
                 {!hideDesktopSearch ? (
                   <SearchHeaderAction
                     inputId="store-search-desktop"
                     phase={searchPhase}
                     query={searchQuery}
                     results={searchResults}
-                    onOpen={onSearch}
+                    onOpen={() => {
+                      setActivePopover(null);
+                      onSearch();
+                    }}
                     onQueryChange={onSearchQueryChange}
                     onClose={onSearchClose}
                     onQuickView={onQuickView}
                   />
                 ) : null}
                 <div
-                  className={`flex items-center gap-2 transition-[opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass}`}
+                  className={`flex items-center gap-1 transition-[opacity,filter] duration-200 motion-reduce:transition-none xl:gap-2 ${searchSiblingClass}`}
                 >
-                  <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
+                  {isLoggedIn ? (
+                    <>
+                      <button
+                        ref={inboxBtnRef}
+                        type="button"
+                        aria-label={
+                          unreadInboxCount > 0 ? `Inbox, ${unreadInboxCount} unread` : "Inbox"
+                        }
+                        aria-expanded={activePopover === "inbox"}
+                        aria-haspopup="dialog"
+                        data-popover-open={activePopover === "inbox" ? "true" : "false"}
+                        tabIndex={isSearchActive ? -1 : undefined}
+                        onClick={() => {
+                          closeMegaMenu();
+                          onSearchCloseRef.current();
+                          setActivePopover((prev) => (prev === "inbox" ? null : "inbox"));
+                        }}
+                        className="store-header-action relative"
+                      >
+                        <FacebookMessengerIcon
+                          active={activePopover === "inbox" || isInboxPage}
+                          size={20}
+                        />
+                        {unreadInboxCount > 0 ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#027559] px-1 font-mono text-[9px] font-bold leading-none !text-white"
+                          >
+                            {unreadInboxCount > 9 ? "9+" : unreadInboxCount}
+                          </span>
+                        ) : null}
+                        {isInboxPage && activePopover !== "inbox" ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#028a6a] dark:bg-[#03bf93]"
+                          />
+                        ) : null}
+                      </button>
+                      <button
+                        ref={notificationsBtnRef}
+                        type="button"
+                        aria-label={
+                          unreadNotificationsCount > 0
+                            ? `Notifications, ${unreadNotificationsCount} unread`
+                            : "Notifications"
+                        }
+                        aria-expanded={activePopover === "notifications"}
+                        aria-haspopup="dialog"
+                        data-popover-open={activePopover === "notifications" ? "true" : "false"}
+                        tabIndex={isSearchActive ? -1 : undefined}
+                        onClick={() => {
+                          closeMegaMenu();
+                          onSearchCloseRef.current();
+                          setActivePopover((prev) =>
+                            prev === "notifications" ? null : "notifications",
+                          );
+                        }}
+                        className="store-header-action relative"
+                      >
+                        <FacebookBellIcon
+                          active={activePopover === "notifications" || isNotificationsPage}
+                          size={20}
+                        />
+                        {unreadNotificationsCount > 0 ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#027559] px-1 font-mono text-[9px] font-bold leading-none !text-white"
+                          >
+                            {unreadNotificationsCount > 9 ? "9+" : unreadNotificationsCount}
+                          </span>
+                        ) : null}
+                        {isNotificationsPage && activePopover !== "notifications" ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#028a6a] dark:bg-[#03bf93]"
+                          />
+                        ) : null}
+                      </button>
+                    </>
+                  ) : null}
+                  <HeaderAction
+                    label={`Shopping bag, ${cartCount} items`}
+                    onClick={() => {
+                      setActivePopover(null);
+                      onCart();
+                    }}
+                    count={cartCount}
+                  >
                     <StoreIcon name="bag" />
                   </HeaderAction>
                   {!hideProfile ? (
@@ -491,14 +659,15 @@ export function StorefrontHeader({
                         href="/profile/"
                         aria-label={`${profileAvatar.displayName} — profile`}
                         tabIndex={isSearchActive ? -1 : undefined}
+                        onClick={() => setActivePopover(null)}
                         className="store-header-avatar !bg-[#141414] font-serif text-[11.5px] italic leading-none tracking-[-0.02em] !text-white"
                       >
                         {profileAvatar.avatarUrl ? (
                           <Image
                             src={profileAvatar.avatarUrl}
                             alt={`${profileAvatar.displayName} profile photo`}
-                            width={32}
-                            height={32}
+                            width={44}
+                            height={44}
                             unoptimized
                             className="h-full w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none"
                           />
@@ -513,6 +682,7 @@ export function StorefrontHeader({
                         tabIndex={isSearchActive ? -1 : undefined}
                         onClick={() => {
                           closeMegaMenu();
+                          setActivePopover(null);
                           onSearchCloseRef.current();
                           setLoginOpen(true);
                         }}
@@ -523,6 +693,34 @@ export function StorefrontHeader({
                     )
                   ) : null}
                 </div>
+
+                {isLoggedIn && activePopover === "inbox" ? (
+                  <div className="absolute right-0 top-[calc(100%+12px)] z-50">
+                    <DesktopInboxPopover
+                      isLoggedIn={isLoggedIn}
+                      onClose={() => setActivePopover(null)}
+                      onOpenLogin={() => {
+                        closeMegaMenu();
+                        onSearchCloseRef.current();
+                        setLoginOpen(true);
+                      }}
+                    />
+                  </div>
+                ) : null}
+
+                {isLoggedIn && activePopover === "notifications" ? (
+                  <div className="absolute right-0 top-[calc(100%+12px)] z-50">
+                    <DesktopNotificationsPopover
+                      isLoggedIn={isLoggedIn}
+                      onClose={() => setActivePopover(null)}
+                      onOpenLogin={() => {
+                        closeMegaMenu();
+                        onSearchCloseRef.current();
+                        setLoginOpen(true);
+                      }}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
           </header>

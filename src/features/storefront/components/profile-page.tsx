@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { LoginForm } from "@/features/auth/components/login-form";
+import { PrivateAuthGate } from "@/features/auth/components/private-auth-gate";
 import { getIsLoggedIn, setLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
 import { compressAvatarFile } from "@/features/auth/profile-avatar";
 import { applyTheme, getStoredTheme, type ThemePreference } from "@/lib/theme";
@@ -362,10 +362,6 @@ function validateHandle(raw: string): string | null {
   return null;
 }
 
-function subscribeNever() {
-  return () => {};
-}
-
 // ---------------------------------------------------------------------------
 // Minimal Inline Icons for IG-Style Tab Bar
 // ---------------------------------------------------------------------------
@@ -403,7 +399,14 @@ function TabSlidersIcon() {
 // Instagram-Inspired Unified Profile Page (Newsfeed + Store)
 // ---------------------------------------------------------------------------
 export function ProfilePage() {
-  const isHydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  return (
+    <PrivateAuthGate>
+      <ProfilePageContent />
+    </PrivateAuthGate>
+  );
+}
+
+function ProfilePageContent() {
   const isLoggedIn = useSyncExternalStore(subscribeAuth, getIsLoggedIn, () => false);
   const profile = useSyncExternalStore(subscribeProfile, readProfileSnapshot, () => DEFAULT_PROFILE);
   const watchlistIds = useSyncExternalStore(
@@ -603,29 +606,6 @@ export function ProfilePage() {
   const activeModalFeedItem = selectedFeedItem
     ? feedLookup.get(selectedFeedItem.id) ?? selectedFeedItem
     : null;
-
-  if (!isHydrated) {
-    return (
-      <div
-        aria-busy="true"
-        className="min-h-[calc(100dvh-72px)] w-full bg-[#ffffff] dark:bg-[#080808]"
-      />
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <div className="flex min-h-[calc(100dvh-72px)] w-full items-center justify-center bg-[#ffffff] px-5 py-10 text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5] sm:px-8 sm:py-14">
-        <div className="flex w-full max-w-md justify-center">
-          <LoginForm
-            onLoginSuccess={() => {
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-[75vh] w-full bg-[#ffffff] text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5]">

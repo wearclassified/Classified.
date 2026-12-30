@@ -5,9 +5,22 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { getIsLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
 import { applyTheme, getStoredTheme, type ThemePreference } from "@/lib/theme";
 import { setCurrency, useCurrency } from "../currency";
 import { getAvailableLinks, megaNavigation, type MegaNavId } from "../data/navigation";
+import {
+  EMPTY_INBOX_STORE,
+  INBOX_THREADS,
+  readInboxSnapshot,
+  subscribeInbox,
+} from "../inbox-store";
+import {
+  CATALOG_NOTIFICATIONS,
+  EMPTY_NOTIFICATIONS_STATE,
+  readNotificationsSnapshot,
+  subscribeNotifications,
+} from "../notifications-store";
 import { StoreIcon } from "./store-icon";
 
 type MobileBottomNavProps = {
@@ -93,12 +106,30 @@ export function MobileBottomNav({
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<MegaNavId | null>("shop");
   const currency = useCurrency();
+  const isLoggedIn = useSyncExternalStore(subscribeAuth, getIsLoggedIn, () => false);
   const theme = useSyncExternalStore(subscribeTheme, readThemeSnapshot, () => "light");
+  const notifState = useSyncExternalStore(
+    subscribeNotifications,
+    readNotificationsSnapshot,
+    () => EMPTY_NOTIFICATIONS_STATE,
+  );
+  const inboxState = useSyncExternalStore(
+    subscribeInbox,
+    readInboxSnapshot,
+    () => EMPTY_INBOX_STORE,
+  );
   const isMounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
+
+  const unreadCount = CATALOG_NOTIFICATIONS.filter(
+    (item) => !notifState.dismissedIds.includes(item.id) && !notifState.readIds.includes(item.id),
+  ).length;
+  const unreadInboxCount = INBOX_THREADS.filter(
+    (thread) => !inboxState.readThreads.includes(thread.id),
+  ).length;
 
   const isHubActive = pathname === "/" && !cartOpen && !menuOpen;
   const isStoreActive =
@@ -109,10 +140,13 @@ export function MobileBottomNav({
       pathname.startsWith("/collections") ||
       pathname.startsWith("/product"));
   const isStreetsActive = !cartOpen && !menuOpen && pathname.startsWith("/streets");
-  const isMessageActive =
+  const isNotificationsActive = !cartOpen && !menuOpen && pathname.startsWith("/notifications");
+  const isInboxActive =
     !cartOpen &&
     !menuOpen &&
-    (pathname.startsWith("/contact") || pathname.startsWith("/messages"));
+    (pathname.startsWith("/inbox") ||
+      pathname.startsWith("/messages") ||
+      pathname.startsWith("/contact"));
 
   const scrollTopIfCurrent = (matches: boolean) => {
     if (matches) {
@@ -257,7 +291,9 @@ export function MobileBottomNav({
     <>
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-4 rounded-full border !border-[#262626] !bg-[#080808] px-2 shadow-lg dark:!border-zinc-200 dark:!bg-white lg:hidden"
+        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md rounded-full border !border-[#262626] !bg-[#080808] px-2 shadow-lg dark:!border-zinc-200 dark:!bg-white lg:hidden ${
+          isLoggedIn ? "grid-cols-5" : "grid-cols-3"
+        }`}
       >
         <button
           ref={slotButtonRef}
@@ -336,6 +372,74 @@ export function MobileBottomNav({
           <span className="whitespace-nowrap">Store</span>
         </Link>
 
+        {isLoggedIn ? (
+          <>
+            <Link
+              href="/inbox/"
+              prefetch={false}
+              aria-current={isInboxActive ? "page" : undefined}
+              aria-label={unreadInboxCount > 0 ? `Inbox, ${unreadInboxCount} unread` : "Inbox"}
+              onClick={() => {
+                setMenuOpen(false);
+                scrollTopIfCurrent(pathname === "/inbox");
+              }}
+              className="store-bottom-nav-item relative w-full"
+            >
+              <span className="relative inline-flex">
+                <StoreIcon
+                  name="message"
+                  size={19}
+                  className={isInboxActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+                />
+                {unreadInboxCount > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#028a6a] px-1 font-mono text-[8.5px] font-bold leading-none !text-white ring-2 ring-[#080808] dark:bg-[#027559] dark:ring-white"
+                  >
+                    {unreadInboxCount > 9 ? "9+" : unreadInboxCount}
+                  </span>
+                ) : null}
+              </span>
+              <span className="whitespace-nowrap">Inbox</span>
+            </Link>
+
+            <Link
+              href="/notifications/"
+              prefetch={false}
+              aria-current={isNotificationsActive ? "page" : undefined}
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : "Notifications"
+              }
+              onClick={() => {
+                setMenuOpen(false);
+                scrollTopIfCurrent(pathname === "/notifications");
+              }}
+              className="store-bottom-nav-item relative w-full"
+            >
+              <span className="relative inline-flex">
+                <StoreIcon
+                  name="bell"
+                  size={19}
+                  className={isNotificationsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+                />
+                {unreadCount > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#028a6a] px-1 font-mono text-[8.5px] font-bold leading-none !text-white ring-2 ring-[#080808] dark:bg-[#027559] dark:ring-white"
+                  >
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                ) : null}
+              </span>
+              <span className="whitespace-nowrap text-[7.5px] tracking-tight sm:text-[9.5px] sm:tracking-[0.03em]">
+                Notifications
+              </span>
+            </Link>
+          </>
+        ) : null}
+
         <Link
           href="/streets/"
           prefetch={false}
@@ -352,24 +456,6 @@ export function MobileBottomNav({
             className={isStreetsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
           />
           <span className="whitespace-nowrap">Street</span>
-        </Link>
-
-        <Link
-          href="/contact/"
-          prefetch={false}
-          aria-current={isMessageActive ? "page" : undefined}
-          onClick={() => {
-            setMenuOpen(false);
-            scrollTopIfCurrent(pathname === "/contact");
-          }}
-          className="store-bottom-nav-item w-full"
-        >
-          <StoreIcon
-            name="message"
-            size={19}
-            className={isMessageActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
-          />
-          <span className="whitespace-nowrap">Message</span>
         </Link>
       </nav>
 
