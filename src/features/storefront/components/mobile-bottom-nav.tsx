@@ -28,7 +28,10 @@ export function MobileBottomNav({
   const isStreetsActive = !cartOpen && pathname.startsWith("/streets");
   const isBagActive = cartOpen;
   const isProfileActive =
-    !cartOpen && (pathname.startsWith("/login") || pathname.startsWith("/dashboard"));
+    !cartOpen &&
+    (pathname.startsWith("/profile") ||
+      pathname.startsWith("/login") ||
+      pathname.startsWith("/dashboard"));
 
   const bagItemLabel = `${cartCount} ${cartCount === 1 ? "item" : "items"}`;
   const bagAriaLabel = onCart
@@ -124,10 +127,10 @@ export function MobileBottomNav({
         </Link>
       )}
       <Link
-        href="/login/"
+        href="/profile/"
         prefetch={false}
         aria-current={isProfileActive ? "page" : undefined}
-        onClick={() => scrollTopIfCurrent(pathname === "/login")}
+        onClick={() => scrollTopIfCurrent(pathname === "/profile")}
         className="store-bottom-nav-item w-full"
       >
         <StoreIcon

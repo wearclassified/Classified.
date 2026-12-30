@@ -250,13 +250,21 @@ export function StorefrontHeader({
 
   useEffect(() => {
     if (!loginOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (document.querySelector('[data-nested-auth-modal="true"]')) {
+          return;
+        }
         setLoginOpen(false);
       }
     }
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [loginOpen]);
 
   const pillCardClass = isScrolled
@@ -458,7 +466,7 @@ export function StorefrontHeader({
                   </HeaderAction>
                   {isLoggedIn ? (
                     <Link
-                      href="/login/"
+                      href="/profile/"
                       aria-label="Account — profile"
                       tabIndex={isSearchActive ? -1 : undefined}
                       className="store-header-action"
@@ -694,7 +702,7 @@ export function StorefrontHeader({
           role="dialog"
           aria-modal="true"
           aria-label="Sign in to Classified"
-          className="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md lg:flex"
+          className="fixed inset-0 z-[70] hidden items-center justify-center bg-black/55 p-4 backdrop-blur-md lg:flex"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               setLoginOpen(false);
@@ -706,7 +714,7 @@ export function StorefrontHeader({
               type="button"
               aria-label="Close login dialog"
               onClick={() => setLoginOpen(false)}
-              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#141414]/90 text-zinc-300 transition-colors hover:border-[#03bf93] hover:text-white"
+              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DEDCD5] bg-white/95 text-zinc-700 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-zinc-200 dark:hover:border-[#03bf93] dark:hover:text-white"
             >
               <StoreIcon name="close" size={16} />
             </button>

@@ -114,6 +114,63 @@ select:-webkit-autofill:focus {
   }
 }
 
+/* Username verification field animations */
+@keyframes cb-verify-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes cb-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cb-field-pulse-ok {
+  0% {
+    box-shadow: 0 0 0 0 rgba(3, 191, 147, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgba(3, 191, 147, 0);
+  }
+}
+
+@keyframes cb-field-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  85% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes cb-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Browser-preview persisted tweak for Next.js portal positioning. */
 nextjs-portal {
   left: unset !important;
@@ -142,12 +199,12 @@ nextjs-portal {
 }
 
 .login-form .remember-box input:focus-visible ~ svg .remember-path {
-  stroke: #0b8d72;
+  stroke: #03bf93;
 }
 
 .login-form .remember-path {
   fill: none;
-  stroke: #06392f;
+  stroke: #027559;
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -157,6 +214,10 @@ nextjs-portal {
   scale: -1 1;
   transform-origin: center;
   animation: cb-remember-hi 0.5s;
+}
+
+.dark .login-form .remember-path {
+  stroke: #03bf93;
 }
 
 .login-form .remember-box input:checked ~ svg .remember-path {

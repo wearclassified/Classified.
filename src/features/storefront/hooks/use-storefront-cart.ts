@@ -5,6 +5,7 @@ import type { StoreProduct } from "../data/catalog";
 import type { CartLine } from "../components/storefront-overlays";
 
 const CART_STORAGE_KEY = "classified.cart.v1";
+const CART_CHANGE_EVENT = "classified-cart-change";
 
 function isValidCartLine(value: unknown): value is CartLine {
   if (!value || typeof value !== "object") return false;
@@ -34,6 +35,9 @@ function readStoredCart(): CartLine[] {
 function writeStoredCart(lines: CartLine[]) {
   try {
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(lines));
+    queueMicrotask(() => {
+      window.dispatchEvent(new Event(CART_CHANGE_EVENT));
+    });
   } catch {
     // Ignore storage quota or private-browsing failures
   }
@@ -55,8 +59,13 @@ export function useStorefrontCart() {
         hydrate();
       }
     };
+    const handleChange = () => hydrate();
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    window.addEventListener(CART_CHANGE_EVENT, handleChange);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(CART_CHANGE_EVENT, handleChange);
+    };
   }, []);
 
   const addItem = useCallback((product: StoreProduct, size: string) => {
