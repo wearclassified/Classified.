@@ -76,8 +76,10 @@ export function MobileBottomNav({
   const pathname = rawPathname === "/" ? "/" : rawPathname.replace(/\/+$/, "");
   const slotMode = useSyncExternalStore(subscribeNavSlot, readNavSlotSnapshot, () => "hub");
   const [dragOffsetY, setDragOffsetY] = useState(0);
+  const slotButtonRef = useRef<HTMLButtonElement>(null);
   const pointerStartYRef = useRef<number | null>(null);
   const swipedRef = useRef(false);
+  const lastSwipeAtRef = useRef(0);
   const wheelLockRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<MegaNavId | null>("shop");
@@ -125,11 +127,61 @@ export function MobileBottomNav({
 
   const toggleSlotMode = () => {
     const next: NavSlotMode = readNavSlotSnapshot() === "hub" ? "menu" : "hub";
-    if (next === "hub" && menuOpen) setMenuOpen(false);
+    if (next === "hub") setMenuOpen(false);
     writeNavSlotSnapshot(next);
   };
 
+  useEffect(() => {
+    const el = slotButtonRef.current;
+    if (!el) return;
+
+    let touchStartY: number | null = null;
+    let touchSwiped = false;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      touchStartY = event.touches[0].clientY;
+      touchSwiped = false;
+      setDragOffsetY(0);
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (touchStartY === null || event.touches.length !== 1) return;
+      const deltaY = event.touches[0].clientY - touchStartY;
+      if (Math.abs(deltaY) >= 4) {
+        event.preventDefault();
+        setDragOffsetY(Math.max(-14, Math.min(14, deltaY * 0.42)));
+      }
+      if (!touchSwiped && Math.abs(deltaY) >= 12) {
+        touchSwiped = true;
+        lastSwipeAtRef.current = Date.now();
+        const next: NavSlotMode = readNavSlotSnapshot() === "hub" ? "menu" : "hub";
+        if (next === "hub") setMenuOpen(false);
+        writeNavSlotSnapshot(next);
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
+      touchSwiped = false;
+      setDragOffsetY(0);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
+
   const handleSlotPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "touch") return;
     pointerStartYRef.current = event.clientY;
     swipedRef.current = false;
     setDragOffsetY(0);
@@ -137,19 +189,22 @@ export function MobileBottomNav({
   };
 
   const handleSlotPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (pointerStartYRef.current === null) return;
+    if (event.pointerType === "touch" || pointerStartYRef.current === null) return;
     const deltaY = event.clientY - pointerStartYRef.current;
-    if (Math.abs(deltaY) >= 6) {
-      setDragOffsetY(Math.max(-12, Math.min(12, deltaY * 0.38)));
+    if (Math.abs(deltaY) >= 4) {
+      setDragOffsetY(Math.max(-14, Math.min(14, deltaY * 0.42)));
     }
-    if (!swipedRef.current && Math.abs(deltaY) >= 18) {
+    if (!swipedRef.current && Math.abs(deltaY) >= 14) {
       swipedRef.current = true;
+      lastSwipeAtRef.current = Date.now();
       toggleSlotMode();
     }
   };
 
   const handleSlotPointerEnd = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "touch") return;
     pointerStartYRef.current = null;
+    swipedRef.current = false;
     setDragOffsetY(0);
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -166,8 +221,7 @@ export function MobileBottomNav({
   };
 
   const handleSlotClick = () => {
-    if (swipedRef.current) {
-      swipedRef.current = false;
+    if (Date.now() - lastSwipeAtRef.current < 350) {
       return;
     }
     if (slotMode === "menu") {
@@ -189,7 +243,9 @@ export function MobileBottomNav({
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-4 rounded-full border !border-[#262626] !bg-[#080808] px-2 shadow-lg dark:!border-zinc-200 dark:!bg-white lg:hidden"
       >
         <button
+          ref={slotButtonRef}
           type="button"
+          style={{ touchAction: "none" }}
           onPointerDown={handleSlotPointerDown}
           onPointerMove={handleSlotPointerMove}
           onPointerUp={handleSlotPointerEnd}
