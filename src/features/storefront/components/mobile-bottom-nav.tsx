@@ -39,23 +39,31 @@ const NAV_SLOT_EVENT = "classified-mobile-nav-slot-change";
 
 type NavSlotMode = "hub" | "menu";
 
+let memoryNavSlot: NavSlotMode = "hub";
+
 function readNavSlotSnapshot(): NavSlotMode {
   if (typeof window === "undefined") return "hub";
   try {
-    return window.localStorage.getItem(NAV_SLOT_STORAGE_KEY) === "menu" ? "menu" : "hub";
+    const stored = window.localStorage.getItem(NAV_SLOT_STORAGE_KEY);
+    if (stored === "menu" || stored === "hub") {
+      memoryNavSlot = stored;
+      return stored;
+    }
+    return memoryNavSlot;
   } catch {
-    return "hub";
+    return memoryNavSlot;
   }
 }
 
 function writeNavSlotSnapshot(next: NavSlotMode) {
+  memoryNavSlot = next;
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(NAV_SLOT_STORAGE_KEY, next);
-    window.dispatchEvent(new Event(NAV_SLOT_EVENT));
   } catch {
-    // Ignore storage errors
+    // Ignore storage errors; keep in-memory state working
   }
+  window.dispatchEvent(new Event(NAV_SLOT_EVENT));
 }
 
 function subscribeNavSlot(callback: () => void) {
@@ -76,6 +84,7 @@ export function MobileBottomNav({
   const pathname = rawPathname === "/" ? "/" : rawPathname.replace(/\/+$/, "");
   const slotMode = useSyncExternalStore(subscribeNavSlot, readNavSlotSnapshot, () => "hub");
   const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const slotButtonRef = useRef<HTMLButtonElement>(null);
   const pointerStartYRef = useRef<number | null>(null);
   const swipedRef = useRef(false);
@@ -142,28 +151,32 @@ export function MobileBottomNav({
       if (event.touches.length !== 1) return;
       touchStartY = event.touches[0].clientY;
       touchSwiped = false;
+      setIsDragging(true);
       setDragOffsetY(0);
     };
 
     const onTouchMove = (event: TouchEvent) => {
       if (touchStartY === null || event.touches.length !== 1) return;
       const deltaY = event.touches[0].clientY - touchStartY;
-      if (Math.abs(deltaY) >= 4) {
+      if (Math.abs(deltaY) >= 2) {
         event.preventDefault();
-        setDragOffsetY(Math.max(-14, Math.min(14, deltaY * 0.42)));
+        setDragOffsetY(Math.max(-22, Math.min(22, deltaY * 0.55)));
       }
-      if (!touchSwiped && Math.abs(deltaY) >= 12) {
+      if (!touchSwiped && Math.abs(deltaY) >= 8) {
         touchSwiped = true;
         lastSwipeAtRef.current = Date.now();
         const next: NavSlotMode = readNavSlotSnapshot() === "hub" ? "menu" : "hub";
         if (next === "hub") setMenuOpen(false);
         writeNavSlotSnapshot(next);
+        setIsDragging(false);
+        setDragOffsetY(0);
       }
     };
 
     const onTouchEnd = () => {
       touchStartY = null;
       touchSwiped = false;
+      setIsDragging(false);
       setDragOffsetY(0);
     };
 
@@ -184,6 +197,7 @@ export function MobileBottomNav({
     if (event.pointerType === "touch") return;
     pointerStartYRef.current = event.clientY;
     swipedRef.current = false;
+    setIsDragging(true);
     setDragOffsetY(0);
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
@@ -191,13 +205,15 @@ export function MobileBottomNav({
   const handleSlotPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "touch" || pointerStartYRef.current === null) return;
     const deltaY = event.clientY - pointerStartYRef.current;
-    if (Math.abs(deltaY) >= 4) {
-      setDragOffsetY(Math.max(-14, Math.min(14, deltaY * 0.42)));
+    if (Math.abs(deltaY) >= 2) {
+      setDragOffsetY(Math.max(-22, Math.min(22, deltaY * 0.55)));
     }
-    if (!swipedRef.current && Math.abs(deltaY) >= 14) {
+    if (!swipedRef.current && Math.abs(deltaY) >= 8) {
       swipedRef.current = true;
       lastSwipeAtRef.current = Date.now();
       toggleSlotMode();
+      setIsDragging(false);
+      setDragOffsetY(0);
     }
   };
 
@@ -205,6 +221,7 @@ export function MobileBottomNav({
     if (event.pointerType === "touch") return;
     pointerStartYRef.current = null;
     swipedRef.current = false;
+    setIsDragging(false);
     setDragOffsetY(0);
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -245,7 +262,10 @@ export function MobileBottomNav({
         <button
           ref={slotButtonRef}
           type="button"
-          style={{ touchAction: "none" }}
+          style={{
+            touchAction: "none",
+            transform: isDragging ? "none" : undefined,
+          }}
           onPointerDown={handleSlotPointerDown}
           onPointerMove={handleSlotPointerMove}
           onPointerUp={handleSlotPointerEnd}
@@ -270,7 +290,11 @@ export function MobileBottomNav({
           className="store-bottom-nav-item relative h-[56px] w-full touch-none select-none overflow-hidden sm:h-[60px]"
         >
           <span
-            className="absolute inset-0 block w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className={`absolute inset-0 block w-full motion-reduce:transition-none ${
+              isDragging
+                ? "transition-none"
+                : "transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            }`}
             style={{
               transform: `translate3d(0, calc(${slotMode === "hub" ? "0%" : "-100%"} + ${dragOffsetY}px), 0)`,
             }}
