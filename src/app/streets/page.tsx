@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function StreetsRoute() {
   return (
-    <StorefrontPageShell>
+    <StorefrontPageShell hideFooter>
       <StreetsPage />
     </StorefrontPageShell>
   );

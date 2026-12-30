@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getIsLoggedIn, setLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
+import { compressAvatarFile } from "@/features/auth/profile-avatar";
 import { applyTheme, getStoredTheme, type ThemePreference } from "@/lib/theme";
 import {
   formatCurrencyPrice,
@@ -30,6 +31,7 @@ type LocalProfile = {
   bio: string;
   city: string;
   preferredSize: string;
+  avatarUrl: string;
 };
 
 type InstagramReel = {
@@ -77,6 +79,7 @@ const DEFAULT_PROFILE: LocalProfile = {
   bio: "",
   city: "",
   preferredSize: "L",
+  avatarUrl: "",
 };
 const SIZE_OPTIONS = ["M", "L", "XL", "2XL", "3XL", "4XL"] as const;
 const FREE_DELIVERY_THRESHOLD_BDT = 5000;
@@ -148,6 +151,11 @@ function readProfileSnapshot(): LocalProfile {
         SIZE_OPTIONS.includes(parsed.preferredSize as (typeof SIZE_OPTIONS)[number])
           ? parsed.preferredSize
           : "L",
+      avatarUrl:
+        typeof parsed.avatarUrl === "string" &&
+        (parsed.avatarUrl.startsWith("data:image/") || parsed.avatarUrl.startsWith("/"))
+          ? parsed.avatarUrl
+          : "",
     };
     return cachedProfile;
   } catch {
@@ -354,6 +362,10 @@ function validateHandle(raw: string): string | null {
   return null;
 }
 
+function subscribeNever() {
+  return () => {};
+}
+
 // ---------------------------------------------------------------------------
 // Minimal Inline Icons for IG-Style Tab Bar
 // ---------------------------------------------------------------------------
@@ -391,6 +403,7 @@ function TabSlidersIcon() {
 // Instagram-Inspired Unified Profile Page (Newsfeed + Store)
 // ---------------------------------------------------------------------------
 export function ProfilePage() {
+  const isHydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
   const isLoggedIn = useSyncExternalStore(subscribeAuth, getIsLoggedIn, () => false);
   const profile = useSyncExternalStore(subscribeProfile, readProfileSnapshot, () => DEFAULT_PROFILE);
   const watchlistIds = useSyncExternalStore(
@@ -412,7 +425,6 @@ export function ProfilePage() {
   const [savedFilter, setSavedFilter] = useState<SavedFilter>("all");
 
   // Modals
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [selectedFeedItem, setSelectedFeedItem] = useState<FeedPreviewItem | null>(null);
@@ -423,7 +435,9 @@ export function ProfilePage() {
   const [draftBio, setDraftBio] = useState("");
   const [draftCity, setDraftCity] = useState("");
   const [draftSize, setDraftSize] = useState("L");
+  const [draftAvatarUrl, setDraftAvatarUrl] = useState("");
   const [profileError, setProfileError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // New Note composer
   const [noteText, setNoteText] = useState("");
@@ -495,7 +509,7 @@ export function ProfilePage() {
   const deliveryRemainingBDT = Math.max(0, FREE_DELIVERY_THRESHOLD_BDT - bagSubtotalBDT);
   const deliveryProgressPct = Math.min(100, (bagSubtotalBDT / FREE_DELIVERY_THRESHOLD_BDT) * 100);
 
-  const anyModalOpen = authModalOpen || editOpen || composerOpen || Boolean(selectedFeedItem);
+  const anyModalOpen = editOpen || composerOpen || Boolean(selectedFeedItem);
 
   useEffect(() => {
     if (!anyModalOpen) return;
@@ -503,15 +517,12 @@ export function ProfilePage() {
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (document.querySelector('[data-nested-auth-modal="true"]')) return;
       if (selectedFeedItem) {
         setSelectedFeedItem(null);
       } else if (composerOpen) {
         setComposerOpen(false);
       } else if (editOpen) {
         setEditOpen(false);
-      } else if (authModalOpen) {
-        setAuthModalOpen(false);
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -519,7 +530,7 @@ export function ProfilePage() {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [anyModalOpen, authModalOpen, composerOpen, editOpen, selectedFeedItem]);
+  }, [anyModalOpen, composerOpen, editOpen, selectedFeedItem]);
 
   const openEditProfile = () => {
     setDraftName(profile.displayName);
@@ -527,8 +538,22 @@ export function ProfilePage() {
     setDraftBio(profile.bio);
     setDraftCity(profile.city);
     setDraftSize(profile.preferredSize);
+    setDraftAvatarUrl(profile.avatarUrl);
     setProfileError(null);
     setEditOpen(true);
+  };
+
+  const handleAvatarFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await compressAvatarFile(file);
+      setDraftAvatarUrl(dataUrl);
+      setProfileError(null);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : "Could not load image.");
+    }
   };
 
   const handleSaveProfile = (event: FormEvent<HTMLFormElement>) => {
@@ -546,6 +571,7 @@ export function ProfilePage() {
       bio: draftBio.trim().slice(0, 140),
       city: draftCity.trim().slice(0, 48),
       preferredSize: draftSize,
+      avatarUrl: draftAvatarUrl,
     });
     setEditOpen(false);
   };
@@ -578,6 +604,29 @@ export function ProfilePage() {
     ? feedLookup.get(selectedFeedItem.id) ?? selectedFeedItem
     : null;
 
+  if (!isHydrated) {
+    return (
+      <div
+        aria-busy="true"
+        className="min-h-[calc(100dvh-72px)] w-full bg-[#ffffff] dark:bg-[#080808]"
+      />
+    );
+  }
+
+  if (!isLoggedIn) {
+    return (
+      <div className="flex min-h-[calc(100dvh-72px)] w-full items-center justify-center bg-[#ffffff] px-5 py-10 text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5] sm:px-8 sm:py-14">
+        <div className="flex w-full max-w-md justify-center">
+          <LoginForm
+            onLoginSuccess={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[75vh] w-full bg-[#ffffff] text-zinc-950 transition-colors dark:bg-[#080808] dark:text-[#f5f5f5]">
       <div className="mx-auto w-full max-w-[960px] px-4 pb-20 pt-6 sm:px-6 sm:pt-10 lg:pb-24 lg:pt-12">
@@ -595,8 +644,19 @@ export function ProfilePage() {
                   : "border border-[#DEDCD5] dark:border-white/20"
               }`}
             >
-              <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-white !bg-black font-serif text-[1.75rem] italic leading-none !text-white transition-opacity group-hover:opacity-90 dark:border-[#080808] dark:!bg-[#141414] sm:text-[3.1rem]">
-                {initials || "C"}
+              <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white !bg-black font-serif text-[1.75rem] italic leading-none !text-white transition-opacity group-hover:opacity-90 dark:border-[#080808] dark:!bg-[#141414] sm:text-[3.1rem]">
+                {profile.avatarUrl ? (
+                  <Image
+                    src={profile.avatarUrl}
+                    alt={`${displayName} profile photo`}
+                    fill
+                    unoptimized
+                    sizes="160px"
+                    className="object-cover"
+                  />
+                ) : (
+                  initials || "C"
+                )}
               </span>
             </button>
 
@@ -633,23 +693,13 @@ export function ProfilePage() {
                   >
                     New post
                   </button>
-                  {isLoggedIn ? (
-                    <button
-                      type="button"
-                      onClick={() => setLoggedIn(false)}
-                      className="h-8 cursor-pointer rounded-lg border border-[#DEDCD5] px-3.5 font-sans text-[12.5px] font-medium text-zinc-600 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:text-neutral-300 dark:hover:border-white dark:hover:text-white"
-                    >
-                      Sign out
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setAuthModalOpen(true)}
-                      className="h-8 cursor-pointer rounded-lg border border-[#027559]/40 px-3.5 font-sans text-[12.5px] font-semibold text-[#027559] transition-colors hover:bg-[#027559]/[0.06] dark:border-[#03bf93]/40 dark:text-[#03bf93] dark:hover:bg-[#03bf93]/10"
-                    >
-                      Sign in
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setLoggedIn(false)}
+                    className="h-8 cursor-pointer rounded-lg border border-[#DEDCD5] px-3.5 font-sans text-[12.5px] font-medium text-zinc-600 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:text-neutral-300 dark:hover:border-white dark:hover:text-white"
+                  >
+                    Sign out
+                  </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab("settings")}
@@ -733,23 +783,13 @@ export function ProfilePage() {
               >
                 New post
               </button>
-              {isLoggedIn ? (
-                <button
-                  type="button"
-                  onClick={() => setLoggedIn(false)}
-                  className="h-9 cursor-pointer rounded-lg border border-[#DEDCD5] px-3 font-sans text-[12px] font-medium text-zinc-600 dark:border-white/15 dark:text-neutral-300"
-                >
-                  Out
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="h-9 cursor-pointer rounded-lg border border-[#027559]/40 px-3 font-sans text-[12px] font-semibold text-[#027559] dark:border-[#03bf93]/40 dark:text-[#03bf93]"
-                >
-                  Sign in
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setLoggedIn(false)}
+                className="h-9 cursor-pointer rounded-lg border border-[#DEDCD5] px-3 font-sans text-[12px] font-medium text-zinc-600 dark:border-white/15 dark:text-neutral-300"
+              >
+                Out
+              </button>
             </div>
           </div>
 
@@ -1327,23 +1367,13 @@ export function ProfilePage() {
                     {isLoggedIn ? "Signed in locally (preview)." : "Browsing as guest."}
                   </p>
                 </div>
-                {isLoggedIn ? (
-                  <button
-                    type="button"
-                    onClick={() => setLoggedIn(false)}
-                    className="cursor-pointer font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-950 underline underline-offset-4 dark:text-white"
-                  >
-                    Sign out
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setAuthModalOpen(true)}
-                    className="cursor-pointer font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#027559] underline underline-offset-4 dark:text-[#03bf93]"
-                  >
-                    Sign in
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setLoggedIn(false)}
+                  className="cursor-pointer font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-950 underline underline-offset-4 dark:text-white"
+                >
+                  Sign out
+                </button>
               </div>
 
               <div className="flex items-center justify-between gap-4 py-6">
@@ -1416,6 +1446,47 @@ export function ProfilePage() {
             </div>
 
             <div className="mt-5 space-y-4">
+              <div className="flex items-center gap-4 pb-1">
+                <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#DEDCD5] !bg-black font-serif text-[1.3rem] italic !text-white dark:border-white/15 dark:!bg-[#0e0e0e]">
+                  {draftAvatarUrl ? (
+                    <Image
+                      src={draftAvatarUrl}
+                      alt="Profile photo preview"
+                      fill
+                      unoptimized
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    initials || "C"
+                  )}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarFileChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="cursor-pointer rounded-lg border border-[#DEDCD5] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-900 transition-colors hover:border-zinc-950 dark:border-white/15 dark:text-white dark:hover:border-[#03bf93]"
+                  >
+                    {draftAvatarUrl ? "Change photo" : "Upload photo"}
+                  </button>
+                  {draftAvatarUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => setDraftAvatarUrl("")}
+                      className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400"
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
               <div>
                 <label htmlFor="ig-name" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 dark:text-neutral-400">
                   Name
@@ -1717,31 +1788,6 @@ export function ProfilePage() {
                 )}
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Sign In Modal */}
-      {authModalOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sign in to Classified"
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setAuthModalOpen(false);
-          }}
-        >
-          <div className="relative w-full max-w-md">
-            <button
-              type="button"
-              aria-label="Close login dialog"
-              onClick={() => setAuthModalOpen(false)}
-              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DEDCD5] bg-white/95 text-zinc-700 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-zinc-200 dark:hover:border-[#03bf93] dark:hover:text-white"
-            >
-              <StoreIcon name="close" size={16} />
-            </button>
-            <LoginForm onLoginSuccess={() => setAuthModalOpen(false)} />
           </div>
         </div>
       ) : null}

@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { AUTH_CHANGE_EVENT, getIsLoggedIn } from "@/features/auth/auth-session";
+import {
+  EMPTY_PROFILE_AVATAR,
+  readProfileAvatarSnapshot,
+  subscribeProfileAvatar,
+} from "@/features/auth/profile-avatar";
 import type { StoreProduct } from "../data/home-catalog";
 import { getAvailableLinks, megaNavigation, type MegaNavId, type MegaNavLink } from "../data/navigation";
 import { EditionsMegaMenu } from "./editions-mega-menu";
@@ -59,6 +66,11 @@ export function StorefrontHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const profileAvatar = useSyncExternalStore(
+    subscribeProfileAvatar,
+    readProfileAvatarSnapshot,
+    () => EMPTY_PROFILE_AVATAR,
+  );
   const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,10 +140,17 @@ export function StorefrontHeader({
     };
   }, []);
 
+  const pathname = usePathname() ?? "";
+  const isStreetsPage = pathname === "/streets" || pathname.startsWith("/streets/");
+  const isProfilePage = pathname === "/profile" || pathname.startsWith("/profile/");
+  const hideDesktopSearch = isProfilePage;
+  const hideMobileSearch = isStreetsPage || isProfilePage;
+  const hideMobileBag = isStreetsPage || isProfilePage;
+  const hideProfile = isProfilePage;
   const [searchPhase, setSearchPhase] = useState<"closed" | "open" | "closing">(
     searchOpen ? "open" : "closed",
   );
-  const isSearchActive = searchOpen || searchPhase !== "closed";
+  const isSearchActive = !hideDesktopSearch && (searchOpen || searchPhase !== "closed");
 
   const openMegaMenu = (id: MegaNavId, immediate = false) => {
     if (isSearchActive) return;
@@ -448,46 +467,61 @@ export function StorefrontHeader({
               </nav>
 
               <div className="store-desktop-actions pointer-events-auto flex h-11 w-full items-center justify-end gap-2">
-                <SearchHeaderAction
-                  inputId="store-search-desktop"
-                  phase={searchPhase}
-                  query={searchQuery}
-                  results={searchResults}
-                  onOpen={onSearch}
-                  onQueryChange={onSearchQueryChange}
-                  onClose={onSearchClose}
-                  onQuickView={onQuickView}
-                />
+                {!hideDesktopSearch ? (
+                  <SearchHeaderAction
+                    inputId="store-search-desktop"
+                    phase={searchPhase}
+                    query={searchQuery}
+                    results={searchResults}
+                    onOpen={onSearch}
+                    onQueryChange={onSearchQueryChange}
+                    onClose={onSearchClose}
+                    onQuickView={onQuickView}
+                  />
+                ) : null}
                 <div
                   className={`flex items-center gap-2 transition-[opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass}`}
                 >
                   <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
                     <StoreIcon name="bag" />
                   </HeaderAction>
-                  {isLoggedIn ? (
-                    <Link
-                      href="/profile/"
-                      aria-label="Account — profile"
-                      tabIndex={isSearchActive ? -1 : undefined}
-                      className="store-header-action"
-                    >
-                      <StoreIcon name="user" />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label="Account — log in"
-                      tabIndex={isSearchActive ? -1 : undefined}
-                      onClick={() => {
-                        closeMegaMenu();
-                        onSearchCloseRef.current();
-                        setLoginOpen(true);
-                      }}
-                      className="store-header-action"
-                    >
-                      <StoreIcon name="user" />
-                    </button>
-                  )}
+                  {!hideProfile ? (
+                    isLoggedIn ? (
+                      <Link
+                        href="/profile/"
+                        aria-label={`${profileAvatar.displayName} — profile`}
+                        tabIndex={isSearchActive ? -1 : undefined}
+                        className="store-header-avatar !bg-[#141414] font-serif text-[11.5px] italic leading-none tracking-[-0.02em] !text-white"
+                      >
+                        {profileAvatar.avatarUrl ? (
+                          <Image
+                            src={profileAvatar.avatarUrl}
+                            alt={`${profileAvatar.displayName} profile photo`}
+                            width={32}
+                            height={32}
+                            unoptimized
+                            className="h-full w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none"
+                          />
+                        ) : (
+                          profileAvatar.initials
+                        )}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label="Account — log in"
+                        tabIndex={isSearchActive ? -1 : undefined}
+                        onClick={() => {
+                          closeMegaMenu();
+                          onSearchCloseRef.current();
+                          setLoginOpen(true);
+                        }}
+                        className="store-header-action"
+                      >
+                        <StoreIcon name="user" />
+                      </button>
+                    )
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -681,17 +715,60 @@ export function StorefrontHeader({
               <BrandLogo showMark={false} className="text-[1.35rem] tracking-tight text-[#f5f5f5]" />
             </Link>
             <div className="pointer-events-auto flex items-center gap-1.5">
-              <SearchHeaderAction
-                inputId="store-search-mobile"
-                phase={searchPhase}
-                query={searchQuery}
-                results={searchResults}
-                size={19}
-                onOpen={onSearch}
-                onQueryChange={onSearchQueryChange}
-                onClose={onSearchClose}
-                onQuickView={onQuickView}
-              />
+              {!hideMobileSearch ? (
+                <SearchHeaderAction
+                  inputId="store-search-mobile"
+                  phase={searchPhase}
+                  query={searchQuery}
+                  results={searchResults}
+                  size={19}
+                  onOpen={onSearch}
+                  onQueryChange={onSearchQueryChange}
+                  onClose={onSearchClose}
+                  onQuickView={onQuickView}
+                />
+              ) : null}
+              {!hideMobileBag ? (
+                <div
+                  className={`transition-[opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass}`}
+                >
+                  <HeaderAction label={`Shopping bag, ${cartCount} items`} onClick={onCart} count={cartCount}>
+                    <StoreIcon name="bag" size={19} />
+                  </HeaderAction>
+                </div>
+              ) : null}
+              {!hideProfile ? (
+                isLoggedIn ? (
+                  <Link
+                    href="/profile/"
+                    aria-label={`${profileAvatar.displayName} — profile`}
+                    tabIndex={isSearchActive ? -1 : undefined}
+                    className={`store-header-avatar !bg-[#141414] font-serif text-[11.5px] italic leading-none tracking-[-0.02em] !text-white ${searchSiblingClass}`}
+                  >
+                    {profileAvatar.avatarUrl ? (
+                      <Image
+                        src={profileAvatar.avatarUrl}
+                        alt={`${profileAvatar.displayName} profile photo`}
+                        width={32}
+                        height={32}
+                        unoptimized
+                        className="h-full w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none"
+                      />
+                    ) : (
+                      profileAvatar.initials
+                    )}
+                  </Link>
+                ) : (
+                  <Link
+                    href="/profile/"
+                    aria-label="Account — profile"
+                    tabIndex={isSearchActive ? -1 : undefined}
+                    className={`store-header-action transition-[opacity,filter] duration-200 motion-reduce:transition-none ${searchSiblingClass}`}
+                  >
+                    <StoreIcon name="user" size={19} />
+                  </Link>
+                )
+              ) : null}
             </div>
           </header>
         </div>

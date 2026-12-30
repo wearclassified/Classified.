@@ -877,6 +877,11 @@ export function StreetsPage() {
   const [sortBy, setSortBy] = useState<FeedSort>("latest");
   const [composerText, setComposerText] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
+  const feedScrollRef = useRef<HTMLElement>(null);
+
+  const scrollFeedToTop = () => {
+    feedScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const totalViews = useMemo(
     () => syncedReels.reduce((sum, r) => sum + r.views, 0),
@@ -934,28 +939,52 @@ export function StreetsPage() {
     setComposerText("");
     setComposerOpen(false);
     setTab("all");
+    scrollFeedToTop();
   };
 
   return (
-    <div className="min-h-[calc(100dvh-72px)] w-full bg-[#f4f4f5] pb-16 pt-4 dark:bg-[#080808] sm:pt-6">
-      <div className="grid w-full gap-6 px-3 sm:px-6 lg:grid-cols-[240px_minmax(0,640px)_250px] lg:justify-between lg:gap-6 xl:grid-cols-[280px_minmax(0,680px)_290px] xl:px-14">
-        {/* LEFT STICKY SIDEBAR (Facebook-style nav rail) */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-[88px] space-y-5">
-            {/* Profile card */}
-            <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#141414]">
-              <BrandAvatar />
-              <div className="min-w-0">
-                <div className="flex items-center gap-1">
-                  <p className="truncate font-sans text-[14px] font-bold text-zinc-950 dark:text-white">
+    <div className="streets-desktop-shell min-h-[calc(100dvh-72px)] w-full bg-[#f4f4f5] pb-16 pt-4 dark:bg-[#080808] sm:pt-6 lg:min-h-0 lg:pb-0 lg:pt-0">
+      <div className="grid w-full gap-6 px-3 sm:px-6 lg:h-full lg:grid-cols-[240px_minmax(0,1fr)_250px] lg:items-stretch lg:gap-0 xl:grid-cols-[280px_minmax(0,1fr)_290px] xl:px-14">
+        {/* LEFT FIXED SIDEBAR (Facebook-style nav rail) */}
+        <aside className="hidden lg:block lg:h-full lg:overflow-y-auto scrollbar-hide lg:py-6">
+          <div className="space-y-5">
+            {/* Intro profile card (glassmorphism) */}
+            <div className="group/nitro relative h-[196px] w-full overflow-hidden rounded-2xl border border-zinc-900/15 bg-zinc-900 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 dark:border-white/15 dark:shadow-[0_20px_48px_-18px_rgba(0,0,0,0.75)]">
+              <Image
+                src="/images/campaign-dhaka.webp"
+                alt="Classified. Street Dhaka campaign banner"
+                fill
+                unoptimized
+                sizes="290px"
+                className="object-cover object-top transition-transform duration-700 ease-out group-hover/nitro:scale-[1.06] motion-reduce:transition-none"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+              />
+
+              {/* Seamless progressive blur glass fade (no hard seam) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] backdrop-blur-xl backdrop-saturate-150"
+                style={{
+                  WebkitMaskImage: "linear-gradient(to top, black 42%, transparent 100%)",
+                  maskImage: "linear-gradient(to top, black 42%, transparent 100%)",
+                }}
+              />
+
+              {/* Name & handle */}
+              <div className="relative z-10 flex h-full flex-col justify-end px-4 pb-3.5">
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate font-sans text-[15.5px] font-bold tracking-[-0.015em] !text-white">
                     Classified. Street
                   </p>
                   <FeedIcon
                     name="verified"
-                    className="h-3.5 w-3.5 shrink-0 text-[#027559] dark:text-[#03bf93]"
+                    className="h-4 w-4 shrink-0 text-[#03bf93]"
                   />
                 </div>
-                <p className="truncate font-mono text-[10px] text-zinc-500 dark:text-neutral-400">
+                <p className="mt-0.5 truncate font-mono text-[10.5px] !text-white/75">
                   @wearclassified
                 </p>
               </div>
@@ -977,7 +1006,10 @@ export function StreetsPage() {
                     key={item.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => {
+                      setTab(item.id);
+                      scrollFeedToTop();
+                    }}
                     className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left font-sans text-[13.5px] font-semibold transition-colors ${
                       active
                         ? "bg-white text-[#027559] shadow-sm dark:bg-[#1a1a1a] dark:text-[#03bf93]"
@@ -1004,7 +1036,10 @@ export function StreetsPage() {
                     key={option}
                     type="button"
                     aria-pressed={sortBy === option}
-                    onClick={() => setSortBy(option)}
+                    onClick={() => {
+                      setSortBy(option);
+                      scrollFeedToTop();
+                    }}
                     className={`min-h-8 cursor-pointer rounded-lg font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                       sortBy === option
                         ? "!bg-black !text-white dark:!bg-white dark:!text-black"
@@ -1043,8 +1078,13 @@ export function StreetsPage() {
           </div>
         </aside>
 
-        {/* CENTER NEWS FEED STREAM */}
-        <section aria-label="Street news feed" className="min-w-0 space-y-4">
+        {/* CENTER NEWS FEED STREAM (full middle track is scrollable on desktop) */}
+        <section
+          ref={feedScrollRef}
+          aria-label="Street news feed"
+          className="scrollbar-hide min-w-0 lg:h-full lg:w-full lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pb-12 lg:pt-6 xl:px-10"
+        >
+          <div className="mx-auto w-full max-w-[680px] space-y-4">
           {/* Mobile / Tablet header + filter pills */}
           <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
             <h1 className="font-serif text-[2rem] font-medium leading-none tracking-[-0.02em] text-zinc-950 dark:text-white">
@@ -1278,11 +1318,12 @@ export function StreetsPage() {
               </button>
             </div>
           )}
+          </div>
         </section>
 
-        {/* RIGHT STICKY SIDEBAR (Stats, Now Showing Styles, Featured Pieces) */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-[88px] space-y-5">
+        {/* RIGHT FIXED SIDEBAR (Stats, Now Showing Styles, Featured Pieces) */}
+        <aside className="hidden lg:block lg:h-full lg:overflow-y-auto scrollbar-hide lg:py-6">
+          <div className="space-y-5">
             {/* Real synced feed snapshot */}
             <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-[#141414]">
               <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#027559] dark:text-[#03bf93]">

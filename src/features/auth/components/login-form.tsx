@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { getIsLoggedIn, setLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
+import { NEW_MEMBER_DEMO_ACCOUNT, seedDemoProfileIfNeeded } from "@/features/auth/demo-accounts";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   BdFlagIcon,
@@ -783,6 +784,9 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
       return;
     }
     setLoginError(null);
+    if (trimmedEmail.toLowerCase() === NEW_MEMBER_DEMO_ACCOUNT.email) {
+      seedDemoProfileIfNeeded(NEW_MEMBER_DEMO_ACCOUNT);
+    }
     setLoggedIn(true, { remember: rememberMe });
     onLoginSuccess?.();
   };
@@ -1000,6 +1004,32 @@ export function LoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = 
             Log in
           </button>
         </div>
+
+      <div
+        suppressHydrationWarning
+        className={`${land} mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#DEDCD5] bg-zinc-50/70 px-3.5 py-2.5 motion-safe:[animation-delay:265ms] dark:border-white/10 dark:bg-white/[0.03]`}
+      >
+        <div className="min-w-0">
+          <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#027559] dark:text-[#03bf93]">
+            Demo Account · {NEW_MEMBER_DEMO_ACCOUNT.label}
+          </p>
+          <p className="mt-0.5 truncate font-mono text-[10.5px] text-zinc-600 dark:text-neutral-400">
+            {NEW_MEMBER_DEMO_ACCOUNT.email}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setLoginEmail(NEW_MEMBER_DEMO_ACCOUNT.email);
+            setLoginPassword(NEW_MEMBER_DEMO_ACCOUNT.previewPasscode);
+            setLoginError(null);
+            setForgotNotice(false);
+          }}
+          className="shrink-0 cursor-pointer rounded-lg border border-[#DEDCD5] bg-white px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-900 transition-colors hover:border-zinc-950 dark:border-white/15 dark:bg-[#141414] dark:text-white dark:hover:border-[#03bf93]"
+        >
+          Fill demo
+        </button>
+      </div>
 
       {signupPreviewNotice ? (
         <p
