@@ -5,6 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { getIsLoggedIn, subscribeAuth } from "@/features/auth/auth-session";
 import { LoginForm } from "@/features/auth/components/login-form";
+import {
+  EMPTY_PROFILE_AVATAR,
+  readProfileAvatarSnapshot,
+  subscribeProfileAvatar,
+} from "@/features/auth/profile-avatar";
 import { formatCurrencyPrice, useCurrency } from "../currency";
 import { storeProducts } from "../data/catalog";
 import reelsData from "../data/instagram-reels.json";
@@ -261,7 +266,18 @@ function FeedIcon({
   name,
   className = "h-4 w-4",
 }: {
-  name: "verified" | "comment" | "share" | "bookmark" | "bookmark-filled" | "play" | "pause" | "muted" | "sound";
+  name:
+    | "verified"
+    | "comment"
+    | "share"
+    | "heart"
+    | "heart-filled"
+    | "bookmark"
+    | "bookmark-filled"
+    | "play"
+    | "pause"
+    | "muted"
+    | "sound";
   className?: string;
 }) {
   return (
@@ -280,20 +296,25 @@ function FeedIcon({
           <circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" />
           <path d="m8.2 12.2 2.5 2.5 5.1-5.4" stroke="#ffffff" strokeWidth="2.2" />
         </>
+      ) : name === "heart" ? (
+        <path d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-2.143-1.823-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938Z" />
+      ) : name === "heart-filled" ? (
+        <path
+          d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-2.143-1.823-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938Z"
+          fill="currentColor"
+          stroke="none"
+        />
       ) : name === "comment" ? (
-        <path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.7-.35-3.85-.96L3 20l1.3-4.65A7.94 7.94 0 0 1 5 12a8 8 0 1 1 16 0Z" />
+        <path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z" />
       ) : name === "share" ? (
         <>
-          <path d="M14 5l7 7-7 7" />
-          <path d="M21 12H9a6 6 0 0 0-6 6v1" />
+          <line x1="22" y1="3" x2="9.218" y2="10.083" />
+          <polygon points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" />
         </>
       ) : name === "bookmark" ? (
-        <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
+        <path d="M20 21l-8-7.5L4 21V3h16v18Z" />
       ) : name === "bookmark-filled" ? (
-        <path
-          d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"
-          fill="currentColor"
-        />
+        <path d="M20 21l-8-7.5L4 21V3h16v18Z" fill="currentColor" />
       ) : name === "play" ? (
         <path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" />
       ) : name === "pause" ? (
@@ -316,34 +337,100 @@ function FeedIcon({
   );
 }
 
-function BrandAvatar({ label = "C." }: { label?: string }) {
+function BrandAvatar({
+  label = "C.",
+  sizeClass = "h-8 w-8",
+  textClass = "text-[13px]",
+}: {
+  label?: string;
+  sizeClass?: string;
+  textClass?: string;
+}) {
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full !bg-black font-serif text-[17px] font-semibold leading-none !text-white ring-2 ring-[#027559]/40 dark:!bg-white dark:!text-black dark:ring-[#03bf93]/50">
-      {label}
+    <span className="inline-flex shrink-0 rounded-full bg-gradient-to-tr from-[#027559] via-[#03bf93] to-zinc-900 p-[2px] dark:to-white">
+      <span
+        className={`flex items-center justify-center rounded-full border-2 border-white !bg-black font-serif font-semibold italic leading-none !text-white dark:border-[#080808] dark:!bg-[#141414] ${sizeClass} ${textClass}`}
+      >
+        {label}
+      </span>
     </span>
   );
 }
 
-function PostActionBar({
+function IgCaption({
+  handle,
+  text,
+  prefixItalic,
+}: {
+  handle: string;
+  text: string;
+  prefixItalic?: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const isLong = text.length > 130;
+  const shown = !expanded && isLong ? `${text.slice(0, 128).trimEnd()}…` : text;
+
+  return (
+    <p className="font-sans text-[13.5px] leading-[1.42] text-zinc-900 dark:text-zinc-100">
+      <span className="mr-1.5 font-semibold text-zinc-950 dark:text-white">{handle}</span>
+      {prefixItalic ? (
+        <span className="italic text-[#027559] dark:text-[#03bf93]">
+          &ldquo;{prefixItalic}&rdquo;{" "}
+        </span>
+      ) : null}
+      <span>{shown}</span>
+      {isLong && !expanded ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="ml-1 cursor-pointer font-sans text-[13.5px] font-normal text-zinc-400 hover:text-zinc-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+        >
+          more
+        </button>
+      ) : null}
+    </p>
+  );
+}
+
+function IgPostFooter({
   postId,
+  handle,
+  captionText,
+  prefixItalic,
+  metaLine,
   baseLikes,
   liked,
+  saved,
   comments,
   shareUrl,
+  dateLabel,
+  ctaHref,
+  ctaLabel,
   onToggleLike,
+  onToggleSave,
   onAddComment,
 }: {
   postId: string;
+  handle: string;
+  captionText?: string;
+  prefixItalic?: string;
+  metaLine?: string;
   baseLikes: number;
   liked: boolean;
+  saved: boolean;
   comments: LocalComment[];
   shareUrl: string;
+  dateLabel: string;
+  ctaHref?: string;
+  ctaLabel?: string;
   onToggleLike: () => void;
+  onToggleSave: () => void;
   onAddComment: (text: string) => void;
 }) {
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
+  const commentInputRef = useRef<HTMLInputElement>(null);
 
   const handleShare = () => {
     const fullUrl =
@@ -363,123 +450,161 @@ function PostActionBar({
     if (!draft.trim()) return;
     onAddComment(draft);
     setDraft("");
+    setCommentsOpen(true);
   };
 
   const likeTotal = baseLikes + (liked ? 1 : 0);
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-2 px-4 py-2.5 text-[12px] text-zinc-500 dark:text-neutral-400">
-        <span className="inline-flex items-center gap-1.5 tabular-nums">
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#027559] !text-white dark:bg-[#03bf93] dark:!text-[#051410]">
-            <StoreIcon name="heart" size={10} />
-          </span>
-          <span>{formatCompactCount(likeTotal)}</span>
-        </span>
-        {comments.length > 0 ? (
+    <div className="px-3 pt-2.5 sm:px-0">
+      {/* Classic Instagram Icon Action Row */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={() => setCommentsOpen((prev) => !prev)}
-            className="cursor-pointer hover:underline tabular-nums"
+            aria-pressed={liked}
+            aria-label={liked ? "Unlike" : "Like"}
+            onClick={onToggleLike}
+            className={`cursor-pointer transition-transform duration-150 hover:opacity-65 active:scale-90 ${
+              liked ? "text-[#027559] dark:text-[#03bf93]" : "text-zinc-950 dark:text-white"
+            }`}
           >
-            {comments.length} {comments.length === 1 ? "note" : "notes"}
+            <FeedIcon name={liked ? "heart-filled" : "heart"} className="h-[23px] w-[23px]" />
           </button>
-        ) : null}
-      </div>
 
-      <div className="mx-4 grid grid-cols-3 border-t border-zinc-200 py-1 dark:border-white/10">
+          <button
+            type="button"
+            aria-expanded={commentsOpen}
+            aria-label="Comment"
+            onClick={() => {
+              setCommentsOpen(true);
+              window.setTimeout(() => commentInputRef.current?.focus({ preventScroll: true }), 40);
+            }}
+            className="cursor-pointer text-zinc-950 transition-opacity hover:opacity-65 dark:text-white"
+          >
+            <FeedIcon name="comment" className="h-[22px] w-[22px]" />
+          </button>
+
+          <button
+            type="button"
+            aria-label={copied ? "Link copied" : "Share link"}
+            onClick={handleShare}
+            className="inline-flex cursor-pointer items-center gap-1 text-zinc-950 transition-opacity hover:opacity-65 dark:text-white"
+          >
+            {copied ? (
+              <StoreIcon name="check" size={18} className="text-[#027559] dark:text-[#03bf93]" />
+            ) : (
+              <FeedIcon name="share" className="h-[21px] w-[21px]" />
+            )}
+          </button>
+        </div>
+
         <button
           type="button"
-          aria-pressed={liked}
-          onClick={onToggleLike}
-          className={`flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-lg font-sans text-[12.5px] font-semibold transition-colors hover:bg-zinc-100 dark:hover:bg-white/[0.06] ${
-            liked
-              ? "text-[#027559] dark:text-[#03bf93]"
-              : "text-zinc-600 dark:text-neutral-300"
+          aria-pressed={saved}
+          aria-label={saved ? "Remove post from Saved" : "Save post"}
+          onClick={onToggleSave}
+          className={`cursor-pointer transition-transform duration-150 hover:opacity-65 active:scale-90 ${
+            saved ? "text-zinc-950 dark:text-white" : "text-zinc-950 dark:text-white"
           }`}
         >
-          <StoreIcon name="heart" size={15} />
-          <span>{liked ? "Liked" : "Like"}</span>
-        </button>
-
-        <button
-          type="button"
-          aria-expanded={commentsOpen}
-          onClick={() => setCommentsOpen((prev) => !prev)}
-          className="flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-lg font-sans text-[12.5px] font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-neutral-300 dark:hover:bg-white/[0.06]"
-        >
-          <FeedIcon name="comment" className="h-[15px] w-[15px]" />
-          <span>Comment</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleShare}
-          className="flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-lg font-sans text-[12.5px] font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-neutral-300 dark:hover:bg-white/[0.06]"
-        >
-          {copied ? (
-            <>
-              <StoreIcon name="check" size={14} className="text-[#027559] dark:text-[#03bf93]" />
-              <span className="text-[#027559] dark:text-[#03bf93]">Copied</span>
-            </>
-          ) : (
-            <>
-              <FeedIcon name="share" className="h-[15px] w-[15px]" />
-              <span>Share</span>
-            </>
-          )}
+          <FeedIcon name={saved ? "bookmark-filled" : "bookmark"} className="h-[22px] w-[22px]" />
         </button>
       </div>
 
-      {commentsOpen ? (
-        <div className="border-t border-zinc-200 px-4 py-3 dark:border-white/10">
-          {comments.length > 0 ? (
-            <ul className="mb-3 space-y-2">
-              {comments.map((comment) => (
-                <li
-                  key={comment.id}
-                  className="rounded-xl bg-zinc-100 px-3 py-2 text-[12.5px] dark:bg-white/[0.06]"
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-semibold text-zinc-950 dark:text-white">You</span>
-                    <span className="font-mono text-[9.5px] text-zinc-500 dark:text-neutral-400">
-                      {comment.createdAt}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-zinc-700 dark:text-neutral-200">{comment.text}</p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+      {/* Likes Count */}
+      {likeTotal > 0 ? (
+        <p className="mt-2 font-sans text-[13.5px] font-semibold text-zinc-950 tabular-nums dark:text-white">
+          {formatCompactCount(likeTotal)} {likeTotal === 1 ? "like" : "likes"}
+        </p>
+      ) : null}
 
-          <form onSubmit={handleCommentSubmit} className="flex items-center gap-2">
-            <label htmlFor={`comment-${postId}`} className="sr-only">
-              Write a local comment
-            </label>
-            <input
-              id={`comment-${postId}`}
-              type="text"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="Write a note (saved locally in browser)..."
-              className="h-9 min-w-0 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 text-[12.5px] text-zinc-950 placeholder:text-zinc-400 focus:border-[#027559] focus:outline-none dark:border-white/15 dark:bg-[#0e0e0e] dark:text-white dark:focus:border-[#03bf93]"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim()}
-              className="h-9 cursor-pointer rounded-full !bg-black px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] !text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40 dark:!bg-white dark:!text-black"
-            >
-              Post
-            </button>
-          </form>
+      {/* Caption BELOW Media */}
+      {captionText ? (
+        <div className={likeTotal > 0 ? "mt-1" : "mt-2"}>
+          <IgCaption handle={handle} text={captionText} prefixItalic={prefixItalic} />
         </div>
       ) : null}
-    </>
+
+      {/* Inline Drop/Meta link */}
+      {ctaHref && ctaLabel ? (
+        <Link
+          href={ctaHref}
+          className="mt-1.5 inline-flex items-center gap-1 font-sans text-[12.5px] font-semibold text-[#027559] transition-opacity hover:opacity-75 dark:text-[#03bf93]"
+        >
+          <span>{ctaLabel}</span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      ) : null}
+
+      {/* Comments toggle */}
+      {comments.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => setCommentsOpen((prev) => !prev)}
+          className="mt-1.5 block cursor-pointer font-sans text-[13px] text-zinc-500 hover:text-zinc-700 dark:text-neutral-400 dark:hover:text-neutral-200"
+        >
+          {commentsOpen
+            ? "Hide comments"
+            : `View ${comments.length === 1 ? "1 comment" : `all ${comments.length} comments`}`}
+        </button>
+      ) : null}
+
+      {/* Comments list */}
+      {commentsOpen && comments.length > 0 ? (
+        <ul className="mt-1.5 space-y-1">
+          {comments.map((comment) => (
+            <li
+              key={comment.id}
+              className="flex items-baseline justify-between gap-2 font-sans text-[13px]"
+            >
+              <p className="min-w-0 text-zinc-800 dark:text-neutral-200">
+                <span className="mr-1.5 font-semibold text-zinc-950 dark:text-white">You</span>
+                <span>{comment.text}</span>
+              </p>
+              <span className="shrink-0 font-mono text-[9.5px] text-zinc-400 dark:text-neutral-500">
+                {comment.createdAt}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {/* Date & compact view line */}
+      <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-zinc-400 dark:text-neutral-500">
+        {dateLabel}
+        {metaLine ? ` · ${metaLine}` : ""}
+      </p>
+
+      {/* Borderless IG Add a comment... row */}
+      <form onSubmit={handleCommentSubmit} className="mt-2 flex items-center gap-2">
+        <label htmlFor={`comment-${postId}`} className="sr-only">
+          Add a comment
+        </label>
+        <input
+          ref={commentInputRef}
+          id={`comment-${postId}`}
+          type="text"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Add a comment..."
+          className="h-7 min-w-0 flex-1 bg-transparent font-sans text-[13px] text-zinc-950 placeholder:text-zinc-400 focus:outline-none dark:text-white dark:placeholder:text-neutral-500"
+        />
+        {draft.trim() ? (
+          <button
+            type="submit"
+            className="cursor-pointer font-sans text-[13px] font-semibold text-[#027559] transition-opacity hover:opacity-75 dark:text-[#03bf93]"
+          >
+            Post
+          </button>
+        ) : null}
+      </form>
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Inline Facebook-style Reel Post Card
+// Inline Instagram-style Reel Post Card
 // ---------------------------------------------------------------------------
 function ReelFeedCard({
   reel,
@@ -505,6 +630,7 @@ function ReelFeedCard({
   const [muted, setMuted] = useState(true);
   const [pausedByUser, setPausedByUser] = useState(false);
   const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(undefined);
+  const [heartBurst, setHeartBurst] = useState(false);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -543,71 +669,56 @@ function ReelFeedCard({
     }
   }, [resolvedSrc, inView, pausedByUser, muted]);
 
+  const handleDoubleClick = () => {
+    if (!liked) onToggleLike();
+    setHeartBurst(true);
+    window.setTimeout(() => setHeartBurst(false), 650);
+  };
+
   return (
-    <article className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#141414]">
-      {/* Post Header */}
-      <div className="flex items-start justify-between gap-3 px-4 pt-4">
-        <div className="flex min-w-0 items-center gap-3">
+    <article className="border-b border-zinc-200 pb-4 dark:border-white/10">
+      {/* Compact IG Header */}
+      <div className="flex items-center justify-between gap-3 px-3 pb-2.5 sm:px-0">
+        <div className="flex min-w-0 items-center gap-2.5">
           <BrandAvatar />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="truncate font-sans text-[14px] font-bold text-zinc-950 dark:text-white">
-                Classified.
+            <div className="flex items-center gap-1">
+              <span className="truncate font-sans text-[13.5px] font-semibold text-zinc-950 dark:text-white">
+                wearclassified
               </span>
               <FeedIcon
                 name="verified"
                 className="h-3.5 w-3.5 shrink-0 text-[#027559] dark:text-[#03bf93]"
               />
-              <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-zinc-600 dark:bg-white/10 dark:text-neutral-300">
-                Reel
+              <span className="text-zinc-400 dark:text-neutral-500">·</span>
+              <span className="shrink-0 font-sans text-[12.5px] text-zinc-500 dark:text-neutral-400">
+                {formatUtcDate(reel.timestamp)}
               </span>
             </div>
-            <p className="mt-0.5 font-mono text-[10px] text-zinc-500 dark:text-neutral-400">
-              {formatUtcDate(reel.timestamp)} · {formatCompactCount(reel.views)} views ·{" "}
-              {formatCompactCount(reel.reach)} reach
+            <p className="truncate font-sans text-[11px] text-zinc-500 dark:text-neutral-400">
+              Original audio · Classified. Street
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            aria-pressed={saved}
-            aria-label={saved ? "Remove post from Saved" : "Save post"}
-            onClick={onToggleSave}
-            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-zinc-100 dark:hover:bg-white/10 ${
-              saved
-                ? "text-[#027559] dark:text-[#03bf93]"
-                : "text-zinc-500 dark:text-neutral-400"
-            }`}
-          >
-            <FeedIcon name={saved ? "bookmark-filled" : "bookmark"} className="h-4 w-4" />
-          </button>
-          <a
-            href={reel.permalink}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open reel on Instagram"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <StoreIcon name="instagram" size={15} />
-          </a>
-        </div>
+        <a
+          href={reel.permalink}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open reel on Instagram"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <StoreIcon name="instagram" size={16} />
+        </a>
       </div>
 
-      {/* Caption */}
-      {reel.caption ? (
-        <p className="px-4 pb-3 pt-3 font-sans text-[14.5px] leading-relaxed text-zinc-900 dark:text-zinc-100">
-          {reel.caption}
-        </p>
-      ) : null}
-
-      {/* Full-width dark reel stage */}
+      {/* Rounded Full-Width Cinema Reel Stage */}
       <div
         ref={stageRef}
-        className="relative flex w-full items-center justify-center overflow-hidden !bg-[#0a0a0a]"
+        onDoubleClick={handleDoubleClick}
+        className="relative flex w-full items-center justify-center overflow-hidden !bg-[#0a0a0a] sm:rounded-[10px] sm:border sm:border-zinc-200/80 dark:sm:border-white/10"
       >
-        <div className="relative aspect-[9/16] max-h-[540px] w-full max-w-[340px] overflow-hidden bg-zinc-950 sm:max-w-[360px]">
+        <div className="relative aspect-[4/5] max-h-[640px] w-full overflow-hidden bg-zinc-950 sm:max-w-[520px]">
           {reel.thumbnailUrl ? (
             <img
               src={reel.thumbnailUrl}
@@ -635,12 +746,24 @@ function ReelFeedCard({
             />
           ) : null}
 
-          {/* Media controls */}
+          {heartBurst ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#03bf93] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] motion-safe:animate-[cb-pop-in_0.28s_cubic-bezier(0.22,1,0.36,1)_both]"
+            >
+              <FeedIcon name="heart-filled" className="h-20 w-20" />
+            </span>
+          ) : null}
+
+          {/* Corner controls */}
           <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
             <button
               type="button"
               aria-label={pausedByUser ? "Play video" : "Pause video"}
-              onClick={() => setPausedByUser((prev) => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPausedByUser((prev) => !prev);
+              }}
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full !bg-black/70 !text-white backdrop-blur-sm transition-colors hover:!bg-black"
             >
               <FeedIcon name={pausedByUser ? "play" : "pause"} className="h-3.5 w-3.5" />
@@ -648,7 +771,10 @@ function ReelFeedCard({
             <button
               type="button"
               aria-label={muted ? "Unmute video" : "Mute video"}
-              onClick={() => setMuted((prev) => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setMuted((prev) => !prev);
+              }}
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full !bg-black/70 !text-white backdrop-blur-sm transition-colors hover:!bg-black"
             >
               <FeedIcon name={muted ? "muted" : "sound"} className="h-3.5 w-3.5" />
@@ -657,13 +783,19 @@ function ReelFeedCard({
         </div>
       </div>
 
-      <PostActionBar
+      <IgPostFooter
         postId={reel.id}
+        handle="wearclassified"
+        captionText={reel.caption}
+        metaLine={`${formatCompactCount(reel.views)} views`}
         baseLikes={reel.likes}
         liked={liked}
+        saved={saved}
         comments={comments}
         shareUrl={reel.permalink}
+        dateLabel={formatUtcDate(reel.timestamp)}
         onToggleLike={onToggleLike}
+        onToggleSave={onToggleSave}
         onAddComment={onAddComment}
       />
     </article>
@@ -671,7 +803,7 @@ function ReelFeedCard({
 }
 
 // ---------------------------------------------------------------------------
-// Style Spotlight Feed Card (Facebook Link-Preview Style)
+// Style Drop Post Card (Instagram Portrait Media Layout)
 // ---------------------------------------------------------------------------
 function StyleFeedCard({
   style,
@@ -693,91 +825,112 @@ function StyleFeedCard({
   onAddComment: (text: string) => void;
 }) {
   const postId = `style-${style.id}`;
+  const [heartBurst, setHeartBurst] = useState(false);
+
+  const handleDoubleClick = () => {
+    if (!liked) onToggleLike();
+    setHeartBurst(true);
+    window.setTimeout(() => setHeartBurst(false), 650);
+  };
+
   return (
-    <article className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#141414]">
-      <div className="flex items-start justify-between gap-3 px-4 pt-4">
-        <div className="flex min-w-0 items-center gap-3">
+    <article className="border-b border-zinc-200 pb-4 dark:border-white/10">
+      {/* Compact IG Header */}
+      <div className="flex items-center justify-between gap-3 px-3 pb-2.5 sm:px-0">
+        <div className="flex min-w-0 items-center gap-2.5">
           <BrandAvatar />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="truncate font-sans text-[14px] font-bold text-zinc-950 dark:text-white">
-                Classified.
+            <div className="flex items-center gap-1">
+              <span className="truncate font-sans text-[13.5px] font-semibold text-zinc-950 dark:text-white">
+                wearclassified
               </span>
               <FeedIcon
                 name="verified"
                 className="h-3.5 w-3.5 shrink-0 text-[#027559] dark:text-[#03bf93]"
               />
-              <span className="rounded bg-[#027559]/10 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-[#027559] dark:bg-[#03bf93]/15 dark:text-[#03bf93]">
-                Style Drop
+              <span className="text-zinc-400 dark:text-neutral-500">·</span>
+              <span className="shrink-0 font-sans text-[12.5px] text-zinc-500 dark:text-neutral-400">
+                {formatUtcDate(timestamp)}
               </span>
             </div>
-            <p className="mt-0.5 font-mono text-[10px] text-zinc-500 dark:text-neutral-400">
-              {formatUtcDate(timestamp)} · {style.code} · {style.statusLabel}
+            <p className="truncate font-sans text-[11px] text-zinc-500 dark:text-neutral-400">
+              {style.code} · {style.statusLabel} · Dhaka
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          aria-pressed={saved}
-          aria-label={saved ? "Remove post from Saved" : "Save post"}
-          onClick={onToggleSave}
-          className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-zinc-100 dark:hover:bg-white/10 ${
-            saved ? "text-[#027559] dark:text-[#03bf93]" : "text-zinc-500 dark:text-neutral-400"
-          }`}
+        <Link
+          href={`/drops/styles/${style.id}/`}
+          aria-label={`Open ${style.title}`}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white"
         >
-          <FeedIcon name={saved ? "bookmark-filled" : "bookmark"} className="h-4 w-4" />
-        </button>
+          <StoreIcon name="arrow-up-right" size={16} />
+        </Link>
       </div>
 
-      <p className="px-4 pb-3 pt-3 font-sans text-[14.5px] leading-relaxed text-zinc-900 dark:text-zinc-100">
-        <span className="italic text-[#027559] dark:text-[#03bf93]">
-          &ldquo;{style.tagline}&rdquo;
-        </span>{" "}
-        — {style.synopsis}
-      </p>
-
-      <Link
-        href={`/drops/styles/${style.id}/`}
-        className="group/preview block overflow-hidden border-y border-zinc-200 dark:border-white/10"
+      {/* Editorial Wide Media Stage */}
+      <div
+        onDoubleClick={handleDoubleClick}
+        className="group/preview relative aspect-[4/5] w-full overflow-hidden bg-zinc-900 sm:aspect-[16/10] sm:rounded-[10px] sm:border sm:border-zinc-200/80 dark:sm:border-white/10"
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
-          <Image
-            src={style.backdrop}
-            alt={style.backdropAlt}
-            fill
-            unoptimized
-            sizes="(max-width: 767px) 100vw, 680px"
-            className={`object-cover transition-transform duration-500 group-hover/preview:scale-[1.03] motion-reduce:transition-none ${
-              style.backdropPosition ?? "object-center"
-            }`}
-          />
-        </div>
-        <div className="flex items-center justify-between gap-4 bg-zinc-50 px-4 py-3 dark:bg-[#1a1a1a]">
+        <Image
+          src={style.backdrop}
+          alt={style.backdropAlt}
+          fill
+          unoptimized
+          sizes="(max-width: 767px) 100vw, 980px"
+          className={`object-cover transition-transform duration-500 group-hover/preview:scale-[1.02] motion-reduce:transition-none ${
+            style.backdropPosition ?? "object-center"
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/20 to-transparent"
+        />
+
+        {heartBurst ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#03bf93] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] motion-safe:animate-[cb-pop-in_0.28s_cubic-bezier(0.22,1,0.36,1)_both]"
+          >
+            <FeedIcon name="heart-filled" className="h-20 w-20" />
+          </span>
+        ) : null}
+
+        <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#027559] dark:text-[#03bf93]">
-              Launchpad · {style.batchLabel}
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] !text-[#03bf93]">
+              Launchpad · {style.code}
             </p>
-            <p className="truncate font-serif text-[1.4rem] font-medium leading-tight text-zinc-950 dark:text-white">
+            <p className="truncate font-serif text-[1.25rem] font-medium leading-tight !text-white">
               {style.title}
             </p>
-            <p className="mt-0.5 truncate font-sans text-[12px] text-zinc-500 dark:text-neutral-400">
-              {style.genres.join(" · ")} · {style.fabricWeight}
-            </p>
           </div>
-          <span className="shrink-0 rounded-full !bg-black px-4 py-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] !text-white transition-colors group-hover/preview:!bg-zinc-800 dark:!bg-white dark:!text-black">
-            Open →
-          </span>
+          <Link
+            href={`/drops/styles/${style.id}/`}
+            className="shrink-0 rounded-full !bg-white/95 px-3 py-1.5 font-sans text-[11px] font-semibold !text-black backdrop-blur-sm transition-colors hover:!bg-white"
+          >
+            View style
+          </Link>
         </div>
-      </Link>
+      </div>
 
-      <PostActionBar
+      <IgPostFooter
         postId={postId}
+        handle="wearclassified"
+        prefixItalic={style.tagline}
+        captionText={style.synopsis}
+        metaLine={style.fabricWeight}
         baseLikes={0}
         liked={liked}
+        saved={saved}
         comments={comments}
         shareUrl={`/drops/styles/${style.id}/`}
+        dateLabel={formatUtcDate(timestamp)}
+        ctaHref={`/drops/styles/${style.id}/`}
+        ctaLabel={`Explore ${style.code} · ${style.title.replace(/\.$/, "")}`}
         onToggleLike={onToggleLike}
+        onToggleSave={onToggleSave}
         onAddComment={onAddComment}
       />
     </article>
@@ -785,7 +938,7 @@ function StyleFeedCard({
 }
 
 // ---------------------------------------------------------------------------
-// Local Note Post Card (created via feed composer, stored in browser only)
+// Local Note Post Card (Instagram-styled quote card, stored in browser only)
 // ---------------------------------------------------------------------------
 function LocalPostCard({
   post,
@@ -807,61 +960,53 @@ function LocalPostCard({
   onDelete: () => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/10 dark:bg-[#141414]">
-      <div className="flex items-start justify-between gap-3 px-4 pt-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#027559] font-sans text-xs font-bold uppercase !text-white dark:bg-[#03bf93] dark:!text-[#051410]">
+    <article className="border-b border-zinc-200 pb-4 dark:border-white/10">
+      <div className="flex items-center justify-between gap-3 px-3 pb-2.5 sm:px-0">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#027559] font-sans text-[10px] font-bold uppercase !text-white dark:bg-[#03bf93] dark:!text-[#051410]">
             You
           </span>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-sans text-[14px] font-bold text-zinc-950 dark:text-white">
-                Guest Draft
+              <span className="font-sans text-[13.5px] font-semibold text-zinc-950 dark:text-white">
+                you
               </span>
-              <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-zinc-600 dark:bg-white/10 dark:text-neutral-300">
-                Local Only
+              <span className="text-zinc-400 dark:text-neutral-500">·</span>
+              <span className="font-sans text-[12px] text-zinc-500 dark:text-neutral-400">
+                Local note
               </span>
             </div>
-            <p className="mt-0.5 font-mono text-[10px] text-zinc-500 dark:text-neutral-400">
-              {formatUtcDate(post.createdAt)} · Saved in this browser
-            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-pressed={saved}
-            aria-label={saved ? "Unsave post" : "Save post"}
-            onClick={onToggleSave}
-            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-white/10 ${
-              saved ? "text-[#027559] dark:text-[#03bf93]" : "text-zinc-500 dark:text-neutral-400"
-            }`}
-          >
-            <FeedIcon name={saved ? "bookmark-filled" : "bookmark"} className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label="Delete local note"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <StoreIcon name="trash" size={14} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label="Delete local note"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <StoreIcon name="trash" size={14} />
+        </button>
       </div>
 
-      <p className="px-4 py-3.5 font-sans text-[14.5px] leading-relaxed text-zinc-900 dark:text-zinc-100">
-        {post.text}
-      </p>
+      <div className="flex min-h-[240px] items-center justify-center border border-zinc-200 bg-zinc-50 px-8 py-12 text-center dark:border-white/10 dark:bg-[#141414] sm:rounded-[10px]">
+        <p className="max-w-sm font-serif text-[1.4rem] leading-snug text-zinc-950 dark:text-white">
+          &ldquo;{post.text}&rdquo;
+        </p>
+      </div>
 
-      <PostActionBar
+      <IgPostFooter
         postId={post.id}
+        handle="you"
+        metaLine="Saved locally"
         baseLikes={0}
         liked={liked}
+        saved={saved}
         comments={comments}
         shareUrl="/streets/"
+        dateLabel={formatUtcDate(post.createdAt)}
         onToggleLike={onToggleLike}
+        onToggleSave={onToggleSave}
         onAddComment={onAddComment}
       />
     </article>
@@ -869,10 +1014,15 @@ function LocalPostCard({
 }
 
 // ---------------------------------------------------------------------------
-// Main Facebook-style Street News Feed Page (/streets/)
+// Main Instagram-style Street Feed Page (/streets/)
 // ---------------------------------------------------------------------------
 export function StreetsPage() {
   const currency = useCurrency();
+  const profileAvatar = useSyncExternalStore(
+    subscribeProfileAvatar,
+    readProfileAvatarSnapshot,
+    () => EMPTY_PROFILE_AVATAR,
+  );
   const isLoggedIn = useSyncExternalStore(subscribeAuth, getIsLoggedIn, () => false);
   const { state, toggleLike, toggleSave, addComment, addLocalPost, removeLocalPost } =
     useStreetsFeedStore();
@@ -979,8 +1129,8 @@ export function StreetsPage() {
   };
 
   return (
-    <div className="streets-desktop-shell min-h-[calc(100dvh-72px)] w-full bg-[#f4f4f5] pb-16 pt-4 dark:bg-[#080808] sm:pt-6 lg:min-h-0 lg:pb-0 lg:pt-0">
-      <div className="grid w-full gap-6 px-3 sm:px-6 lg:h-full lg:grid-cols-[240px_minmax(0,1fr)_250px] lg:items-stretch lg:gap-0 xl:grid-cols-[280px_minmax(0,1fr)_290px] xl:px-14">
+    <div className="streets-desktop-shell min-h-[calc(100dvh-72px)] w-full bg-[#ffffff] pb-16 pt-4 dark:bg-[#080808] sm:pt-6 lg:min-h-0 lg:pb-0 lg:pt-0">
+      <div className="grid w-full gap-6 px-0 sm:px-6 lg:h-full lg:grid-cols-[232px_minmax(0,1fr)_240px] lg:items-stretch lg:gap-0 lg:px-5 xl:grid-cols-[280px_minmax(0,1fr)_292px] xl:px-10 2xl:grid-cols-[316px_minmax(0,1fr)_328px] 2xl:px-14">
         {/* LEFT FIXED SIDEBAR (Facebook-style nav rail) */}
         <aside className="hidden lg:block lg:h-full lg:overflow-y-auto scrollbar-hide lg:py-6">
           <div className="space-y-5">
@@ -1052,8 +1202,8 @@ export function StreetsPage() {
                     }}
                     className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left font-sans text-[13.5px] font-semibold transition-colors ${
                       active
-                        ? "bg-white text-[#027559] shadow-sm dark:bg-[#1a1a1a] dark:text-[#03bf93]"
-                        : "text-zinc-700 hover:bg-white/70 dark:text-neutral-300 dark:hover:bg-white/[0.05]"
+                        ? "border border-zinc-200/80 bg-zinc-50 text-[#027559] dark:border-white/10 dark:bg-[#1a1a1a] dark:text-[#03bf93]"
+                        : "text-zinc-700 hover:bg-zinc-50/80 dark:text-neutral-300 dark:hover:bg-white/[0.05]"
                     }`}
                   >
                     <span>{item.label}</span>
@@ -1118,15 +1268,15 @@ export function StreetsPage() {
           </div>
         </aside>
 
-        {/* CENTER NEWS FEED STREAM (full middle track is scrollable on desktop) */}
+        {/* CENTER INSTAGRAM-STYLE FEED STREAM */}
         <section
           ref={feedScrollRef}
           aria-label="Street news feed"
-          className="scrollbar-hide min-w-0 lg:h-full lg:w-full lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pb-12 lg:pt-6 xl:px-10"
+          className="scrollbar-hide min-w-0 lg:h-full lg:w-full lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pb-16 lg:pt-6 xl:px-12 2xl:px-14"
         >
-          <div className="mx-auto w-full max-w-[680px] space-y-4">
+          <div className="mx-auto w-full max-w-[780px] space-y-8 xl:max-w-[820px] 2xl:max-w-[980px]">
           {/* Mobile / Tablet header + filter pills */}
-          <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-0 lg:hidden">
             <h1 className="font-serif text-[2rem] font-medium leading-none tracking-[-0.02em] text-zinc-950 dark:text-white">
               Street.
             </h1>
@@ -1149,10 +1299,10 @@ export function StreetsPage() {
             </div>
           </div>
 
-          <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto pb-1 lg:hidden">
+          <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto px-3 pb-1 sm:px-0 lg:hidden">
             {(
               [
-                { id: "all", label: "News Feed" },
+                { id: "all", label: "Feed" },
                 { id: "reels", label: "Reels" },
                 { id: "styles", label: "Style Drops" },
                 { id: "saved", label: isLoggedIn ? `Saved (${state.savedIds.length})` : "Saved" },
@@ -1180,68 +1330,83 @@ export function StreetsPage() {
             ))}
           </div>
 
-          {/* Horizontal Stories Tray (Facebook Stories look) */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-white/10 dark:bg-[#141414]">
-            <div className="scrollbar-hide flex gap-2.5 overflow-x-auto">
-              {styleProfiles.map((style) => (
-                <Link
-                  key={style.id}
-                  href={`/drops/styles/${style.id}/`}
-                  className="group/story relative aspect-[9/15] w-[96px] shrink-0 overflow-hidden rounded-xl bg-zinc-900 sm:w-[108px]"
+          {/* Instagram-style Circular Stories / Drop Rings Tray */}
+          <div className="scrollbar-hide flex gap-4 overflow-x-auto px-3 pb-1 pt-0.5 sm:gap-5 sm:px-0 lg:justify-between lg:gap-6">
+            {/* First Ring: New Note / Composer Trigger */}
+            <button
+              type="button"
+              onClick={() => requireLogin(() => setComposerOpen((prev) => !prev))}
+              className="group/note flex shrink-0 cursor-pointer flex-col items-center gap-2"
+            >
+              <span className="relative flex h-[72px] w-[72px] items-center justify-center rounded-full border border-dashed border-zinc-300 p-[3px] transition-colors group-hover/note:border-[#027559] dark:border-white/25 dark:group-hover/note:border-[#03bf93] sm:h-[80px] sm:w-[80px]">
+                <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-zinc-100 font-serif text-[18px] italic text-zinc-800 dark:bg-[#141414] dark:text-white">
+                  {isLoggedIn && profileAvatar.avatarUrl ? (
+                    <Image
+                      src={profileAvatar.avatarUrl}
+                      alt={profileAvatar.displayName}
+                      fill
+                      unoptimized
+                      sizes="74px"
+                      className="object-cover"
+                    />
+                  ) : isLoggedIn ? (
+                    profileAvatar.initials
+                  ) : (
+                    "C."
+                  )}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#027559] !text-white dark:border-[#080808] dark:bg-[#03bf93] dark:!text-black"
                 >
-                  <Image
-                    src={style.poster}
-                    alt={style.posterAlt}
-                    fill
-                    unoptimized
-                    sizes="108px"
-                    className={`object-cover transition-transform duration-300 group-hover/story:scale-[1.06] motion-reduce:transition-none ${
-                      style.posterPosition ?? "object-top"
-                    }`}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/25"
-                  />
-                  <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full !bg-black font-mono text-[8.5px] font-bold !text-[#03bf93] ring-2 ring-[#03bf93]">
-                    {style.code.replace("ST-", "")}
+                  <StoreIcon name={composerOpen ? "close" : "plus"} size={11} />
+                </span>
+              </span>
+              <span className="max-w-[88px] truncate font-sans text-[11.5px] text-zinc-600 dark:text-neutral-300 sm:max-w-[96px]">
+                Your note
+              </span>
+            </button>
+
+            {styleProfiles.map((style) => (
+              <Link
+                key={style.id}
+                href={`/drops/styles/${style.id}/`}
+                className="group/story flex shrink-0 flex-col items-center gap-2"
+              >
+                <span className="inline-flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-tr from-[#027559] via-[#03bf93] to-zinc-900 p-[2.5px] transition-transform duration-200 group-hover/story:scale-[1.04] dark:to-white sm:h-[80px] sm:w-[80px]">
+                  <span className="relative h-full w-full overflow-hidden rounded-full border-[2.5px] border-white bg-zinc-900 dark:border-[#080808]">
+                    <Image
+                      src={style.poster}
+                      alt={style.posterAlt}
+                      fill
+                      unoptimized
+                      sizes="74px"
+                      className={`object-cover ${style.posterPosition ?? "object-top"}`}
+                    />
                   </span>
-                  <span className="absolute inset-x-2 bottom-2 line-clamp-2 font-sans text-[11px] font-semibold leading-tight !text-white">
-                    {style.title.replace(/\.$/, "")}
-                  </span>
-                </Link>
-              ))}
-            </div>
+                </span>
+                <span className="max-w-[88px] truncate font-sans text-[11.5px] text-zinc-800 dark:text-neutral-200 sm:max-w-[96px]">
+                  {style.title.replace(/\.$/, "")}
+                </span>
+              </Link>
+            ))}
           </div>
 
-          {/* Feed Composer Card */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-[#141414]">
-            {!composerOpen ? (
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#027559] font-sans text-xs font-bold uppercase !text-white dark:bg-[#03bf93] dark:!text-[#051410]">
-                  You
-                </span>
-                <button
-                  type="button"
-                  onClick={() => requireLogin(() => setComposerOpen(true))}
-                  className="h-10 min-w-0 flex-1 cursor-pointer rounded-full bg-zinc-100 px-4 text-left font-sans text-[13.5px] text-zinc-500 transition-colors hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:text-neutral-400 dark:hover:bg-white/[0.1]"
-                >
-                  Drop a note on Classified. Street...
-                </button>
-              </div>
-            ) : (
+          {/* Expandable Minimal Note Composer (opens from "Your note" ring) */}
+          {composerOpen ? (
+            <div className="mx-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/12 dark:bg-[#141414] sm:mx-0">
               <form onSubmit={handleComposerSubmit} className="space-y-3">
                 <label htmlFor="street-composer" className="sr-only">
                   Write a local feed note
                 </label>
                 <textarea
                   id="street-composer"
-                  rows={3}
+                  rows={2}
                   autoFocus
                   value={composerText}
                   onChange={(event) => setComposerText(event.target.value)}
-                  placeholder="Share a style note or fit check (saved locally in your browser preview)..."
-                  className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50 p-3 font-sans text-[14px] text-zinc-950 placeholder:text-zinc-400 focus:border-[#027559] focus:outline-none dark:border-white/15 dark:bg-[#0e0e0e] dark:text-white dark:focus:border-[#03bf93]"
+                  placeholder="Share a style note or fit check (saved locally)..."
+                  className="w-full resize-none rounded-xl border border-zinc-200 bg-white p-3 font-sans text-[13.5px] text-zinc-950 placeholder:text-zinc-400 focus:border-[#027559] focus:outline-none dark:border-white/15 dark:bg-[#0e0e0e] dark:text-white dark:focus:border-[#03bf93]"
                 />
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-zinc-500 dark:text-neutral-500">
@@ -1254,54 +1419,26 @@ export function StreetsPage() {
                         setComposerOpen(false);
                         setComposerText("");
                       }}
-                      className="h-9 cursor-pointer rounded-full border border-zinc-300 px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-700 dark:border-white/15 dark:text-neutral-300"
+                      className="h-8 cursor-pointer rounded-full border border-zinc-300 px-3.5 font-sans text-[12px] font-semibold text-zinc-700 dark:border-white/15 dark:text-neutral-300"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={!composerText.trim()}
-                      className="h-9 cursor-pointer rounded-full !bg-black px-5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] !text-white disabled:cursor-not-allowed disabled:opacity-40 dark:!bg-white dark:!text-black"
+                      className="h-8 cursor-pointer rounded-full !bg-black px-4 font-sans text-[12px] font-semibold !text-white disabled:cursor-not-allowed disabled:opacity-40 dark:!bg-white dark:!text-black"
                     >
-                      Post
+                      Share
                     </button>
                   </div>
                 </div>
               </form>
-            )}
-
-            <div className="mt-3 grid grid-cols-3 border-t border-zinc-200 pt-2.5 text-[12px] font-semibold text-zinc-600 dark:border-white/10 dark:text-neutral-300">
-              <button
-                type="button"
-                onClick={() => setTab("reels")}
-                className="flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-              >
-                <StoreIcon name="instagram" size={14} className="text-[#027559] dark:text-[#03bf93]" />
-                <span>Reels</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("styles")}
-                className="flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-              >
-                <StoreIcon name="sparkles" size={14} className="text-[#027559] dark:text-[#03bf93]" />
-                <span>Style Drops</span>
-              </button>
-              <a
-                href="https://www.instagram.com/wearclassified/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-8 items-center justify-center gap-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
-              >
-                <StoreIcon name="arrow-up-right" size={14} className="text-[#027559] dark:text-[#03bf93]" />
-                <span>Instagram</span>
-              </a>
             </div>
-          </div>
+          ) : null}
 
           {/* Posts Stream */}
           {feedEntries.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {feedEntries.map((entry) => {
                 if (entry.kind === "local") {
                   return (

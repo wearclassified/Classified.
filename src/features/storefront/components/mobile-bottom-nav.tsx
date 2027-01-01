@@ -155,7 +155,7 @@ export function MobileBottomNav({
   };
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!isLoggedIn || !menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
@@ -166,7 +166,7 @@ export function MobileBottomNav({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [isLoggedIn, menuOpen]);
 
   const toggleSlotMode = () => {
     const next: NavSlotMode = readNavSlotSnapshot() === "hub" ? "menu" : "hub";
@@ -225,7 +225,7 @@ export function MobileBottomNav({
       el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, []);
+  }, [isLoggedIn]);
 
   const handleSlotPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "touch") return;
@@ -295,64 +295,84 @@ export function MobileBottomNav({
           isLoggedIn ? "grid-cols-5" : "grid-cols-3"
         }`}
       >
-        <button
-          ref={slotButtonRef}
-          type="button"
-          style={{
-            touchAction: "none",
-            transform: isDragging ? "none" : undefined,
-          }}
-          onPointerDown={handleSlotPointerDown}
-          onPointerMove={handleSlotPointerMove}
-          onPointerUp={handleSlotPointerEnd}
-          onPointerCancel={handleSlotPointerEnd}
-          onWheel={handleSlotWheel}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-              event.preventDefault();
-              toggleSlotMode();
-            }
-          }}
-          onClick={handleSlotClick}
-          aria-label={
-            slotMode === "hub"
-              ? "Hub — swipe vertically to switch to Menu"
-              : menuOpen
-                ? "Close Menu — swipe vertically to switch to Hub"
-                : "Menu — swipe vertically to switch to Hub"
-          }
-          aria-expanded={slotMode === "menu" ? menuOpen : undefined}
-          aria-current={slotMode === "hub" && isHubActive ? "page" : undefined}
-          className="store-bottom-nav-item relative h-[56px] w-full touch-none select-none overflow-hidden sm:h-[60px]"
-        >
-          <span
-            className={`absolute inset-0 block w-full motion-reduce:transition-none ${
-              isDragging
-                ? "transition-none"
-                : "transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            }`}
+        {isLoggedIn ? (
+          <button
+            ref={slotButtonRef}
+            type="button"
             style={{
-              transform: `translate3d(0, calc(${slotMode === "hub" ? "0%" : "-100%"} + ${dragOffsetY}px), 0)`,
+              touchAction: "none",
+              transform: isDragging ? "none" : undefined,
             }}
+            onPointerDown={handleSlotPointerDown}
+            onPointerMove={handleSlotPointerMove}
+            onPointerUp={handleSlotPointerEnd}
+            onPointerCancel={handleSlotPointerEnd}
+            onWheel={handleSlotWheel}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                event.preventDefault();
+                toggleSlotMode();
+              }
+            }}
+            onClick={handleSlotClick}
+            aria-label={
+              slotMode === "hub"
+                ? "Hub — swipe vertically to switch to Menu"
+                : menuOpen
+                  ? "Close Menu — swipe vertically to switch to Hub"
+                  : "Menu — swipe vertically to switch to Hub"
+            }
+            aria-expanded={slotMode === "menu" ? menuOpen : undefined}
+            aria-current={slotMode === "hub" && isHubActive ? "page" : undefined}
+            className="store-bottom-nav-item relative h-[56px] w-full touch-none select-none overflow-hidden sm:h-[60px]"
           >
-            <span className="flex h-[56px] w-full flex-col items-center justify-center gap-[0.2rem] sm:h-[60px]">
-              <StoreIcon
-                name="hub"
-                size={19}
-                className={isHubActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
-              />
-              <span className="whitespace-nowrap">Hub</span>
+            <span
+              className={`absolute inset-0 block w-full motion-reduce:transition-none ${
+                isDragging
+                  ? "transition-none"
+                  : "transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              }`}
+              style={{
+                transform: `translate3d(0, calc(${slotMode === "hub" ? "0%" : "-100%"} + ${dragOffsetY}px), 0)`,
+              }}
+            >
+              <span className="flex h-[56px] w-full flex-col items-center justify-center gap-[0.2rem] sm:h-[60px]">
+                <StoreIcon
+                  name="hub"
+                  size={19}
+                  className={isHubActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+                />
+                <span className="whitespace-nowrap">Hub</span>
+              </span>
+              <span className="flex h-[56px] w-full flex-col items-center justify-center gap-[0.2rem] sm:h-[60px]">
+                <StoreIcon
+                  name={menuOpen ? "close" : "menu"}
+                  size={19}
+                  className={menuOpen ? "text-[#028a6a] dark:text-[#027559]" : ""}
+                />
+                <span className="whitespace-nowrap">Menu</span>
+              </span>
             </span>
-            <span className="flex h-[56px] w-full flex-col items-center justify-center gap-[0.2rem] sm:h-[60px]">
-              <StoreIcon
-                name={menuOpen ? "close" : "menu"}
-                size={19}
-                className={menuOpen ? "text-[#028a6a] dark:text-[#027559]" : ""}
-              />
-              <span className="whitespace-nowrap">Menu</span>
-            </span>
-          </span>
-        </button>
+          </button>
+        ) : (
+          <Link
+            href="/"
+            prefetch={false}
+            aria-current={isHubActive ? "page" : undefined}
+            onClick={() => {
+              setMenuOpen(false);
+              scrollTopIfCurrent(pathname === "/");
+            }}
+            className="store-bottom-nav-item w-full"
+          >
+            <StoreIcon
+              name="hub"
+              size={19}
+              className={isHubActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+            />
+            <span className="whitespace-nowrap">Hub</span>
+          </Link>
+        )}
 
         <Link
           href="/shop/"
@@ -370,6 +390,24 @@ export function MobileBottomNav({
             className={isStoreActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
           />
           <span className="whitespace-nowrap">Store</span>
+        </Link>
+
+        <Link
+          href="/streets/"
+          prefetch={false}
+          aria-current={isStreetsActive ? "page" : undefined}
+          onClick={() => {
+            setMenuOpen(false);
+            scrollTopIfCurrent(pathname === "/streets");
+          }}
+          className="store-bottom-nav-item w-full"
+        >
+          <StoreIcon
+            name="streets"
+            size={17}
+            className={isStreetsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
+          />
+          <span className="whitespace-nowrap">Street</span>
         </Link>
 
         {isLoggedIn ? (
@@ -439,27 +477,9 @@ export function MobileBottomNav({
             </Link>
           </>
         ) : null}
-
-        <Link
-          href="/streets/"
-          prefetch={false}
-          aria-current={isStreetsActive ? "page" : undefined}
-          onClick={() => {
-            setMenuOpen(false);
-            scrollTopIfCurrent(pathname === "/streets");
-          }}
-          className="store-bottom-nav-item w-full"
-        >
-          <StoreIcon
-            name="streets"
-            size={17}
-            className={isStreetsActive ? "text-[#028a6a] dark:text-[#027559]" : ""}
-          />
-          <span className="whitespace-nowrap">Street</span>
-        </Link>
       </nav>
 
-      {isMounted && menuOpen
+      {isLoggedIn && isMounted && menuOpen
         ? createPortal(
             <div
               role="dialog"
