@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "sync:reels": "node scripts/sync-instagram-reels.mjs"
+    "sync:reels": "node scripts/sync-instagram-reels.mjs",
+    "sync:feed": "node scripts/sync-instagram-feed.mjs"
   },
   "browserslist": [
     "chrome >= 111",

@@ -4,12 +4,14 @@ export type ProfileAvatarSnapshot = {
   avatarUrl: string;
   initials: string;
   displayName: string;
+  handle: string;
 };
 
 export const EMPTY_PROFILE_AVATAR: ProfileAvatarSnapshot = {
   avatarUrl: "",
   initials: "C",
   displayName: "Classified Member",
+  handle: "",
 };
 
 let cachedRaw: string | null = null;
@@ -51,6 +53,7 @@ export function readProfileAvatarSnapshot(): ProfileAvatarSnapshot {
       avatarUrl,
       initials: computeInitials(typeof parsed.displayName === "string" ? parsed.displayName : "", handle),
       displayName,
+      handle: handle.replace(/^@+/, ""),
     };
     return cachedSnapshot;
   } catch {

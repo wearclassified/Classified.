@@ -1332,9 +1332,16 @@ html[data-top-bar="hidden"] aside[aria-label="Store Announcements"] {
 
 /* Lock /streets/ and /inbox/ desktop shells to viewport height */
 @media (min-width: 1024px) {
+  html:has(.streets-desktop-shell),
+  body:has(.streets-desktop-shell) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   .streets-desktop-shell,
   .inbox-desktop-shell {
     height: calc(100dvh - 106px);
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -1390,7 +1397,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Login, create-account, and borderless navbar search controls omit double focus rings. */
+/* Login, create-account, navbar search, and pill composer inputs omit double focus rings. */
 .login-form input:focus-visible,
 .login-form textarea:focus-visible,
 .login-form select:focus-visible,
@@ -1402,7 +1409,11 @@ textarea:focus-visible {
 .store-search-input:focus-visible,
 .store-search-trigger:focus-visible,
 #membership-email:focus,
-#membership-email:focus-visible {
+#membership-email:focus-visible,
+#inbox-composer:focus,
+#inbox-composer:focus-visible,
+.pill-input:focus,
+.pill-input:focus-visible {
   outline: none;
   box-shadow: none;
 }
